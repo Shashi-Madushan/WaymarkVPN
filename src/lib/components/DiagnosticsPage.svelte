@@ -1,30 +1,21 @@
 <script lang="ts">
 	import { platform } from '$lib/platform.svelte';
 	import { onDestroy } from 'svelte';
-	import { api, type Diagnostics, type IpInfo, type SpeedProgress, type SpeedResult } from '$lib/api';
+	import { api, type Diagnostics, type IpInfo } from '$lib/api';
 	import { app } from '$lib/app.svelte';
 	import { core } from '$lib/core.svelte';
 	import { feedback } from '$lib/feedback.svelte';
+	import { SpeedTestController } from '$lib/speedTest.svelte';
 	import HeaderActions from './HeaderActions.svelte';
 	import Icon from './Icon.svelte';
+	import Skeleton from './Skeleton.svelte';
 	import SpeedGauge from './SpeedGauge.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	let result = $state<Diagnostics | null>(null);
-	let speed = $state<SpeedResult | null>(null);
-	let live = $state<SpeedProgress | null>(null);
-	let samples = $state<number[]>([]);
-	let partial = $state<{ ping: number | null; jitter: number | null; down: number | null; up: number | null }>({
-		ping: null,
-		jitter: null,
-		down: null,
-		up: null
-	});
-	let speedError = $state<string | null>(null);
-	let unlisten: (() => void) | null = null;
 	let checking = $state(false);
-	let testing = $state(false);
 	let checkedAt = $state<Date | null>(null);
+	const speedTest = new SpeedTestController();
 
 	async function run() {
 		checking = true;
@@ -60,54 +51,7 @@
 		repairing = false;
 	}
 
-	const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
-
-	function onProgress(event: SpeedProgress) {
-		if (live && live.phase !== event.phase) {
-			if (live.phase === 'download') partial.down = mean(samples.slice(Math.floor(samples.length * 0.2)));
-			samples = [];
-		}
-		if (event.phase === 'download' || event.phase === 'upload') samples = [...samples, event.mbps];
-		if (event.pingMs !== null) {
-			partial.ping = event.pingMs;
-			partial.jitter = event.jitterMs;
-		}
-		live = event;
-	}
-
-	async function runSpeed() {
-		testing = true;
-		speed = null;
-		speedError = null;
-		live = null;
-		samples = [];
-		partial = { ping: null, jitter: null, down: null, up: null };
-		unlisten = await api.onSpeedProgress(onProgress);
-		try {
-			speed = await api.runSpeedTest();
-			partial = { ping: speed.pingMs, jitter: speed.jitterMs, down: speed.downMbps, up: speed.upMbps };
-		} catch (e) {
-			const message = String(e);
-			if (!message.includes('cancelled')) speedError = message;
-		} finally {
-			unlisten?.();
-			unlisten = null;
-			live = null;
-			samples = [];
-			testing = false;
-		}
-	}
-
-	function cancelSpeed() {
-		api.cancelSpeedTest();
-	}
-
-	onDestroy(() => {
-		if (testing) api.cancelSpeedTest();
-		unlisten?.();
-	});
-
-	const gaugePhase = $derived(live ? live.phase : speed ? 'done' : 'idle');
+	onDestroy(() => speedTest.dispose());
 
 	const place = (info: IpInfo | null) => (info ? [info.city, info.country].filter(Boolean).join(', ') : '');
 
@@ -124,8 +68,18 @@
 		return { tone: 'ok', text: 'No IP leak detected. System traffic exits through the tunnel.' };
 	});
 
+	const routeMatch = $derived.by(() => {
+		if (!result?.tunnel || !result?.system) return null;
+		return result.tunnel.ip === result.system.ip ? 'match' : 'mismatch';
+	});
+
+	const speedLabel = $derived(
+		{ idle: 'Ready', ping: 'Measuring ping…', download: 'Testing download…', upload: 'Testing upload…', done: 'Complete' }[speedTest.phase]
+	);
+
 	async function copyReport() {
 		const errors = app.logs.filter((l) => l.level === 'error').slice(-8).map((l) => l.text);
+		const s = speedTest.result;
 		const lines = [
 			`${app.info.name} diagnostics`,
 			`State: ${app.status.state} (${app.status.mode})`,
@@ -134,7 +88,7 @@
 			`Tunnel IP: ${result?.tunnel?.ip ?? 'n/a'} ${place(result?.tunnel ?? null)}`,
 			`System IP: ${result?.system?.ip ?? 'n/a'} ${place(result?.system ?? null)}`,
 			`DNS resolver: ${result?.dns ? `${result.dns.ip} (${result.dns.geo})` : 'n/a'}`,
-			speed ? `Speed: ${speed.downMbps.toFixed(1)} Mbps down, ${speed.upMbps.toFixed(1)} Mbps up, ping ${speed.pingMs.toFixed(0)} ms (jitter ${speed.jitterMs.toFixed(0)} ms)` : '',
+			s ? `Speed: ${s.downMbps.toFixed(1)} Mbps down, ${s.upMbps.toFixed(1)} Mbps up, ping ${s.pingMs.toFixed(0)} ms (jitter ${s.jitterMs.toFixed(0)} ms)` : '',
 			'Recent errors (review before sharing):',
 			...errors
 		].filter(Boolean);
@@ -151,64 +105,182 @@
 </HeaderActions>
 
 <div class="page">
-	<section class="card status {verdict?.tone ?? 'none'}" aria-live="polite">
-		<div class="status-main">
-			<span class="badge"><Icon name="shield" size={22} /></span>
-			<div class="status-text">
-				<strong>{verdict ? { ok: 'No leaks detected', bad: 'Needs attention', idle: 'Check complete' }[verdict.tone] : 'Leak check'}</strong>
-				<span>{verdict?.text ?? 'Compares the tunnel IP, your system route and the DNS resolver the internet sees.'}</span>
-				{#if checkedAt}<small>Last run {checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>{/if}
+	<!-- Leak & Route Check Card -->
+	<section class="card audit-hero {verdict?.tone ?? 'none'}" aria-live="polite">
+		<div class="audit-head">
+			<div class="audit-title-wrap">
+				<span class="badge {verdict?.tone ?? 'none'}" aria-hidden="true">
+					<Icon name="shield" size={20} />
+				</span>
+				<div class="audit-copy">
+					<div class="headline-row">
+						<span class="dot {verdict?.tone ?? 'none'}" class:pulse={checking} aria-hidden="true"></span>
+						<h2 class="headline {verdict?.tone ?? 'none'}">
+							{verdict ? { ok: 'No leaks detected', bad: 'Needs attention', idle: 'Check complete' }[verdict.tone] : 'Leak & route check'}
+						</h2>
+						{#if checkedAt}
+							<span class="time-pill tabular">Last run {checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+						{/if}
+					</div>
+					<p class="audit-sub">{verdict?.text ?? 'Compare your tunnel IP, system route, and DNS resolver side by side.'}</p>
+				</div>
 			</div>
-			<button class="btn primary" disabled={checking} onclick={run}>{checking ? 'Checking…' : result ? 'Run again' : 'Run checks'}</button>
+
+			<button type="button" class="btn primary run-btn" disabled={checking} onclick={run}>
+				{#if checking}<span class="spinner" aria-hidden="true"></span>{/if}
+				<span>{checking ? 'Checking…' : result ? 'Run again' : 'Run checks'}</span>
+			</button>
 		</div>
+
+		<div class="route-grid">
+			<div class="route-cell">
+				<div class="cell-head">
+					<span class="caption">Tunnel</span>
+					<span class="cell-tag">{app.connected ? 'VPN' : 'Offline'}</span>
+				</div>
+				{#if checking}
+					<Skeleton width="118px" height="17px" />
+					<Skeleton width="86px" height="12px" />
+				{:else if result}
+					<strong class="mono cell-ip">{result.tunnel?.ip ?? '—'}</strong>
+					<small class="cell-meta">{place(result.tunnel) || (app.connected ? 'Unknown location' : 'Not connected')}</small>
+					{#if result.tunnel?.org}<small class="cell-org">{result.tunnel.org}</small>{/if}
+				{:else}
+					<strong class="mono cell-ip muted">—</strong>
+					<small class="cell-meta">Exit seen through the tunnel</small>
+				{/if}
+			</div>
+
+			<div class="route-cell">
+				<div class="cell-head">
+					<span class="caption">System route</span>
+					{#if !checking && routeMatch === 'match'}
+						<span class="cell-tag ok">Matches</span>
+					{:else if !checking && routeMatch === 'mismatch'}
+						<span class="cell-tag bad">Differs</span>
+					{:else}
+						<span class="cell-tag">Direct OS</span>
+					{/if}
+				</div>
+				{#if checking}
+					<Skeleton width="118px" height="17px" />
+					<Skeleton width="86px" height="12px" />
+				{:else if result}
+					<strong class="mono cell-ip">{result.system?.ip ?? '—'}</strong>
+					<small class="cell-meta">{place(result.system) || 'Unknown location'}</small>
+					{#if result.system?.org}<small class="cell-org">{result.system.org}</small>{/if}
+				{:else}
+					<strong class="mono cell-ip muted">—</strong>
+					<small class="cell-meta">Exit seen outside the proxy</small>
+				{/if}
+			</div>
+
+			<div class="route-cell">
+				<div class="cell-head">
+					<span class="caption">DNS resolver</span>
+					<span class="cell-tag">EDNS</span>
+				</div>
+				{#if checking}
+					<Skeleton width="118px" height="17px" />
+					<Skeleton width="86px" height="12px" />
+				{:else if result}
+					<strong class="mono cell-ip">{result.dns?.ip ?? '—'}</strong>
+					<small class="cell-meta">{result.dns?.geo || 'Unknown location'}</small>
+				{:else}
+					<strong class="mono cell-ip muted">—</strong>
+					<small class="cell-meta">Resolver answering lookups</small>
+				{/if}
+			</div>
+		</div>
+
 		{#if verdict && app.connected && app.status.mode === 'proxy' && platform.info.tun}
 			<div class="remediation">
 				<span>Want every app protected?</span>
-				<button class="btn" onclick={() => app.setMode('tun')}>Switch to full system (TUN)</button>
+				<button type="button" class="btn" onclick={() => app.setMode('tun')}>Switch to full system (TUN)</button>
 			</div>
 		{/if}
 	</section>
 
-	{#if result}
-		<section class="grid">
-			<div class="card cell"><span class="caption">Tunnel</span><strong class="mono">{result.tunnel?.ip ?? '—'}</strong><small>{place(result.tunnel) || 'Unknown location'}</small>{#if result.tunnel?.org}<small>{result.tunnel.org}</small>{/if}</div>
-			<div class="card cell"><span class="caption">System route</span><strong class="mono">{result.system?.ip ?? '—'}</strong><small>{place(result.system) || 'Unknown location'}</small>{#if result.system?.org}<small>{result.system.org}</small>{/if}</div>
-			<div class="card cell"><span class="caption">DNS resolver</span><strong class="mono">{result.dns?.ip ?? '—'}</strong><small>{result.dns?.geo || 'Unknown location'}</small></div>
-		</section>
-	{/if}
-
-	<section class="card speed">
+	<!-- Speed Test Card -->
+	<section class="card speed-card" aria-label="Speed test">
 		<div class="speed-head">
-			<div><strong>Speed test</strong><small>Measured through the tunnel with Cloudflare. About 8 seconds each way; uses roughly 30–100 MB.</small></div>
-			{#if testing}
-				<button class="btn" onclick={cancelSpeed}>Cancel</button>
+			<div class="speed-title-block">
+				<div class="speed-title-row">
+					<h2 class="card-title">Speed test</h2>
+					<span class="phase-pill {speedTest.phase}" class:active={speedTest.testing}>{speedLabel}</span>
+				</div>
+				<small>Measured through the tunnel with Cloudflare · ~8s each way (30–100 MB)</small>
+			</div>
+
+			{#if speedTest.testing}
+				<button type="button" class="btn" onclick={() => speedTest.cancel()}>Cancel</button>
 			{:else}
-				<button class="btn primary" disabled={!app.connected} onclick={runSpeed}>{speed ? 'Test again' : 'Start test'}</button>
+				<button type="button" class="btn primary" disabled={!app.connected} onclick={() => speedTest.start()}>
+					{speedTest.result ? 'Test again' : 'Start test'}
+				</button>
 			{/if}
 		</div>
 
-		<SpeedGauge phase={gaugePhase} mbps={live?.mbps ?? 0} {samples} pingMs={live?.pingMs ?? partial.ping} final={speed?.downMbps ?? null} />
+		{#if speedTest.testing}
+			<div class="phase-track" aria-hidden="true">
+				<div class="phase-fill {speedTest.phase}" style:width="{Math.round((speedTest.live?.progress ?? 0) * 100)}%"></div>
+			</div>
+		{/if}
 
-		<div class="results" aria-live="polite">
-			<div class="res" class:now={live?.phase === 'ping'}>
-				<span class="caption">Ping</span>
-				<strong class="tabular" class:empty={partial.ping === null}>{partial.ping === null ? '—' : partial.ping.toFixed(0)}<small> ms</small></strong>
-				<span class="sub tabular">{partial.jitter === null ? 'Jitter —' : `Jitter ${partial.jitter.toFixed(0)} ms`}</span>
+		<div class="speed-body">
+			<div class="gauge-panel">
+				<SpeedGauge
+					phase={speedTest.phase}
+					mbps={speedTest.live?.mbps ?? 0}
+					samples={speedTest.samples}
+					pingMs={speedTest.live?.pingMs ?? speedTest.partial.ping}
+					final={speedTest.result?.downMbps ?? null}
+				/>
 			</div>
-			<div class="res down" class:now={live?.phase === 'download'}>
-				<span class="caption">Download</span>
-				<strong class="tabular" class:empty={partial.down === null}>{partial.down === null ? '—' : partial.down.toFixed(1)}<small> Mbps</small></strong>
-			</div>
-			<div class="res up" class:now={live?.phase === 'upload'}>
-				<span class="caption">Upload</span>
-				<strong class="tabular" class:empty={partial.up === null}>{partial.up === null ? '—' : partial.up.toFixed(1)}<small> Mbps</small></strong>
+
+			<div class="metrics-panel" aria-live="polite">
+				<div class="metric-card" class:now={speedTest.live?.phase === 'ping'}>
+					<div class="metric-head">
+						<span class="caption">Ping</span>
+						<span class="metric-sub tabular">
+							{speedTest.partial.jitter === null ? 'Jitter —' : `Jitter ${speedTest.partial.jitter.toFixed(0)} ms`}
+						</span>
+					</div>
+					<strong class="metric-val tabular" class:empty={speedTest.partial.ping === null}>
+						{speedTest.partial.ping === null ? '—' : speedTest.partial.ping.toFixed(0)}<small> ms</small>
+					</strong>
+				</div>
+
+				<div class="metric-card down" class:now={speedTest.live?.phase === 'download'}>
+					<div class="metric-head">
+						<span class="caption">Download</span>
+						{#if speedTest.live?.phase === 'download'}<span class="live-dot down" aria-hidden="true"></span>{/if}
+					</div>
+					<strong class="metric-val tabular" class:empty={speedTest.partial.down === null}>
+						{speedTest.partial.down === null ? '—' : speedTest.partial.down.toFixed(1)}<small> Mbps</small>
+					</strong>
+				</div>
+
+				<div class="metric-card up" class:now={speedTest.live?.phase === 'upload'}>
+					<div class="metric-head">
+						<span class="caption">Upload</span>
+						{#if speedTest.live?.phase === 'upload'}<span class="live-dot up" aria-hidden="true"></span>{/if}
+					</div>
+					<strong class="metric-val tabular" class:empty={speedTest.partial.up === null}>
+						{speedTest.partial.up === null ? '—' : speedTest.partial.up.toFixed(1)}<small> Mbps</small>
+					</strong>
+				</div>
+
+				{#if speedTest.error}
+					<p class="speed-error" role="alert">{speedTest.error}</p>
+				{:else if !app.connected && !speedTest.testing}
+					<div class="hint">
+						<small>Connect to the VPN to measure tunnel speed.</small>
+						<button type="button" class="btn" disabled={app.busy || !app.activeProfile} onclick={() => app.toggle()}>Connect</button>
+					</div>
+				{/if}
 			</div>
 		</div>
-
-		{#if speedError}<p class="speed-error" role="alert">{speedError}</p>{/if}
-		{#if !app.connected && !testing}
-			<div class="hint"><small>Connect to the VPN to measure its speed.</small><button class="btn" disabled={app.busy || !app.activeProfile} onclick={() => app.toggle()}>Connect</button></div>
-		{/if}
 	</section>
 </div>
 
@@ -223,61 +295,202 @@
 
 <style>
 	.page {
-		display: grid;
-		gap: 12px;
-		align-content: start;
+		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
 	}
 	small {
 		color: var(--fg-muted);
 	}
-	.status {
-		padding: 16px 18px;
-		display: grid;
-		gap: 12px;
+
+	/* ---- Audit Hero Card ---- */
+	.audit-hero {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 18px 20px;
+		background: var(--surface-strong);
+		transition: border-color 0.2s;
 	}
-	.status.ok {
-		border-color: color-mix(in srgb, var(--ok) 50%, var(--hairline));
-		background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+	.audit-hero.bad {
+		border-color: color-mix(in srgb, var(--danger) 40%, var(--hairline));
 	}
-	.status.bad {
-		border-color: var(--danger);
-		background: color-mix(in srgb, var(--danger) 8%, var(--surface));
-	}
-	.status-main {
+	.audit-head {
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		justify-content: space-between;
 		flex-wrap: wrap;
+		gap: 12px 16px;
+	}
+	.audit-title-wrap {
+		display: flex;
+		align-items: center;
+		gap: 13px;
+		min-width: 0;
+		flex: 1;
 	}
 	.badge {
+		--tone: var(--fg-muted);
+		flex: none;
 		display: grid;
 		place-items: center;
-		width: 40px;
-		height: 40px;
-		border-radius: 12px;
+		width: 44px;
+		height: 44px;
+		border-radius: 13px;
+		border: 1px solid var(--hairline);
+		background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 18%, transparent), transparent), var(--surface);
+		color: var(--tone);
+	}
+	.badge.ok {
+		--tone: var(--ok-text);
+	}
+	.badge.bad {
+		--tone: var(--danger);
+	}
+	.badge.idle {
+		--tone: var(--accent);
+	}
+	.audit-copy {
+		display: grid;
+		gap: 3px;
+		min-width: 0;
+	}
+	.headline-row {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.dot {
 		flex: none;
-		background: var(--hairline);
-		color: var(--fg-muted);
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--fg-muted);
 	}
-	.ok .badge {
-		background: color-mix(in srgb, var(--ok) 20%, transparent);
-		color: var(--ok);
+	.dot.ok {
+		background: var(--ok);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
 	}
-	.bad .badge {
-		background: color-mix(in srgb, var(--danger) 20%, transparent);
+	.dot.bad {
+		background: var(--danger);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+	}
+	.dot.idle {
+		background: var(--accent);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+	}
+	.dot.pulse {
+		animation: dot-pulse 1.2s ease-in-out infinite;
+	}
+	@keyframes dot-pulse {
+		50% {
+			opacity: 0.4;
+			transform: scale(0.88);
+		}
+	}
+	.headline {
+		margin: 0;
+		font-size: 16px;
+		font-weight: 650;
+		letter-spacing: -0.015em;
+		color: var(--fg);
+	}
+	.headline.ok {
+		color: var(--ok-text);
+	}
+	.headline.bad {
 		color: var(--danger);
 	}
-	.status-text {
-		flex: 1;
-		min-width: 200px;
-		display: grid;
-		gap: 2px;
-	}
-	.status-text strong {
-		font-size: 15px;
-	}
-	.status-text span {
+	.time-pill {
+		font-size: 11px;
+		font-weight: 500;
+		padding: 1px 8px;
+		border-radius: 999px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
 		color: var(--fg-muted);
+	}
+	.audit-sub {
+		margin: 0;
+		font-size: 12.5px;
+		color: var(--fg-muted);
+	}
+	.run-btn {
+		gap: 7px;
+	}
+	.spinner {
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+		border-top-color: currentColor;
+		animation: spin 0.75s linear infinite;
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	/* ---- Route Comparison Strip ---- */
+	.route-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 10px;
+	}
+	.route-cell {
+		display: grid;
+		gap: 4px;
+		align-content: start;
+		padding: 11px 13px;
+		border-radius: 10px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.cell-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px;
+	}
+	.cell-tag {
+		font-size: 10.5px;
+		font-weight: 600;
+		padding: 1px 7px;
+		border-radius: 999px;
+		border: 1px solid var(--hairline);
+		color: var(--fg-muted);
+		background: var(--surface-strong);
+	}
+	.cell-tag.ok {
+		color: var(--ok-text);
+		border-color: color-mix(in srgb, var(--ok) 35%, var(--hairline));
+	}
+	.cell-tag.bad {
+		color: var(--danger);
+		border-color: color-mix(in srgb, var(--danger) 40%, var(--hairline));
+	}
+	.cell-ip {
+		font-size: 14.5px;
+		font-weight: 650;
+		color: var(--fg);
+		user-select: text;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.cell-ip.muted {
+		color: var(--fg-muted);
+		font-weight: 500;
+	}
+	.cell-meta,
+	.cell-org {
+		font-size: 11.5px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.remediation {
 		display: flex;
@@ -288,38 +501,164 @@
 		padding-top: 12px;
 		border-top: 1px solid var(--hairline);
 		color: var(--fg-muted);
+		font-size: 12.5px;
 	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-		gap: 10px;
-	}
-	.cell {
-		display: grid;
-		gap: 3px;
-		padding: 12px 14px;
-		align-content: start;
-	}
-	.cell strong {
-		font-size: 15px;
-		user-select: text;
-	}
-	.speed {
-		padding: 14px 16px 16px;
-		display: grid;
-		gap: 12px;
+
+	/* ---- Speed Test Bento Card ---- */
+	.speed-card {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 18px 20px;
+		background: var(--surface-strong);
 	}
 	.speed-head {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 10px 16px;
 	}
-	.speed-head div {
+	.speed-title-block {
 		display: grid;
+		gap: 2px;
+		min-width: 0;
 		flex: 1;
-		min-width: 240px;
+	}
+	.speed-title-row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.card-title {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+		color: var(--fg);
+	}
+	.phase-pill {
+		font-size: 11px;
+		font-weight: 600;
+		padding: 1px 8px;
+		border-radius: 999px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+		color: var(--fg-muted);
+	}
+	.phase-pill.active {
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
+		color: var(--accent);
+	}
+	.phase-pill.done {
+		border-color: color-mix(in srgb, var(--ok) 40%, var(--hairline));
+		color: var(--ok-text);
+	}
+	.phase-track {
+		height: 3px;
+		border-radius: 2px;
+		background: var(--hairline);
+		overflow: hidden;
+	}
+	.phase-fill {
+		height: 100%;
+		border-radius: 2px;
+		background: var(--down);
+		transition: width 0.15s linear, background-color 0.25s;
+	}
+	.phase-fill.ping {
+		background: var(--accent);
+	}
+	.phase-fill.upload {
+		background: var(--up);
+	}
+	.speed-body {
+		display: grid;
+		grid-template-columns: minmax(220px, 1.05fr) minmax(220px, 0.95fr);
+		gap: 14px;
+		align-items: stretch;
+	}
+	.gauge-panel {
+		display: grid;
+		place-items: center;
+		padding: 14px 16px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.metrics-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.metric-card {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 4px;
+		padding: 12px 15px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+		transition: border-color 0.2s, background-color 0.2s;
+	}
+	.metric-card.now {
+		border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+	}
+	.metric-card.down.now {
+		border-color: var(--down);
+		background: color-mix(in srgb, var(--down) 7%, var(--surface));
+	}
+	.metric-card.up.now {
+		border-color: var(--up);
+		background: color-mix(in srgb, var(--up) 7%, var(--surface));
+	}
+	.metric-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.metric-sub {
+		font-size: 11px;
+		color: var(--fg-muted);
+	}
+	.live-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+		animation: dot-pulse 1.1s ease-in-out infinite;
+	}
+	.live-dot.down {
+		background: var(--down);
+	}
+	.live-dot.up {
+		background: var(--up);
+	}
+	.metric-val {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 3px;
+		font-size: 24px;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		line-height: 1.1;
+		color: var(--fg);
+	}
+	.metric-card.down .metric-val:not(.empty) {
+		color: var(--down);
+	}
+	.metric-val.empty {
+		color: var(--fg-muted);
+		font-weight: 600;
+	}
+	.metric-val small {
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--fg-muted);
 	}
 	.hint {
 		display: flex;
@@ -327,60 +666,24 @@
 		justify-content: space-between;
 		gap: 10px;
 		padding: 10px 12px;
-		border-radius: var(--radius-sm);
-		background: var(--hairline);
-	}
-	.results {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 8px;
-	}
-	.res {
-		display: grid;
-		gap: 2px;
-		padding: 10px 12px;
-		border-radius: var(--radius-sm);
-		border: 1px solid transparent;
-		background: var(--hairline);
-		transition: border-color 0.2s;
-	}
-	.res.now {
-		border-color: var(--accent);
-	}
-	.res.down.now {
-		border-color: var(--down);
-	}
-	.res.up.now {
-		border-color: var(--up);
-	}
-	.res strong {
-		font-size: 20px;
-		font-weight: 650;
-	}
-	.res.down strong:not(.empty) {
-		color: var(--down);
-	}
-	.res.up strong:not(.empty) {
-		color: var(--up);
-	}
-	.res strong.empty {
-		color: var(--fg-muted);
-	}
-	.res strong small {
-		font-size: 11px;
-		font-weight: 400;
-		color: var(--fg-muted);
-	}
-	.res .sub {
-		font-size: 11px;
-		color: var(--fg-muted);
+		border-radius: 10px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
 	}
 	.speed-error {
 		margin: 0;
-		padding: 8px 10px;
-		border-radius: 8px;
+		padding: 9px 12px;
+		border-radius: 10px;
 		font-size: 12px;
 		color: var(--danger);
+		border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
 		background: color-mix(in srgb, var(--danger) 10%, transparent);
+	}
+
+	@container (max-width: 640px) {
+		.route-grid,
+		.speed-body {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

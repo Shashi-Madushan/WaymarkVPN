@@ -11,11 +11,10 @@
 	let { page, badges = {}, onselect }: { page: Page; badges?: Partial<Record<Page, string>>; onselect: (page: Page) => void } = $props();
 
 	const sections: {
-		title: string;
+		title?: string;
 		items: { page: Page; label: string; icon: IconName }[];
 	}[] = [
 		{
-			title: 'VPN',
 			items: [
 				{ page: 'home', label: 'Home', icon: 'home' },
 				{ page: 'profiles', label: 'Servers', icon: 'profiles' },
@@ -58,9 +57,9 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <nav aria-label="Main Navigation" onkeydown={navKeydown}>
-	{#each sections as section (section.title)}
+	{#each sections as section, idx (section.title ?? idx)}
 		<div class="section-group">
-			<span class="section-title">{section.title}</span>
+			{#if section.title}<span class="section-title">{section.title}</span>{/if}
 			{#each section.items as item (item.page)}
 				<button class:active={page === item.page} title={shortcutFor(item.page) ? `${item.label} (${platform.modKey}${shortcutFor(item.page)})` : item.label} aria-label={item.label} aria-current={page === item.page ? 'page' : undefined} onclick={() => onselect(item.page)}>
 					<Icon name={item.icon} />

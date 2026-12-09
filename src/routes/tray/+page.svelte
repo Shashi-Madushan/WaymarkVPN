@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { platform } from '$lib/platform.svelte';
 	import { onMount } from 'svelte';
+	import { fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
 	import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
 	import { api, type Sample } from '$lib/api';
 	import { app } from '$lib/app.svelte';
 	import { formatBytes, formatDuration, formatRate, latencyLabel, latencyTone, planSummary, profileFlag } from '$lib/format';
+	import { SpeedTestController } from '$lib/speedTest.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Mascot from '$lib/components/Mascot.svelte';
 	import { usage } from '$lib/usage.svelte';
@@ -14,6 +17,7 @@
 	import Select from '$lib/components/Select.svelte';
 	import Segmented from '$lib/components/Segmented.svelte';
 	import Skeleton from '$lib/components/Skeleton.svelte';
+	import SpeedGauge from '$lib/components/SpeedGauge.svelte';
 
 	const WIDTH = 280;
 	const modes = $derived(
@@ -35,6 +39,30 @@
 
 	let now = $state(Math.floor(Date.now() / 1000));
 	let popover: HTMLDivElement;
+	let speedView = $state(false);
+	let reducedMotion = $state(false);
+	const speedTest = new SpeedTestController();
+
+	const speedLabel = $derived(
+		{ idle: 'Ready', ping: 'Ping…', download: 'Download…', upload: 'Upload…', done: 'Complete' }[speedTest.phase]
+	);
+
+	function openSpeedView() {
+		speedView = true;
+		if (app.connected && !speedTest.testing) {
+			speedTest.start();
+		}
+	}
+
+	function closeSpeedView() {
+		if (speedTest.testing) speedTest.cancel();
+		speedView = false;
+	}
+
+	function toggleSpeedView() {
+		if (speedView) closeSpeedView();
+		else openSpeedView();
+	}
 
 	/** The window follows the content, so the popover never shows an empty band or clips. */
 	function fitWindow() {
@@ -45,11 +73,15 @@
 	}
 
 	onMount(() => {
+		reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 		app.init().then(() => setTimeout(() => usage.loadToday(), 0));
 		const timer = setInterval(() => (now = Math.floor(Date.now() / 1000)), 1000);
 
 		const handleKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') api.hideTray();
+			if (e.key === 'Escape') {
+				if (speedView) closeSpeedView();
+				else api.hideTray();
+			}
 		};
 		window.addEventListener('keydown', handleKey);
 		const observer = new ResizeObserver(fitWindow);
@@ -59,6 +91,7 @@
 			clearInterval(timer);
 			window.removeEventListener('keydown', handleKey);
 			observer.disconnect();
+			speedTest.dispose();
 		};
 	});
 
@@ -164,22 +197,38 @@
 
 			<div class="hero-top">
 				<div class="mascot-wrap {tone}" aria-hidden="true">
-					<Mascot {mood} size={52} />
+					<Mascot {mood} size={48} />
 				</div>
 				<div class="hero-meta">
 					<div class="status-group">
 						<span class="dot {tone}" class:pulse={isConnecting || app.verifying || app.disconnecting} aria-hidden="true"></span>
 						<h1 class="status-title {tone}">{statusText}</h1>
 					</div>
-					{#if app.activeProfile || app.auto.enabled}
-						<button
-							class="ping {latencyTone(check)}"
-							onclick={() => app.checkServer()}
-							disabled={pinging || !app.activeProfile}
-							title={app.connected ? 'Check that traffic flows through the tunnel' : 'Check that the server answers'}
-						>
-							<Icon name="bolt" size={11} /><span class="tabular">{check ? (pinging ? 'Pinging…' : latencyLabel(check)) : 'Test latency'}</span>
-						</button>
+					{#if app.activeProfile || app.auto.enabled || app.profiles.length}
+						<div class="pill-row">
+							{#if app.activeProfile || app.auto.enabled}
+								<button
+									class="ping {latencyTone(check)}"
+									onclick={() => app.checkServer()}
+									disabled={pinging || !app.activeProfile}
+									title={app.connected ? 'Check that traffic flows through the tunnel' : 'Check that the server answers'}
+								>
+									<Icon name="bolt" size={10} /><span class="tabular">{check ? (pinging ? 'Pinging…' : latencyLabel(check)) : 'Test latency'}</span>
+								</button>
+							{/if}
+							{#if app.profiles.length}
+								<button
+									type="button"
+									class="speed-pill"
+									class:active={speedView}
+									aria-pressed={speedView}
+									onclick={toggleSpeedView}
+									title={speedView ? 'Back to server and mode controls' : 'Run a tunnel speed test'}
+								>
+									<Icon name="diagnostics" size={10} /><span>{speedView ? 'Controls' : 'Speed test'}</span>
+								</button>
+							{/if}
+						</div>
 					{/if}
 				</div>
 			</div>
@@ -212,57 +261,143 @@
 		</section>
 
 		{#if app.profiles.length}
-			{#snippet serverPicker()}
-				<Select grow value={serverValue} options={serverOptions} label="Server" placeholder="No servers" onchange={(choice) => app.chooseServer(choice)} />
-			{/snippet}
-			{#if app.connected || !app.locked}
-				<div class="pick" title={app.connected ? 'Switch server without disconnecting' : undefined}>{@render serverPicker()}</div>
-			{/if}
-
-			<section class="card info" aria-label="Connection">
-				<span class="elapsed tabular" title="Time connected">{elapsed && app.connected ? elapsed : '--:--:--'}</span>
-				<span class="ip" title="Exit IP">
-					{#if !app.connected}
-						<span class="none">Not connected</span>
-					{:else if app.exitIp}
-						<span class="ip-text"><Sensitive id={privacyKey.exitIp}><span class="mono tabular">{app.exitIp}</span></Sensitive></span>
-						<PrivacyToggle id={privacyKey.exitIp} label="IP address" />
-					{:else if app.tunnelDown}
-						<span class="none">No IP</span>
-					{:else}
-						<Skeleton width="84px" height="14px" />
-					{/if}
-				</span>
-			</section>
-
-			<section class="card usage" aria-label="Live traffic">
-				<div class="head">
-					<h2 class="title">Live traffic</h2>
-					<span class="today tabular" title="Total used today">Today: {#if usage.todayLoading}…{:else}{usage.today ? formatBytes(usage.today.up + usage.today.down) : '—'}{/if}</span>
-				</div>
-				<div class="speeds">
-					<strong class="rate down tabular" title="Download">↓ {formatRate(app.traffic.down)}</strong>
-					<strong class="rate up tabular" title="Upload">↑ {formatRate(app.traffic.up)}</strong>
-				</div>
-				{#if plan}<p class="plan" class:low={plan.low} title="What your provider reports for this server's subscription">{plan.text}</p>{/if}
-				<div class="graph">
-					<svg viewBox="0 0 {CW} {CH}" preserveAspectRatio="none" aria-hidden="true">
-						<line x1="0" y1="27" x2={CW} y2="27" class="grid-line" />
-						{#if app.connected && app.history.length > 1}
-							<path d={downCurve.area} class="area-down" />
-							<path d={upCurve.line} class="line-up" />
-							<path d={downCurve.line} class="line-down" />
-						{:else}
-							<line x1="0" y1={CH - 3} x2={CW} y2={CH - 3} class="baseline" />
+			<div class="tray-stage">
+				{#if !speedView}
+					<div
+						class="stage-pane"
+						in:fly={{ x: -20, duration: reducedMotion ? 0 : 220, opacity: 0, easing: cubicOut }}
+						out:fly={{ x: -20, duration: reducedMotion ? 0 : 170, opacity: 0, easing: cubicOut }}
+					>
+						{#snippet serverPicker()}
+							<Select grow value={serverValue} options={serverOptions} label="Server" placeholder="No servers" onchange={(choice) => app.chooseServer(choice)} />
+						{/snippet}
+						{#if app.connected || !app.locked}
+							<div class="pick" title={app.connected ? 'Switch server without disconnecting' : undefined}>{@render serverPicker()}</div>
 						{/if}
-					</svg>
-				</div>
-			</section>
 
-			<div class="mode" title={app.connected ? 'Disconnect to change mode' : undefined}>
-				{#if modes.length > 1}<Segmented options={modes} value={app.mode} label="Mode" disabled={app.locked} onchange={(m) => app.setMode(m)} />{/if}
+						<section class="card info" aria-label="Connection">
+							<span class="elapsed tabular" title="Time connected">{elapsed && app.connected ? elapsed : '--:--:--'}</span>
+							<span class="ip" title="Exit IP">
+								{#if !app.connected}
+									<span class="none">Not connected</span>
+								{:else if app.exitIp}
+									<span class="ip-text"><Sensitive id={privacyKey.exitIp}><span class="mono tabular">{app.exitIp}</span></Sensitive></span>
+									<PrivacyToggle id={privacyKey.exitIp} label="IP address" />
+								{:else if app.tunnelDown}
+									<span class="none">No IP</span>
+								{:else}
+									<Skeleton width="84px" height="14px" />
+								{/if}
+							</span>
+						</section>
+
+						<section class="card usage" aria-label="Live traffic">
+							<div class="head">
+								<h2 class="title">Live traffic</h2>
+								<span class="today tabular" title="Total used today">Today: {#if usage.todayLoading}…{:else}{usage.today ? formatBytes(usage.today.up + usage.today.down) : '—'}{/if}</span>
+							</div>
+							<div class="speeds">
+								<strong class="rate down tabular" title="Download">↓ {formatRate(app.traffic.down)}</strong>
+								<strong class="rate up tabular" title="Upload">↑ {formatRate(app.traffic.up)}</strong>
+							</div>
+							{#if plan}<p class="plan" class:low={plan.low} title="What your provider reports for this server's subscription">{plan.text}</p>{/if}
+							<div class="graph">
+								<svg viewBox="0 0 {CW} {CH}" preserveAspectRatio="none" aria-hidden="true">
+									<line x1="0" y1="27" x2={CW} y2="27" class="grid-line" />
+									{#if app.connected && app.history.length > 1}
+										<path d={downCurve.area} class="area-down" />
+										<path d={upCurve.line} class="line-up" />
+										<path d={downCurve.line} class="line-down" />
+									{:else}
+										<line x1="0" y1={CH - 3} x2={CW} y2={CH - 3} class="baseline" />
+									{/if}
+								</svg>
+							</div>
+						</section>
+
+						<div class="mode" title={app.connected ? 'Disconnect to change mode' : undefined}>
+							{#if modes.length > 1}<Segmented options={modes} value={app.mode} label="Mode" disabled={app.locked} onchange={(m) => app.setMode(m)} />{/if}
+						</div>
+						{#if app.busy}<p class="lock">Disconnect to change server or mode</p>{/if}
+					</div>
+				{:else}
+					<section
+						class="stage-pane card speed-panel"
+						aria-label="Speed test"
+						aria-live="polite"
+						in:fly={{ x: 20, duration: reducedMotion ? 0 : 220, opacity: 0, easing: cubicOut }}
+						out:fly={{ x: 20, duration: reducedMotion ? 0 : 170, opacity: 0, easing: cubicOut }}
+					>
+						<div class="speed-head">
+							<div class="speed-head-left">
+								<h2 class="title">Speed test</h2>
+								<span class="phase-tag {speedTest.phase}" class:active={speedTest.testing}>{speedLabel}</span>
+							</div>
+							<button type="button" class="back-btn" onclick={closeSpeedView}>
+								<span aria-hidden="true">←</span> Back
+							</button>
+						</div>
+
+						{#if speedTest.testing}
+							<div class="phase-track" aria-hidden="true">
+								<div class="phase-fill {speedTest.phase}" style:width="{Math.round((speedTest.live?.progress ?? 0) * 100)}%"></div>
+							</div>
+						{/if}
+
+						<div class="gauge-wrap">
+							<SpeedGauge
+								compact
+								phase={speedTest.phase}
+								mbps={speedTest.live?.mbps ?? 0}
+								samples={speedTest.samples}
+								pingMs={speedTest.live?.pingMs ?? speedTest.partial.ping}
+								final={speedTest.result?.downMbps ?? null}
+							/>
+						</div>
+
+						<div class="mini-stats">
+							<div class="mini-stat" class:now={speedTest.live?.phase === 'ping'}>
+								<span class="ms-label">Ping</span>
+								<strong class="ms-val tabular" class:empty={speedTest.partial.ping === null}>
+									{speedTest.partial.ping === null ? '—' : speedTest.partial.ping.toFixed(0)}<small> ms</small>
+								</strong>
+							</div>
+							<div class="mini-stat down" class:now={speedTest.live?.phase === 'download'}>
+								<span class="ms-label">Down</span>
+								<strong class="ms-val tabular" class:empty={speedTest.partial.down === null}>
+									{speedTest.partial.down === null ? '—' : speedTest.partial.down.toFixed(1)}<small> Mbps</small>
+								</strong>
+							</div>
+							<div class="mini-stat up" class:now={speedTest.live?.phase === 'upload'}>
+								<span class="ms-label">Up</span>
+								<strong class="ms-val tabular" class:empty={speedTest.partial.up === null}>
+									{speedTest.partial.up === null ? '—' : speedTest.partial.up.toFixed(1)}<small> Mbps</small>
+								</strong>
+							</div>
+						</div>
+
+						{#if speedTest.error}
+							<p class="speed-err" role="alert">{speedTest.error}</p>
+						{:else if !app.connected && !speedTest.testing}
+							<p class="speed-note">Connect to the VPN to measure tunnel speed.</p>
+						{/if}
+
+						<div class="speed-actions">
+							{#if speedTest.testing}
+								<button type="button" class="speed-act" onclick={() => speedTest.cancel()}>Cancel</button>
+							{:else if !app.connected}
+								<button type="button" class="speed-act primary" disabled={app.busy || !app.activeProfile} onclick={() => app.toggle()}>
+									Connect to test
+								</button>
+							{:else}
+								<button type="button" class="speed-act primary" onclick={() => speedTest.start()}>
+									{speedTest.result ? 'Test again' : 'Start test'}
+								</button>
+							{/if}
+						</div>
+					</section>
+				{/if}
 			</div>
-			{#if app.busy}<p class="lock">Disconnect to change server or mode</p>{/if}
 		{:else}
 			<button class="btn primary add" onclick={() => api.openMainWindow()}>Add a server…</button>
 		{/if}
@@ -350,7 +485,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 9px;
-		padding: 12px 11px 11px;
+		padding: 11px 10px 10px;
 		background: var(--surface-strong);
 		border: 1px solid var(--hairline);
 		transition: border-color 0.2s;
@@ -413,15 +548,15 @@
 	.hero-top {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 	}
 	.mascot-wrap {
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 54px;
-		height: 54px;
-		border-radius: 14px;
+		width: 48px;
+		height: 48px;
+		border-radius: 13px;
 		background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 18%, transparent), transparent);
 	}
 	.hero-meta {
@@ -491,20 +626,37 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.ping {
-		--c: var(--fg-muted);
-		flex: none;
+	.pill-row {
+		display: flex;
+		align-items: center;
+		flex-wrap: nowrap;
+		gap: 4px;
+		max-width: 100%;
+	}
+	.ping,
+	.speed-pill {
+		flex: 0 1 auto;
+		min-width: 0;
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
+		gap: 3px;
 		min-height: 21px;
-		padding: 0 8px;
-		border: 1px solid color-mix(in srgb, var(--c) 30%, var(--hairline));
+		padding: 0 6px;
 		border-radius: 999px;
-		background: var(--surface);
-		color: var(--c);
-		font-size: 11px;
+		font-size: 10px;
 		font-weight: 600;
+		white-space: nowrap;
+	}
+	.ping span,
+	.speed-pill span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.ping {
+		--c: var(--fg-muted);
+		border: 1px solid color-mix(in srgb, var(--c) 30%, var(--hairline));
+		background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+		color: var(--c);
 		transition: background 0.14s, border-color 0.14s;
 	}
 	.ping.ok {
@@ -518,6 +670,22 @@
 	}
 	.ping:hover:not(:disabled) {
 		border-color: var(--c);
+	}
+	.speed-pill {
+		flex: none;
+		border: 1px solid var(--hairline);
+		background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+		color: var(--fg-muted);
+		transition: background 0.14s, border-color 0.14s, color 0.14s;
+	}
+	.speed-pill:hover {
+		color: var(--fg);
+		border-color: var(--accent);
+	}
+	.speed-pill.active {
+		background: color-mix(in srgb, var(--accent) 16%, var(--surface-strong));
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
+		color: var(--accent);
 	}
 	.power-btn {
 		display: flex;
@@ -742,6 +910,182 @@
 		font-size: 11px;
 		color: var(--fg-muted);
 		text-align: center;
+	}
+	.tray-stage {
+		display: grid;
+		overflow: hidden;
+	}
+	.stage-pane {
+		grid-area: 1 / 1;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+	}
+	.speed-panel {
+		padding: 9px 10px;
+		gap: 6px;
+	}
+	.speed-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px;
+	}
+	.speed-head-left {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-width: 0;
+	}
+	.phase-tag {
+		font-size: 10px;
+		font-weight: 600;
+		padding: 1px 7px;
+		border-radius: 999px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+		color: var(--fg-muted);
+	}
+	.phase-tag.active {
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
+		color: var(--accent);
+	}
+	.phase-tag.done {
+		border-color: color-mix(in srgb, var(--ok) 40%, var(--hairline));
+		color: var(--ok-text);
+	}
+	.back-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 22px;
+		padding: 0 7px;
+		border: 1px solid var(--hairline);
+		border-radius: 6px;
+		background: var(--surface);
+		color: var(--fg-muted);
+		font-size: 11px;
+		font-weight: 500;
+		transition: color 0.14s, border-color 0.14s;
+	}
+	.back-btn:hover {
+		color: var(--fg);
+		border-color: var(--accent);
+	}
+	.phase-track {
+		height: 3px;
+		border-radius: 2px;
+		background: var(--hairline);
+		overflow: hidden;
+	}
+	.phase-fill {
+		height: 100%;
+		border-radius: 2px;
+		background: var(--down);
+		transition: width 0.15s linear, background-color 0.25s;
+	}
+	.phase-fill.ping {
+		background: var(--accent);
+	}
+	.phase-fill.upload {
+		background: var(--up);
+	}
+	.gauge-wrap {
+		display: grid;
+		place-items: center;
+		padding: 6px 6px 4px;
+		border-radius: 9px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.mini-stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 5px;
+	}
+	.mini-stat {
+		display: grid;
+		gap: 1px;
+		padding: 6px 7px;
+		border-radius: 8px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+		transition: border-color 0.2s;
+	}
+	.mini-stat.now {
+		border-color: var(--accent);
+	}
+	.mini-stat.down.now {
+		border-color: var(--down);
+	}
+	.mini-stat.up.now {
+		border-color: var(--up);
+	}
+	.ms-label {
+		font-size: 10px;
+		font-weight: 500;
+		color: var(--fg-muted);
+	}
+	.ms-val {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 2px;
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--fg);
+		white-space: nowrap;
+	}
+	.mini-stat.down .ms-val:not(.empty) {
+		color: var(--down);
+	}
+	.ms-val.empty {
+		color: var(--fg-muted);
+		font-weight: 500;
+	}
+	.ms-val small {
+		font-size: 9.5px;
+		font-weight: 500;
+		color: var(--fg-muted);
+	}
+	.speed-err {
+		margin: 0;
+		padding: 6px 8px;
+		border-radius: 7px;
+		font-size: 11px;
+		color: var(--danger);
+		background: color-mix(in srgb, var(--danger) 10%, transparent);
+	}
+	.speed-note {
+		margin: 0;
+		font-size: 11px;
+		color: var(--fg-muted);
+		text-align: center;
+	}
+	.speed-actions {
+		display: flex;
+	}
+	.speed-act {
+		width: 100%;
+		height: 28px;
+		border: 1px solid var(--hairline);
+		border-radius: 8px;
+		background: var(--surface);
+		color: var(--fg);
+		font-size: 12px;
+		font-weight: 600;
+		transition: filter 0.14s, border-color 0.14s;
+	}
+	.speed-act:hover:not(:disabled) {
+		border-color: var(--accent);
+	}
+	.speed-act.primary {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #fff;
+	}
+	.speed-act.primary:hover:not(:disabled) {
+		filter: brightness(1.06);
 	}
 	.add {
 		min-height: 34px;

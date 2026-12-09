@@ -6,7 +6,8 @@
 		mbps,
 		samples,
 		pingMs = null,
-		final = null
+		final = null,
+		compact = false
 	}: {
 		/** `idle` before a test, then the phase being measured. */
 		phase: 'idle' | SpeedPhase;
@@ -16,6 +17,8 @@
 		pingMs?: number | null;
 		/** Download result shown on the dial once the test is complete. */
 		final?: number | null;
+		/** Compact sizing for narrow containers such as the tray popover. */
+		compact?: boolean;
 	} = $props();
 
 	const SCALE = [0, 5, 10, 25, 50, 100, 250, 500, 1000];
@@ -68,6 +71,10 @@
 	);
 	const unit = $derived(phase === 'ping' ? 'ms' : 'Mbps');
 
+	const compactArc = 'M 38 86 A 72 72 0 0 1 182 86';
+	const compactAngle = $derived(((180 + frac * 180) * Math.PI) / 180);
+	const compactDot = $derived({ x: 110 + 72 * Math.cos(compactAngle), y: 86 + 72 * Math.sin(compactAngle) });
+
 	const peak = $derived(Math.max(1, ...samples));
 	const graph = $derived(
 		samples.length > 1
@@ -78,31 +85,50 @@
 	);
 </script>
 
-<div class="gauge">
-	<svg viewBox="0 0 300 240" role="img" aria-label="{label}{showsSpeed ? `: ${big} Mbps` : phase === 'ping' ? `: ${big} ms` : ''}">
-		<path d={arc} class="track" pathLength="100" />
-		<path
-			d={arc}
-			class="value"
-			pathLength="100"
-			stroke={color}
-			stroke-dasharray="{frac * 100} 100"
-			opacity={frac > 0.004 ? 1 : 0}
-		/>
-		{#each ticks as tick (tick.value)}
-			<line x1={tick.mark[0].x} y1={tick.mark[0].y} x2={tick.mark[1].x} y2={tick.mark[1].y} class="mark" />
-			<text x={tick.label.x} y={tick.label.y} class="tick">{tick.value}</text>
-		{/each}
-		<g class="needle" style:transform="rotate({angle}deg)" style:opacity={showsSpeed ? 1 : 0.35}>
-			<line x1={CX} y1={CY} x2={CX + R - 36} y2={CY} stroke={color} />
-		</g>
-		<circle cx={CX} cy={CY} r="8" class="hub" />
-		<circle cx={CX} cy={CY} r="3" fill={color} />
+<div class="gauge" class:compact>
+	{#if compact}
+		<svg class="compact-dial" viewBox="0 4 220 88" role="img" aria-label="{label}{showsSpeed ? `: ${big} Mbps` : phase === 'ping' ? `: ${big} ms` : ''}">
+			<path d={compactArc} class="track" pathLength="100" />
+			<path
+				d={compactArc}
+				class="value"
+				pathLength="100"
+				stroke={color}
+				stroke-dasharray="{frac * 100} 100"
+				opacity={frac > 0.004 ? 1 : 0}
+			/>
+			{#if showsSpeed && frac > 0.004}
+				<circle cx={compactDot.x} cy={compactDot.y} r="4.5" fill={color} class="arc-dot" />
+			{/if}
+			<text x="110" y="64" class="big compact-big" class:idle>{big}</text>
+			<text x="110" y="81" class="unit compact-unit">{unit} · {label}</text>
+		</svg>
+	{:else}
+		<svg viewBox="0 12 300 228" role="img" aria-label="{label}{showsSpeed ? `: ${big} Mbps` : phase === 'ping' ? `: ${big} ms` : ''}">
+			<path d={arc} class="track" pathLength="100" />
+			<path
+				d={arc}
+				class="value"
+				pathLength="100"
+				stroke={color}
+				stroke-dasharray="{frac * 100} 100"
+				opacity={frac > 0.004 ? 1 : 0}
+			/>
+			{#each ticks as tick (tick.value)}
+				<line x1={tick.mark[0].x} y1={tick.mark[0].y} x2={tick.mark[1].x} y2={tick.mark[1].y} class="mark" />
+				<text x={tick.label.x} y={tick.label.y} class="tick">{tick.value}</text>
+			{/each}
+			<g class="needle" style:transform="rotate({angle}deg)" style:opacity={showsSpeed ? 1 : 0.35}>
+				<line x1={CX} y1={CY} x2={CX + R - 36} y2={CY} stroke={color} />
+			</g>
+			<circle cx={CX} cy={CY} r="8" class="hub" />
+			<circle cx={CX} cy={CY} r="3" fill={color} />
 
-		<text x={CX} y="190" class="big" class:idle>{big}</text>
-		<text x={CX} y="210" class="unit">{unit}</text>
-		<text x={CX} y="232" class="phase">{label}</text>
-	</svg>
+			<text x={CX} y="190" class="big" class:idle>{big}</text>
+			<text x={CX} y="210" class="unit">{unit}</text>
+			<text x={CX} y="232" class="phase">{label}</text>
+		</svg>
+	{/if}
 
 	<svg class="graph" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
 		<line x1="0" y1="41" x2="300" y2="41" class="baseline" />
@@ -120,9 +146,26 @@
 		gap: 4px;
 	}
 	svg {
-		width: min(100%, 320px);
+		width: min(100%, 280px);
 		height: auto;
 		overflow: visible;
+	}
+	.compact .compact-dial {
+		width: min(100%, 172px);
+	}
+	.compact .track,
+	.compact .value {
+		stroke-width: 10;
+	}
+	.arc-dot {
+		stroke: var(--surface-strong, #fff);
+		stroke-width: 2;
+	}
+	.compact-big {
+		font-size: 32px;
+	}
+	.compact-unit {
+		font-size: 10.5px;
 	}
 	.track,
 	.value {
@@ -190,8 +233,12 @@
 		text-anchor: middle;
 	}
 	.graph {
-		width: min(100%, 320px);
-		height: 44px;
+		width: min(100%, 280px);
+		height: 40px;
+	}
+	.compact .graph {
+		width: min(100%, 212px);
+		height: 22px;
 	}
 	.baseline {
 		stroke: var(--hairline);
