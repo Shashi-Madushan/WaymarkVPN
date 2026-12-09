@@ -23,7 +23,7 @@ pub fn binary_current(binary: &Path) -> bool {
     let same_engine = sha256_file(binary).is_ok_and(|hash| hash == recorded.trim());
     let same_exe = match (
         std::env::current_exe().ok().and_then(|p| sha256_file(&p).ok()),
-        sha256_file(&dir.join("kage-vpn.exe")).ok(),
+        sha256_file(&dir.join("waymark-vpn.exe")).ok(),
     ) {
         (Some(ours), Some(installed)) => ours == installed,
         _ => false,
@@ -54,15 +54,15 @@ pub async fn uninstall() -> Result<()> {
 
 /// Starts the service if it is stopped. The install lets the signed-in user do this.
 pub fn ensure_running() -> Result<()> {
-    let service = open_service(ServiceAccess::QUERY_STATUS | ServiceAccess::START).map_err(|e| AppError::Launch(format!("the Kage helper service is not available: {}", describe(&e))))?;
+    let service = open_service(ServiceAccess::QUERY_STATUS | ServiceAccess::START).map_err(|e| AppError::Launch(format!("the Waymark helper service is not available: {}", describe(&e))))?;
     let state = |s: &windows_service::service::Service| s.query_status().map(|status| status.current_state).unwrap_or(ServiceState::Stopped);
     if state(&service) == ServiceState::Stopped {
-        service.start::<&str>(&[]).map_err(|e| AppError::Launch(format!("the Kage helper service did not start: {}", describe(&e))))?;
+        service.start::<&str>(&[]).map_err(|e| AppError::Launch(format!("the Waymark helper service did not start: {}", describe(&e))))?;
     }
     let started = Instant::now();
     while state(&service) != ServiceState::Running {
         if started.elapsed() > Duration::from_secs(10) {
-            return Err(AppError::Launch("the Kage helper service did not start; try Repair in Diagnostics".into()));
+            return Err(AppError::Launch("the Waymark helper service did not start; try Repair in Diagnostics".into()));
         }
         std::thread::sleep(Duration::from_millis(200));
     }
@@ -89,7 +89,7 @@ fn user_sid() -> Result<String> {
 /// Runs `script` as administrator and waits. Declining the Windows prompt is `Cancelled`.
 async fn run_elevated(script: &str, cancel: Option<&AtomicBool>) -> Result<()> {
     use std::io::Read;
-    let log_path = std::env::temp_dir().join(format!("kage-install-{}.log", std::process::id()));
+    let log_path = std::env::temp_dir().join(format!("waymark-install-{}.log", std::process::id()));
     let _ = std::fs::remove_file(&log_path);
     let wrapper = format!(
         "$ErrorActionPreference = 'Continue'; Start-Transcript -Path {} -Force | Out-Null; try {{ {} }} catch {{ Write-Output \"ERROR: $($_.Exception.Message)\"; exit 1 }} finally {{ Stop-Transcript | Out-Null }}",
@@ -145,7 +145,7 @@ async fn run_elevated(script: &str, cancel: Option<&AtomicBool>) -> Result<()> {
                         .map(str::to_string)
                 })
                 .unwrap_or_else(|| "(no output)".into());
-            return Err(AppError::Launch(format!("installing the Kage helper service failed ({status}): {last_error}")));
+            return Err(AppError::Launch(format!("installing the Waymark helper service failed ({status}): {last_error}")));
         }
 
         if cancel.is_some_and(|c| c.load(Ordering::SeqCst)) {

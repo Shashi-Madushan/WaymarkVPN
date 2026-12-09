@@ -48,7 +48,7 @@ fn a_quiet_poll_is_passed_through_untouched() {
 
 #[test]
 fn an_oversized_log_is_set_aside_and_restarted() {
-    let dir = std::env::temp_dir().join(format!("kage-logtrim-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-logtrim-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("sing-box.log");
 
@@ -65,7 +65,7 @@ fn an_oversized_log_is_set_aside_and_restarted() {
 
 #[test]
 fn the_tailer_starts_again_from_the_top_after_the_log_is_trimmed() {
-    let dir = std::env::temp_dir().join(format!("kage-logtail-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-logtail-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("sing-box.log");
     std::fs::write(&log, format!("{}\n", "INFO old line ".repeat(200))).unwrap();
@@ -83,7 +83,7 @@ fn the_tailer_starts_again_from_the_top_after_the_log_is_trimmed() {
 
 #[test]
 fn erasing_the_logs_empties_the_log_and_removes_the_previous_one() {
-    let dir = std::env::temp_dir().join(format!("kage-logerase-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-logerase-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("sing-box.log");
     std::fs::write(&log, "INFO inbound connection to example.com:443\n").unwrap();

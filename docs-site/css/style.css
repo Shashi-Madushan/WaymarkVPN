@@ -1,4 +1,4 @@
-/* Kage VPN docs — minimal. Tokens mirror the app (src/app.css). */
+/* Waymark VPN docs — minimal. Tokens mirror the app (src/app.css). */
 :root {
   --bg: #fff;
   --bg-subtle: #f5f5f7;
@@ -124,7 +124,17 @@ summary.nav-group-title:hover { color: var(--fg); }
 .article h1 { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; outline: none; }
 .lead { font-size: 18px; line-height: 1.6; color: var(--fg-muted); margin: 12px 0 32px; }
 .shot { margin: 0 0 40px; }
-.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); border-radius: var(--radius); cursor: zoom-in; }
+.shot-frame { position: relative; border-radius: var(--radius); overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); border-radius: var(--radius); cursor: zoom-in; transition: opacity .22s ease; }
+.shot-frame.is-loading img { opacity: 0; }
+.shot-skeleton { position: absolute; inset: 0; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--bg-subtle); overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.shot-skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .65) 50%, transparent 100%); animation: shot-shimmer 1.4s ease-in-out infinite; }
+:root[data-theme="dark"] .shot-skeleton::after { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .08) 50%, transparent 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot-skeleton::after { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .08) 50%, transparent 100%); } }
+.shot-frame.is-loading .shot-skeleton { opacity: 1; }
+@keyframes shot-shimmer { 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .shot-skeleton::after { animation: none; } }
+.shot.narrow .shot-frame { max-width: 300px; margin: 0 auto; }
 .shot.narrow img { max-width: 300px; margin: 0 auto; }
 .shot figcaption { margin-top: 8px; font-size: 13px; color: var(--fg-muted); text-align: center; }
 .article h2 { font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; margin: 48px 0 12px; scroll-margin-top: 80px; }

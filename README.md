@@ -1,6 +1,6 @@
 <div align="center">
 
-# Kage VPN
+# Waymark VPN
 
 **A clean, native-feeling VPN manager for macOS, powered by [sing-box](https://sing-box.sagernet.org).**
 
@@ -9,10 +9,10 @@ Import your VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, SSH or
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20(preview)-lightgrey)
 ![Built with](https://img.shields.io/badge/built%20with-Tauri%202%20%2B%20Svelte-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-[![Latest release](https://img.shields.io/github/v/release/Shashi-Madushan/KageVPN)](https://github.com/Shashi-Madushan/KageVPN/releases/latest)
-[![Docs](https://img.shields.io/badge/docs-online-blue)](https://shashi-madushan.github.io/KageVPN/)
+[![Latest release](https://img.shields.io/github/v/release/Shashi-Madushan/WaymarkVPN)](https://github.com/Shashi-Madushan/WaymarkVPN/releases/latest)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://shashi-madushan.github.io/WaymarkVPN/)
 
-<img src="docs/images/home.png" alt="Kage VPN home screen, connected" width="860">
+<img src="docs/images/home.png" alt="Waymark VPN home screen, connected" width="860">
 
 </div>
 
@@ -20,7 +20,7 @@ Import your VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, SSH or
 
 ## What it is
 
-Kage VPN is a desktop app that sits in your menu bar and manages a [sing-box](https://sing-box.sagernet.org) tunnel for you. You bring a server (a `vless://`, `vmess://`, `trojan://`, `ss://` or `hysteria2://` link, or a subscription URL from your provider); the app turns it into a working connection, keeps it healthy, and shows you what it is doing.
+Waymark VPN is a desktop app that sits in your menu bar and manages a [sing-box](https://sing-box.sagernet.org) tunnel for you. You bring a server (a `vless://`, `vmess://`, `trojan://`, `ss://` or `hysteria2://` link, or a subscription URL from your provider); the app turns it into a working connection, keeps it healthy, and shows you what it is doing.
 
 It is for people who already have a VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, SSH or WireGuard server or provider and want a polished Mac app instead of hand-editing config files. It does not sell or provide VPN servers.
 
@@ -28,15 +28,15 @@ It is for people who already have a VLESS, VMess, Trojan, Shadowsocks, Hysteria,
 
 ## Install
 
-> **Requirements:** a Mac (Apple Silicon or Intel) and a server link or subscription. A Windows preview (Proxy Only mode) is in progress, see [docs/WINDOWS.md](docs/WINDOWS.md). The app downloads the sing-box engine for you on first run.
+> **Requirements:** a Mac (Apple Silicon or Intel) and a server link or subscription. A Windows preview (Proxy Only and TUN mode) is in progress, see [docs/WINDOWS.md](docs/WINDOWS.md). The app downloads the sing-box engine for you on first run.
 
-1. **Download** the latest `.dmg` from the [Releases page](https://github.com/Shashi-Madushan/KageVPN/releases).
-2. **Open** the disk image and drag **Kage VPN** into your **Applications** folder.
+1. **Download** the latest `.dmg` from the [Releases page](https://github.com/Shashi-Madushan/WaymarkVPN/releases).
+2. **Open** the disk image and drag **Waymark** into your **Applications** folder.
 3. **Open the app.** The first time, macOS will probably stop it. That is expected, and the next section explains how to get past it.
 
-### "Kage VPN cannot be opened" (unsigned app)
+### "Waymark VPN cannot be opened" (unsigned app)
 
-macOS Gatekeeper blocks apps that are not signed and notarized with a paid Apple Developer ID. Kage VPN is not notarized yet, so macOS shows a warning such as *"Apple could not verify Kage VPN is free of malware"* or *"Kage VPN is damaged and can't be opened"*. The file is not damaged: macOS adds a quarantine flag to everything downloaded from the internet, and that flag is what triggers the warning.
+macOS Gatekeeper blocks apps that are not signed and notarized with a paid Apple Developer ID. Waymark VPN is not notarized yet, so macOS shows a warning such as *"Apple could not verify Waymark VPN is free of malware"* or *"Waymark VPN is damaged and can't be opened"*. The file is not damaged: macOS adds a quarantine flag to everything downloaded from the internet, and that flag is what triggers the warning.
 
 Only do this for a build you downloaded from this repository's Releases page.
 
@@ -44,12 +44,12 @@ Only do this for a build you downloaded from this repository's Releases page.
 
 1. Open the app once and click **Done** (or **Cancel**) on the warning.
 2. Open **System Settings → Privacy & Security**.
-3. Scroll to **Security**. You will see *"Kage VPN was blocked to protect your Mac."*
+3. Scroll to **Security**. You will see *"Waymark VPN was blocked to protect your Mac."*
 4. Click **Open Anyway**, enter your password, then click **Open**.
 
 **Option B: Right-click → Open** (macOS 14 and earlier)
 
-1. In **Applications**, hold **Control** and click **Kage VPN** (or right-click it).
+1. In **Applications**, hold **Control** and click **Waymark VPN** (or right-click it).
 2. Choose **Open**, then click **Open** again in the dialog.
 
 **Option C: Remove the quarantine flag in Terminal**
@@ -57,7 +57,7 @@ Only do this for a build you downloaded from this repository's Releases page.
 This is the fix for the "is damaged and can't be opened" message.
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Kage VPN.app"
+xattr -dr com.apple.quarantine "/Applications/Waymark.app"
 ```
 
 Then open the app normally. You only need to do this once per downloaded version. Updates that the app downloads and installs itself are checked against its own signing key and normally do not show the warning again.
@@ -67,19 +67,19 @@ Then open the app normally. You only need to do this once per downloaded version
 1. A short **welcome tour** explains the basics. You can replay it from **Settings → Help**.
 2. **Download the engine.** If sing-box is not installed, the app offers to download the official release, checks its published checksum, and keeps it in its own folder. If you already installed sing-box with Homebrew, the app uses that and skips the prompt.
 3. **Add a server.** Paste a server link (or several, mixed protocols are fine), drop a text file, or add a subscription URL.
-4. **Connect.** Click the Kage mascot. In **Full System (TUN)** mode macOS asks for your administrator password once so the app can create the tunnel.
+4. **Connect.** Click the Waymark mascot. In **Full System (TUN)** mode macOS asks for your administrator password once so the app can create the tunnel.
 
 ### Uninstall
 
 1. Quit the app from its menu-bar icon or **Settings → Quit**.
-2. Drag **Kage VPN** from Applications to the Trash.
+2. Drag **Waymark VPN** from Applications to the Trash.
 3. Optional, remove saved data (servers, settings, usage history, downloaded engines):
    ```bash
-   rm -rf "$HOME/Library/Application Support/com.apzur.kage"
+   rm -rf "$HOME/Library/Application Support/com.apzur.waymark"
    ```
 4. If you had the kill switch on and your internet stays blocked after an unexpected quit, open the app and use **Settings → Restore internet access**, or run:
    ```bash
-   sudo pfctl -a "com.apple/250.KageVPN" -F all
+   sudo pfctl -a "com.apple/250.WaymarkVPN" -F all
    ```
 
 ## Features
@@ -89,7 +89,7 @@ Then open the app normally. You only need to do this once per downloaded version
 - **One-click connection** with a clear status: protected, connecting or not protected, plus session time, exit IP and latency.
 - **Two modes.** *Full System (TUN)* sends all of your Mac's traffic through the VPN. *Proxy Only* runs a local proxy on `127.0.0.1:2080` (the next free port if that one is taken; the Home page shows the address) for just the apps you point at it, or, with *Set system proxy* on, for every app that follows the macOS proxy settings (your previous settings come back when you disconnect, even after a crash).
 - **Nine protocols.** VLESS (TLS or Reality), VMess, Trojan, Shadowsocks (including the 2022 ciphers), Hysteria2 (with Salamander obfuscation), Hysteria v1, TUIC v5, SSH (password or pasted key) and WireGuard (links or `.conf` files, including Cloudflare WARP). VLESS, VMess and Trojan run over TCP, WebSocket, gRPC or HTTPUpgrade.
-- **Menu-bar app** with live download and upload speed beside the icon, and a compact popover led by the Kage mascot, which is also the connect button and shows at a glance whether you are protected. The popover has a latency pill, a server picker that switches servers without disconnecting, the timer and exit IP, live traffic, what is left of your provider's plan, and a mode switch, and shows loading skeletons while data loads.
+- **Menu-bar app** with live download and upload speed beside the icon, and a compact popover led by the Waymark mascot, which is also the connect button and shows at a glance whether you are protected. The popover has a latency pill, a server picker that switches servers without disconnecting, the timer and exit IP, live traffic, what is left of your provider's plan, and a mode switch, and shows loading skeletons while data loads.
 - **Hide addresses.** Server addresses and IP addresses are blurred until you click the eye icon (next to the IP address, in the app and in the menu-bar popover), so screen shares and screenshots do not give them away. The choice is remembered.
 - **Optional global shortcut** (⌥⌘V, off by default) to connect or disconnect from anywhere.
 - **Launch at login** and **connect on launch**.
@@ -142,7 +142,7 @@ Then open the app normally. You only need to do this once per downloaded version
 ### Privacy and safety
 
 - **No telemetry and no analytics.** The app only talks to your servers, the sing-box release host, and the diagnostic services you trigger yourself (IP lookup and Cloudflare speed test).
-- **Everything is stored locally**, in `~/Library/Application Support/com.apzur.kage`, with owner-only permissions and atomic writes. A damaged data file is set aside rather than overwritten.
+- **Everything is stored locally**, in `~/Library/Application Support/com.apzur.waymark`, with owner-only permissions and atomic writes. A damaged data file is set aside rather than overwritten.
 
 ## Screenshots
 
@@ -158,7 +158,7 @@ All screenshots use made-up demo data: example hosts and documentation-range IP 
 | <img src="docs/images/apps.png" alt="App controls" width="430"><br>**App controls**: VPN, Direct or Block for each app | <img src="docs/images/app-cap-editor.png" alt="Data cap editor" width="430"><br>**Data caps**: a daily, weekly or monthly limit per app |
 | <img src="docs/images/home-cap-offer.png" alt="Home with a data cap offer" width="430"><br>**Block now**: offered when an app reaches its cap | <img src="docs/images/connections-apps.png" alt="Connections, Apps view" width="430"><br>**Connections, Apps**: live speeds and a Route button |
 | <img src="docs/images/routing-lists.png" alt="Ready-made lists" width="430"><br>**Ready-made lists**: countries and services by name | <img src="docs/images/settings-usage.png" alt="Data limit and usage privacy settings" width="430"><br>**Data limit and privacy**: what is recorded and kept |
-| <img src="docs/images/tour-apps.png" alt="Setup guide, per-app step" width="430"><br>**Setup guide**: now covers rules, apps and data caps | |
+| <img src="docs/images/tour-apps.png" alt="Setup guide, per-app step" width="430"><br>**Setup guide**: now covers rules, apps and data caps | <img src="docs/images/downloads.png" alt="Downloads list" width="430"><br>**Downloads**: live progress, cancel and retry |
 
 <div align="center">
 <img src="docs/images/menu-bar-popover.png" alt="Menu bar popover" width="240"><br>
@@ -170,8 +170,8 @@ All screenshots use made-up demo data: example hosts and documentation-range IP 
 You need macOS, [Node.js](https://nodejs.org) 20 or newer, [Rust](https://rustup.rs) (stable) and the Xcode command line tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/Shashi-Madushan/KageVPN.git
-cd KageVPN
+git clone https://github.com/Shashi-Madushan/WaymarkVPN.git
+cd WaymarkVPN
 npm install
 npm run tauri dev          # run the app with hot reload
 ```
@@ -209,7 +209,7 @@ npm run screenshots        # needs Chrome, Brave or Edge; writes docs/images
 | `src-tauri/src/app_update.rs` | Signed app updates |
 | `src-tauri/src/feedback.rs` | Feedback reports and redaction |
 | `src-tauri/src/profile/` | One module per protocol (link parsing, validation, sing-box outbound) behind a registry in `mod.rs` |
-| `src-tauri/src/config.rs`, `session.rs`, `runner/` | sing-box config generation and process control |
+| `src-tauri/src/config.rs`, `session.rs`, `runner/`, `runner_windows/` | sing-box config generation and process control (macOS &amp; Windows) |
 | `src-tauri/src/tests/` | Rust unit tests |
 | `scripts/` | Release and screenshot tooling |
 | `docs/` | Design notes, the release guide and screenshots |
@@ -228,7 +228,7 @@ Issues and pull requests are welcome. Please run the checks above before sending
 
 ## Author and contact
 
-**Shashi Madushan**, software developer and the maker of Kage VPN.
+**Shashi Madushan**, software developer and the maker of Waymark VPN.
 
 - GitHub: [@Shashi-Madushan](https://github.com/Shashi-Madushan)
 - Email: [shashisulakshan@gmail.com](mailto:shashisulakshan@gmail.com)
@@ -236,10 +236,10 @@ Issues and pull requests are welcome. Please run the checks above before sending
 
 ## License
 
-[MIT](LICENSE) © 2026 Shashi Madushan. sing-box is a separate project with its own license; Kage VPN downloads and runs it but does not modify it.
+[MIT](LICENSE) © 2026 Shashi Madushan. sing-box is a separate project with its own license; Waymark VPN downloads and runs it but does not modify it.
 
 ---
 
 <div align="center">
-<sub>Kage by <b>Apzur</b></sub>
+<sub>Waymark by <b>Apzur</b></sub>
 </div>

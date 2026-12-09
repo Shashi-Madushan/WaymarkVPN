@@ -4,7 +4,7 @@ use crate::settings::{RouteMode, Subscription};
 use crate::store::Store;
 
 fn store(label: &str) -> (Store, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(format!("kage-backup-{label}-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("waymark-backup-{label}-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
     (Store::load(dir.join("data.json")), dir)
 }
@@ -59,19 +59,22 @@ fn a_backup_restores_the_whole_setup_on_another_mac() {
 fn files_that_are_not_backups_are_refused_without_touching_anything() {
     let (mut target, dir) = store("refuse");
     setup(&mut target);
-    for text in ["", "not json", "[]", "{}", r#"{ "kind": "something-else", "data": {} }"#, r#"{ "kind": "kage-vpn-backup" }"#, r#"{ "profiles": [] }"#] {
+    for text in ["", "not json", "[]", "{}", r#"{ "kind": "something-else", "data": {} }"#, r#"{ "kind": "waymark-vpn-backup" }"#, r#"{ "profiles": [] }"#] {
         assert!(unwrap(text).is_err(), "{text:?} was taken for a backup");
     }
     // An envelope around something without a schema version would read as "no servers".
-    let empty = unwrap(r#"{ "kind": "kage-vpn-backup", "version": 1, "data": {} }"#).unwrap();
+    let empty = unwrap(r#"{ "kind": "waymark-vpn-backup", "version": 1, "data": {} }"#).unwrap();
     assert!(target.restore(empty).is_err());
+    // Legacy Kage backups are still accepted so users upgrading across the rename can restore them.
+    let legacy = unwrap(r#"{ "kind": "kage-vpn-backup", "version": 1, "data": { "schemaVersion": 4, "profiles": [] } }"#).unwrap();
+    assert_eq!(legacy["schemaVersion"], 4);
     assert_eq!(target.profiles().len(), 2, "a refused restore leaves the setup alone");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
 fn a_backup_from_a_newer_app_is_refused_with_a_reason() {
-    let newer_envelope = r#"{ "kind": "kage-vpn-backup", "version": 99, "data": { "schemaVersion": 4, "profiles": [] } }"#;
+    let newer_envelope = r#"{ "kind": "waymark-vpn-backup", "version": 99, "data": { "schemaVersion": 4, "profiles": [] } }"#;
     assert!(unwrap(newer_envelope).unwrap_err().to_string().contains("newer version"));
 
     let (mut target, dir) = store("newer");

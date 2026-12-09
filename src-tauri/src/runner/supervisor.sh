@@ -4,10 +4,10 @@
 # kill-switch IP list is given (even "-"), traffic is blocked if sing-box dies
 # on its own, until the stop file appears or the parent exits. When a restore
 # script is given (Proxy Only mode with the system proxy on), it runs if the
-# run ends without the stop file, so the macOS proxy settings Kage changed are
+# run ends without the stop file, so the macOS proxy settings Waymark changed are
 # put back even when the app dies.
 bin="$1"; config="$2"; stop="$3"; parent="$4"; ips="$5"; restore="$6"; saved="$7"
-anchor="com.apple/250.KageVPN"
+anchor="com.apple/250.WaymarkVPN"
 token=""
 
 engage_block() {

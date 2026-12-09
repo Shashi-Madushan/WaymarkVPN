@@ -1,16 +1,16 @@
-pub const APP_NAME: &str = "Kage";
-pub const APP_SLUG: &str = "kage-vpn";
-/// The company shown in "Kage by …". The logo is drawn in `src/lib/components/ApzurLogo.svelte`.
+pub const APP_NAME: &str = "Waymark";
+pub const APP_SLUG: &str = "waymark-vpn";
+/// The company shown in "Waymark by …". The logo is drawn in `src/lib/components/ApzurLogo.svelte`.
 pub const BRAND_NAME: &str = "Apzur";
 
-pub const LEGACY_IDENTIFIERS: &[&str] = &["com.apzur.vpn", "com.shashi.apzurvpn", "com.shashi.ospreyvpn", "com.shashi.singboxgui"];
+pub const LEGACY_IDENTIFIERS: &[&str] = &["com.apzur.kage", "com.apzur.vpn", "com.shashi.apzurvpn", "com.shashi.ospreyvpn", "com.shashi.singboxgui"];
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub fn user_agent() -> String {
     format!("{APP_SLUG}/{APP_VERSION}")
 }
 
-pub const APP_UPDATE_FEED: Option<&str> = Some("https://github.com/Shashi-Madushan/KageVPN/releases/latest/download/latest.json");
+pub const APP_UPDATE_FEED: Option<&str> = Some("https://github.com/Shashi-Madushan/WaymarkVPN/releases/latest/download/latest.json");
 pub const APP_UPDATE_PUBKEY: Option<&str> = Some("dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDEwOEQzQTc1Q0VGQzM0QjIKUldTeU5Qek9kVHFORUppZS9qVklzUmd6OGtOR1VreVRGNURRdXE1N253WlJHczVBS0N0czJYWjYK");
 
 /// Backend that receives feedback reports. `None` hides the feedback form.

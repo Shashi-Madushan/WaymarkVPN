@@ -284,7 +284,7 @@
 	{#if app.status.systemProxy?.state === 'failed'}
 		<div class="banner card danger" role="status">
 			<div class="banner-text grow">
-				<strong>{app.status.systemProxy.action === 'set' ? 'Could not set the system proxy' : 'Your proxy settings may still point at Kage'}</strong>
+				<strong>{app.status.systemProxy.action === 'set' ? 'Could not set the system proxy' : 'Your proxy settings may still point at Waymark'}</strong>
 				<small>{app.status.systemProxy.reason}</small>
 			</div>
 			<button class="primary" disabled={repairing} onclick={repairSystemProxy}>{repairing ? 'Repairing…' : 'Repair'}</button>
@@ -349,10 +349,10 @@
 	<section class="card hero {heroTone}" aria-label="Connection status">
 		<svg class="hero-map" viewBox="0 0 680 220" fill="none" aria-hidden="true">
 			<defs>
-				<pattern id="kage-world-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+				<pattern id="waymark-world-dots" width="8" height="8" patternUnits="userSpaceOnUse">
 					<circle cx="2" cy="2" r="1.45" fill="currentColor" />
 				</pattern>
-				<mask id="kage-world-mask">
+				<mask id="waymark-world-mask">
 					<g fill="white">
 						<path d="M226 44 C252 28, 298 28, 318 48 C326 62, 316 88, 298 100 C286 108, 282 124, 272 134 C258 122, 246 108, 234 90 C222 72, 214 56, 226 44 Z" />
 						<path d="M276 136 C294 130, 314 142, 318 162 C320 180, 306 200, 292 208 C282 194, 274 176, 272 158 C270 148, 270 140, 276 136 Z" />
@@ -361,7 +361,7 @@
 					</g>
 				</mask>
 			</defs>
-			<rect x="200" y="16" width="410" height="196" fill="url(#kage-world-dots)" mask="url(#kage-world-mask)" class="map-dots" />
+			<rect x="200" y="16" width="410" height="196" fill="url(#waymark-world-dots)" mask="url(#waymark-world-mask)" class="map-dots" />
 			<path class="map-arc" d="M 276 86 Q 378 18 470 80" stroke-width="1.6" stroke-dasharray="3.5 4" />
 			<circle class="map-node-halo" cx="470" cy="80" r="13" />
 			<circle class="map-node" cx="470" cy="80" r="3.8" />
@@ -388,7 +388,7 @@
 						{/if}
 						<PingButton />
 						{#if app.status.mode === 'proxy' && app.status.proxyPort}
-							<span class="meta-tag mono" title={app.reliability.proxyAuth ? 'SOCKS5/HTTP proxy (user: kage, password in Settings)' : 'Local SOCKS5/HTTP proxy address'}>
+							<span class="meta-tag mono" title={app.reliability.proxyAuth ? 'SOCKS5/HTTP proxy (user: waymark, password in Settings)' : 'Local SOCKS5/HTTP proxy address'}>
 								127.0.0.1:{app.status.proxyPort}
 							</span>
 						{/if}

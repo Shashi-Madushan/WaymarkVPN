@@ -1,4 +1,4 @@
-const KEY = 'kage-vpn.onboarding-seen';
+const KEY = 'waymark-vpn.onboarding-seen';
 
 function read(): boolean {
 	try {

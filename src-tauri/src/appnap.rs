@@ -13,7 +13,7 @@ mod imp {
     unsafe impl Send for Activity {}
 
     pub fn begin() -> Option<Activity> {
-        let reason = NSString::from_str("Kage VPN is connected");
+        let reason = NSString::from_str("Waymark VPN is connected");
         Some(Activity(NSProcessInfo::processInfo().beginActivityWithOptions_reason(NSActivityOptions::UserInitiatedAllowingIdleSystemSleep, &reason)))
     }
 

@@ -29,7 +29,7 @@ pub struct AppState {
     pub manual_actions: AtomicU64,
     pub clash_secret: Mutex<Option<String>>,
     pub usage: UsageState,
-    /// What Kage last did to the macOS proxy settings; see `sysproxy`.
+    /// What Waymark last did to the macOS proxy settings; see `sysproxy`.
     pub system_proxy: Mutex<crate::sysproxy::SystemProxyState>,
 }
 

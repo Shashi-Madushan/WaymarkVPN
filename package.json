@@ -1,14 +1,14 @@
 {
-  "name": "kage-vpn",
+  "name": "waymark-vpn",
   "version": "0.4.0",
-  "description": "Kage VPN, a macOS menu bar manager for sing-box",
-  "homepage": "https://shashi-madushan.github.io/KageVPN/",
+  "description": "Waymark VPN, a macOS menu bar manager for sing-box",
+  "homepage": "https://shashi-madushan.github.io/WaymarkVPN/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Shashi-Madushan/KageVPN.git"
+    "url": "https://github.com/Shashi-Madushan/WaymarkVPN.git"
   },
   "bugs": {
-    "url": "https://github.com/Shashi-Madushan/KageVPN/issues"
+    "url": "https://github.com/Shashi-Madushan/WaymarkVPN/issues"
   },
   "type": "module",
   "scripts": {

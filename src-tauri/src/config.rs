@@ -26,7 +26,7 @@ pub fn clash_port() -> u16 {
 }
 
 /// User name of the optional local proxy login; the password is a setting.
-pub const PROXY_USER: &str = "kage";
+pub const PROXY_USER: &str = "waymark";
 static PROXY_PASSWORD: Mutex<Option<String>> = Mutex::new(None);
 
 /// Sets the local proxy password of the current connection (`None` = open proxy).
@@ -331,7 +331,7 @@ fn names_the_app_itself(rule: &Rule) -> bool {
     let value = rule.value.trim().trim_end_matches(['/', '\\']);
     let name = value.rsplit(['/', '\\']).next().unwrap_or(value).to_lowercase();
     let name = name.strip_suffix(".app").or_else(|| name.strip_suffix(".exe")).unwrap_or(&name).to_string();
-    let own = [crate::app_config::APP_NAME.to_lowercase(), "kage vpn".into(), "kage-vpn".into(), "kage".into(), "sing-box".into()];
+    let own = [crate::app_config::APP_NAME.to_lowercase(), "waymark vpn".into(), "waymark-vpn".into(), "waymark".into(), "sing-box".into()];
     match rule.kind {
         RuleKind::ProcessName => own.contains(&name),
         RuleKind::App => {

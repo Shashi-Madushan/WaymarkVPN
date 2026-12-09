@@ -433,11 +433,11 @@ pub fn set_reliability(app: AppHandle, state: State<AppState>, settings: Reliabi
     Ok(reliability::kill_switch_waits_for_reconnect(was, now, status.state, status.mode))
 }
 
-/// Puts back the proxy settings Kage saved; the Repair button on Home.
+/// Puts back the proxy settings Waymark saved; the Repair button on Home.
 #[tauri::command]
 pub async fn repair_system_proxy(app: AppHandle) -> Result<crate::sysproxy::SystemProxyState> {
     if !crate::sysproxy::has_snapshot(&app.state::<AppState>().paths) {
-        return Err(AppError::Invalid("Nothing to restore: Kage has not changed your proxy settings.".into()));
+        return Err(AppError::Invalid("Nothing to restore: Waymark has not changed your proxy settings.".into()));
     }
     Ok(crate::sysproxy::restore_now(&app).await)
 }

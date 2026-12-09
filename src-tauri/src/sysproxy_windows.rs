@@ -9,7 +9,7 @@ use winreg::RegKey;
 
 use crate::error::{AppError, Result};
 use crate::paths::AppPaths;
-use crate::wininet::{kage_values, still_kage, Saved, Values};
+use crate::wininet::{still_waymark, waymark_values, Saved, Values};
 
 #[path = "sysproxy_common.rs"]
 mod common;
@@ -80,7 +80,7 @@ fn save(paths: &AppPaths, saved: &Saved) -> Result<()> {
     Ok(())
 }
 
-/// Whether Kage has saved settings it has not put back yet.
+/// Whether Waymark has saved settings it has not put back yet.
 pub fn has_snapshot(paths: &AppPaths) -> bool {
     paths.system_proxy_snapshot().exists()
 }
@@ -102,7 +102,7 @@ pub fn apply(paths: &AppPaths, port: u16, bypass: &[String]) -> SystemProxyState
     if let Err(e) = save(paths, &saved) {
         return failed(format!("could not save the current settings first: {e}"));
     }
-    if let Err(e) = write_values(&key, &kage_values(port, &bypass)) {
+    if let Err(e) = write_values(&key, &waymark_values(port, &bypass)) {
         let _ = write_values(&key, &saved.before);
         let _ = std::fs::remove_file(paths.system_proxy_snapshot());
         return failed(e.to_string());
@@ -111,7 +111,7 @@ pub fn apply(paths: &AppPaths, port: u16, bypass: &[String]) -> SystemProxyState
     SystemProxyState::Set { port, services: vec![SERVICE_NAME.into()] }
 }
 
-/// Puts the saved values back if Windows still points at Kage, then forgets them.
+/// Puts the saved values back if Windows still points at Waymark, then forgets them.
 pub fn restore(paths: &AppPaths) -> SystemProxyState {
     restore_file(&paths.system_proxy_snapshot())
 }
@@ -122,7 +122,7 @@ fn restore_file(snapshot: &Path) -> SystemProxyState {
         return SystemProxyState::Off;
     };
     let result = settings_key().and_then(|key| {
-        if still_kage(&read_values(&key), saved.port) {
+        if still_waymark(&read_values(&key), saved.port) {
             write_values(&key, &saved.before)
         } else {
             crate::applog::info("system proxy: the settings were changed while connected; keeping them");

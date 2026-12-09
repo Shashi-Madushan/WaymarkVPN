@@ -69,7 +69,7 @@ fn servers_no_longer_in_use_are_forgotten_and_the_list_is_capped() {
 #[test]
 fn refreshing_writes_the_list_the_helper_reads_and_keeps_old_answers_when_a_lookup_fails() {
     let _serial = serial();
-    let dir = std::env::temp_dir().join(format!("kage-allow-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-allow-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let paths = crate::paths::AppPaths::new(dir.clone()).unwrap();
@@ -89,7 +89,7 @@ fn refreshing_writes_the_list_the_helper_reads_and_keeps_old_answers_when_a_look
 #[test]
 fn behind_a_block_nothing_is_looked_up_and_what_is_known_is_kept() {
     let _serial = serial();
-    let dir = std::env::temp_dir().join(format!("kage-allow-blocked-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-allow-blocked-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let paths = crate::paths::AppPaths::new(dir.clone()).unwrap();

@@ -158,9 +158,9 @@ fn the_file_name_wins_and_the_host_is_the_last_resort() {
 #[test]
 fn lines_it_does_not_use_are_named_in_a_note() {
     let (_, note) = parse_wg_quick(&conf("DNS = 1.1.1.1\nTable = off\nPostUp = iptables -A x", &format!("PresharedKey = {PSK}")).replace("AllowedIPs = 0.0.0.0/0, ::/0", "AllowedIPs = 10.0.0.0/8"), None).unwrap();
-    assert_eq!(note.unwrap(), "DNS, AllowedIPs, Table and PostUp from the file are not used; Kage's DNS and routing settings decide");
+    assert_eq!(note.unwrap(), "DNS, AllowedIPs, Table and PostUp from the file are not used; Waymark's DNS and routing settings decide");
     let (_, note) = parse_wg_quick(&conf("DNS = 1.1.1.1", ""), None).unwrap();
-    assert_eq!(note.unwrap(), "DNS from the file is not used; Kage's DNS and routing settings decide");
+    assert_eq!(note.unwrap(), "DNS from the file is not used; Waymark's DNS and routing settings decide");
 }
 
 #[test]

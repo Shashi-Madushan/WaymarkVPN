@@ -35,14 +35,14 @@ jobs:
             os: macos-latest
             rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
             args: --target universal-apple-darwin --bundles app,dmg
-            artifact: kage-macos-universal
+            artifact: waymark-macos-universal
             artifact-glob: |
               src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
           - name: Windows (x64)
             os: windows-latest
             rust-targets: ''
             args: --bundles nsis
-            artifact: kage-windows-x64
+            artifact: waymark-windows-x64
             artifact-glob: |
               src-tauri/target/release/bundle/nsis/*.exe
     steps:

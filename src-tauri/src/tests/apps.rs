@@ -16,7 +16,7 @@ fn bundle(dir: &Path, name: &str, plist: Option<&str>) -> PathBuf {
 
 #[test]
 fn scan_reads_names_from_the_bundle_and_looks_one_folder_deep() {
-    let root = std::env::temp_dir().join(format!("kage-apps-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("waymark-apps-{}", uuid::Uuid::new_v4()));
     bundle(&root, "Slack.app", Some("<key>CFBundleName</key><string>Slack</string><key>CFBundleIdentifier</key><string>com.tinyspeck.slackmacgap</string>"));
     bundle(&root, "zoom.us.app", Some("<key>CFBundleDisplayName</key><string>Zoom</string><key>CFBundleName</key><string>zoom.us</string>"));
     // No Info.plist: the folder name is used.
@@ -71,7 +71,7 @@ fn the_icon_file_name_gets_its_ending() {
 
 #[test]
 fn no_icon_for_a_path_that_is_not_an_app() {
-    let cache = std::env::temp_dir().join("kage-icon-test");
+    let cache = std::env::temp_dir().join("waymark-icon-test");
     assert_eq!(icon_data_url(Path::new("/usr/bin"), &cache), None);
     assert_eq!(icon_data_url(Path::new("/Applications/Does Not Exist.app"), &cache), None);
     assert_eq!(cache_name(Path::new("/Applications/Slack.app")), "_Applications_Slack_app.png");
@@ -84,7 +84,7 @@ fn a_real_app_icon_comes_back_as_a_png() {
     if !safari.is_dir() {
         return;
     }
-    let cache = std::env::temp_dir().join(format!("kage-icon-real-{}", std::process::id()));
+    let cache = std::env::temp_dir().join(format!("waymark-icon-real-{}", std::process::id()));
     let url = icon_data_url(safari, &cache).expect("an icon");
     assert!(url.starts_with("data:image/png;base64,"));
     assert!(icon_data_url(safari, &cache).is_some(), "second call uses the cache");

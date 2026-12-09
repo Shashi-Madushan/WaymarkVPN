@@ -144,12 +144,12 @@
 			<input type="checkbox" checked={app.reliability.hotkey} onchange={(e) => saveToggle(e, (on) => app.saveReliability({ hotkey: on }))} />
 		</label>
 		<label>
-			<span><strong>Password for the local proxy</strong><small>Require a login (user <code>kage</code>) on 127.0.0.1, so other users on this {platform.device} cannot use your tunnel. In Proxy Only mode, enter the password in each app. Applies the next time you connect.</small></span>
+			<span><strong>Password for the local proxy</strong><small>Require a login (user <code>waymark</code>) on 127.0.0.1, so other users on this {platform.device} cannot use your tunnel. In Proxy Only mode, enter the password in each app. Applies the next time you connect.</small></span>
 			<input type="checkbox" checked={app.reliability.proxyAuth} onchange={(e) => saveToggle(e, (on) => toggleProxyAuth(on))} />
 		</label>
 		{#if app.reliability.proxyAuth}
 			<div class="restore">
-				<small>Username <code>kage</code>, password <code class="mono">{app.reliability.proxyPassword}</code></small>
+				<small>Username <code>waymark</code>, password <code class="mono">{app.reliability.proxyPassword}</code></small>
 			</div>
 		{/if}
 		<label>

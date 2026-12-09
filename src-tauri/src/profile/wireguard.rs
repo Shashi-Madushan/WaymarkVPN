@@ -417,7 +417,7 @@ pub fn parse_wg_quick(text: &str, name_hint: Option<&str>) -> Result<(Profile, O
     let note = (!ignored.is_empty()).then(|| {
         let list = join_names(&ignored);
         let verb = if ignored.len() == 1 { "is" } else { "are" };
-        format!("{list} from the file {verb} not used; Kage's DNS and routing settings decide")
+        format!("{list} from the file {verb} not used; Waymark's DNS and routing settings decide")
     });
     Ok((Profile::build(ID, name, host, port, &settings), note))
 }

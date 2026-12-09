@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Kage VPN Documentation</title>
-  <meta name="description" content="Guides, architecture and protocol reference for Kage VPN, a sing-box client for macOS and Windows.">
-  <meta property="og:title" content="Kage VPN Documentation">
-  <meta property="og:description" content="Guides, architecture and protocol reference for Kage VPN, a sing-box client for macOS and Windows.">
+  <title>Waymark VPN Documentation</title>
+  <meta name="description" content="Guides, architecture and protocol reference for Waymark VPN, a sing-box client for macOS and Windows.">
+  <meta property="og:title" content="Waymark VPN Documentation">
+  <meta property="og:description" content="Guides, architecture and protocol reference for Waymark VPN, a sing-box client for macOS and Windows.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/og-icon.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -17,12 +17,12 @@
     // Apply the saved theme before first paint to avoid a flash.
     (function () {
       try {
-        var t = localStorage.getItem('kage-docs-theme');
+        var t = localStorage.getItem('waymark-docs-theme');
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
       // The platform the pages describe: the visitor's choice, or the OS they are browsing from.
       var os = null;
-      try { os = localStorage.getItem('kage-docs-os'); } catch (e) {}
+      try { os = localStorage.getItem('waymark-docs-os'); } catch (e) {}
       if (os !== 'macos' && os !== 'windows') os = /Windows/i.test(navigator.userAgent) ? 'windows' : 'macos';
       document.documentElement.setAttribute('data-os', os);
     })();
@@ -37,9 +37,9 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
 
-    <a href="./" class="brand" title="Back to Kage VPN home">
+    <a href="./" class="brand" title="Back to Waymark VPN home">
       <img src="assets/app-icon.png" width="28" height="28" alt="">
-      <span class="brand-name">Kage</span>
+      <span class="brand-name">Waymark</span>
       <span class="brand-sub">Docs</span>
     </a>
 
@@ -68,7 +68,7 @@
 
     <main class="docs-main" id="main" tabindex="-1">
       <article class="article" id="article"></article>
-      <footer class="site-footer"><span class="powered">Kage by <svg class="wordmark" viewBox="0 0 520 132" role="img" aria-label="Apzur" fill="none"><g stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M14 112 L54 24 L94 112"/><path d="M136 112 V24 H172 Q202 24 202 52 Q202 80 172 80 H136"/><path d="M232 24 H298 L232 112 H300"/><path d="M334 24 V72 Q334 112 372 112 Q410 112 410 72 V24"/><path d="M444 112 V24 H480 Q510 24 510 52 Q510 80 480 80 H444 M478 82 L508 112"/></g><g stroke="none"><circle cx="112" cy="118" r="9" fill="#2F8F4E"/><circle cx="166" cy="52" r="8" fill="#8ABB50"/><circle cx="318" cy="118" r="9" fill="#2F8F4E"/><circle cx="414" cy="14" r="9" fill="#8ABB50"/><circle cx="512" cy="118" r="8" fill="#8ABB50"/></g></svg></span><a href="./">Home</a><a href="#/changelog/changelog">Changelog</a><a href="https://github.com/shashimadushan/singbox-gui" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/shashimadushan/singbox-gui/issues/new" target="_blank" rel="noopener noreferrer">Report an issue</a></footer>
+      <footer class="site-footer"><span class="powered">Waymark by <svg class="wordmark" viewBox="0 0 520 132" role="img" aria-label="Apzur" fill="none"><g stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M14 112 L54 24 L94 112"/><path d="M136 112 V24 H172 Q202 24 202 52 Q202 80 172 80 H136"/><path d="M232 24 H298 L232 112 H300"/><path d="M334 24 V72 Q334 112 372 112 Q410 112 410 72 V24"/><path d="M444 112 V24 H480 Q510 24 510 52 Q510 80 480 80 H444 M478 82 L508 112"/></g><g stroke="none"><circle cx="112" cy="118" r="9" fill="#2F8F4E"/><circle cx="166" cy="52" r="8" fill="#8ABB50"/><circle cx="318" cy="118" r="9" fill="#2F8F4E"/><circle cx="414" cy="14" r="9" fill="#8ABB50"/><circle cx="512" cy="118" r="8" fill="#8ABB50"/></g></svg></span><a href="./">Home</a><a href="#/changelog/changelog">Changelog</a><a href="https://github.com/Shashi-Madushan/WaymarkVPN" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/Shashi-Madushan/WaymarkVPN/issues/new" target="_blank" rel="noopener noreferrer">Report an issue</a></footer>
     </main>
 
     <aside class="docs-toc" id="docs-toc" aria-label="On this page">

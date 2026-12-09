@@ -63,8 +63,8 @@ fn only_local_srs_rule_sets_with_absolute_paths_are_allowed() {
 
 #[test]
 fn the_service_replaces_the_log_path_with_its_own() {
-    let config = with_service_log(tun_config(), r"C:\ProgramData\Kage\run\sing-box.log");
-    assert_eq!(config["log"]["output"], r"C:\ProgramData\Kage\run\sing-box.log");
+    let config = with_service_log(tun_config(), r"C:\ProgramData\Waymark\run\sing-box.log");
+    assert_eq!(config["log"]["output"], r"C:\ProgramData\Waymark\run\sing-box.log");
 }
 
 #[test]
@@ -92,7 +92,7 @@ fn the_user_sid_is_read_from_whoami_output() {
 
 #[test]
 fn the_install_script_copies_checks_and_registers() {
-    let script = install_script(r"C:\Users\a\AppData\Local\Kage\kage-vpn.exe", r"C:\Users\a\it's\sing-box.exe", "ABCDEF", SID).unwrap();
+    let script = install_script(r"C:\Users\a\AppData\Local\Waymark\waymark-vpn.exe", r"C:\Users\a\it's\sing-box.exe", "ABCDEF", SID).unwrap();
     assert!(script.contains("'C:\\Users\\a\\it''s\\sing-box.exe'"), "quotes are doubled");
     assert!(script.contains("'abcdef'") && script.contains("the engine changed while it was being copied"));
     assert!(script.contains(&format!("--service --user-sid {SID}")));

@@ -12,26 +12,26 @@
 # A block that is up when a new run starts stays up while sing-box comes up, until the app writes
 # <dir>/ready (the tunnel was verified) or <dir>/stop; <dir>/block puts the block up while sing-box
 # is alive but the tunnel is not carrying traffic, and <dir>/ready takes it down again. A block the
-# app never releases is dropped after KAGE_HOLD_MAX seconds (default 600) so a wedged app cannot
+# app never releases is dropped after WAYMARK_HOLD_MAX seconds (default 600) so a wedged app cannot
 # keep the Mac offline.
-# While a new run comes up behind a block, outgoing DNS (port 53) is let through for KAGE_DNS_WINDOW
+# While a new run comes up behind a block, outgoing DNS (port 53) is let through for WAYMARK_DNS_WINDOW
 # seconds (default 20) so sing-box can resolve its server's name, then the rules are reloaded
 # without it. <dir>/blocked exists exactly while a block is up, so the app can tell the user.
 #
-# <dir> belongs to the user, so nothing in it is trusted. As root (or with KAGE_ISOLATE=1, which the
+# <dir> belongs to the user, so nothing in it is trusted. As root (or with WAYMARK_ISOLATE=1, which the
 # tests use) the helper therefore keeps what it writes itself in a folder only root can change
-# (/var/run/com.apzur.kage, or KAGE_RUN_DIR): sing-box's stderr log and a private copy of the
+# (/var/run/com.apzur.waymark, or WAYMARK_RUN_DIR): sing-box's stderr log and a private copy of the
 # configuration. The copy is checked before sing-box runs on it: it must log to <dir>/sing-box.log
 # and may not name other files, a web UI to download, or a cache to write; those are options a
 # program running as the user could otherwise use to make root write or read files anywhere.
 # What root does write inside <dir> (the blocked marker, child.pid) is created without ever
 # following a link someone put there.
 bin="$1"; config="$2"; dir="$3"; parent="$4"
-stop="$dir/stop"; down="$dir/down"; allowf="$dir/allow"; readyf="$dir/ready"; blockf="$dir/block"; holdmax="${KAGE_HOLD_MAX:-600}"; dnswindow="${KAGE_DNS_WINDOW:-20}"; blockedf="$dir/blocked"; startf="$dir/helper.start"; pidf="$dir/child.pid"; quitf="$dir/helper.quit"
-anchor="com.apple/250.KageVPN"
-if [ "$(id -u)" = 0 ] || [ -n "$KAGE_ISOLATE" ]; then
+stop="$dir/stop"; down="$dir/down"; allowf="$dir/allow"; readyf="$dir/ready"; blockf="$dir/block"; holdmax="${WAYMARK_HOLD_MAX:-600}"; dnswindow="${WAYMARK_DNS_WINDOW:-20}"; blockedf="$dir/blocked"; startf="$dir/helper.start"; pidf="$dir/child.pid"; quitf="$dir/helper.quit"
+anchor="com.apple/250.WaymarkVPN"
+if [ "$(id -u)" = 0 ] || [ -n "$WAYMARK_ISOLATE" ]; then
   isolate=yes
-  rundir="${KAGE_RUN_DIR:-/var/run/com.apzur.kage}"
+  rundir="${WAYMARK_RUN_DIR:-/var/run/com.apzur.waymark}"
   mkdir -p "$rundir" 2>/dev/null
   # Only a real folder, not a link someone else put at that name.
   [ -d "$rundir" ] && [ ! -L "$rundir" ] || exit 1

@@ -8,7 +8,7 @@ const protocols = JSON.parse(readFileSync(new URL('./protocols.json', import.met
 
 /** Returns JavaScript that installs a fake Tauri backend before the app loads. */
 /** `systemProxy`: connected in Proxy Only mode with the macOS system proxy set. */
-export function demoScript({ connected = true, withServers = true, capOffer = false, systemProxy = false, name = 'Kage', version = '0.4.0' } = {}) {
+export function demoScript({ connected = true, withServers = true, capOffer = false, systemProxy = false, name = 'Waymark', version = '0.4.0' } = {}) {
 	return `(${install.toString()})(${JSON.stringify({ connected, withServers, capOffer, systemProxy, name, version, protocols })});`;
 }
 
@@ -130,7 +130,7 @@ function install(opts) {
 	const coreRef = { id: 'sing-box', name: 'sing-box', runnable: true, minVersion: '1.12.0', requiredFeatures: ['with_clash_api', 'with_utls'] };
 	const coreStatus = {
 		core: coreRef, cores: [coreRef],
-		active: { path: '~/Library/Application Support/com.apzur.kage/core/sing-box/1.12.9/sing-box', version: '1.12.9', tags: ['with_clash_api', 'with_utls'], source: 'managed', missingTags: [], outdated: false },
+		active: { path: '~/Library/Application Support/com.apzur.waymark/core/sing-box/1.12.9/sing-box', version: '1.12.9', tags: ['with_clash_api', 'with_utls'], source: 'managed', missingTags: [], outdated: false },
 		error: null, system: null,
 		installed: [{ version: '1.12.9', path: '/x', installedAt: now - 5 * day }, { version: '1.12.8', path: '/y', installedAt: now - 19 * day }],
 		settings: { managedVersion: '1.12.9', channel: 'stable', autoCheck: true, lastCheck: now - 3600, updatePolicy: 'ask', pendingVersion: null }, busy: false
@@ -226,7 +226,7 @@ function install(opts) {
 			return conns.map((c) => ({ ...c }));
 		},
 		installed_apps: () => apps,
-		export_backup: () => '~/Downloads/kage-vpn-backup-demo.json',
+		export_backup: () => '~/Downloads/waymark-vpn-backup-demo.json',
 		run_diagnostics: () => ({
 			// In full-system (TUN) mode the system route exits through the tunnel too, so both match.
 			system: { ip: '203.0.113.42', country: 'Germany', city: 'Frankfurt', org: 'Example Hosting GmbH' },

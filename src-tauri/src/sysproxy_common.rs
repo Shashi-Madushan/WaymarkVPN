@@ -10,7 +10,7 @@ const MAX_BYPASS: usize = 200;
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum SystemProxyState {
-    /// Kage has not changed anything.
+    /// Waymark has not changed anything.
     #[default]
     Off,
     Set { port: u16, services: Vec<String> },

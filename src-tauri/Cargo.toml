@@ -1,9 +1,9 @@
 [package]
-name = "kage-vpn"
+name = "waymark-vpn"
 version = "0.4.0"
 description = "Minimal sing-box VPN manager"
-repository = "https://github.com/Shashi-Madushan/KageVPN"
-homepage = "https://shashi-madushan.github.io/KageVPN/"
+repository = "https://github.com/Shashi-Madushan/WaymarkVPN"
+homepage = "https://shashi-madushan.github.io/WaymarkVPN/"
 authors = ["shashi"]
 edition = "2021"
 
@@ -15,7 +15,7 @@ edition = "2021"
 custom-protocol = ["tauri/custom-protocol"]
 
 [lib]
-name = "kage_vpn_lib"
+name = "waymark_vpn_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -6,14 +6,14 @@ use super::{run_admin_script, run_admin_script_until, shell_quote, HELPER};
 use crate::error::Result;
 use crate::paths::AppPaths;
 
-pub const LABEL: &str = "com.apzur.kage.daemon";
-const SCRIPT: &str = "/Library/PrivilegedHelperTools/com.apzur.kage.daemon.sh";
-const BIN_DIR: &str = "/Library/Application Support/Kage VPN";
-const BIN: &str = "/Library/Application Support/Kage VPN/sing-box";
-const PLIST: &str = "/Library/LaunchDaemons/com.apzur.kage.daemon.plist";
+pub const LABEL: &str = "com.apzur.waymark.daemon";
+const SCRIPT: &str = "/Library/PrivilegedHelperTools/com.apzur.waymark.daemon.sh";
+const BIN_DIR: &str = "/Library/Application Support/Waymark VPN";
+const BIN: &str = "/Library/Application Support/Waymark VPN/sing-box";
+const PLIST: &str = "/Library/LaunchDaemons/com.apzur.waymark.daemon.plist";
 
-const INSTALL_PROMPT: &str = "Kage wants to install its VPN service. After this, connecting in TUN mode will not ask for your password again.";
-const REMOVE_PROMPT: &str = "Kage wants to remove its VPN service.";
+const INSTALL_PROMPT: &str = "Waymark wants to install its VPN service. After this, connecting in TUN mode will not ask for your password again.";
+const REMOVE_PROMPT: &str = "Waymark wants to remove its VPN service.";
 
 pub fn installed() -> bool {
     Path::new(PLIST).exists() && Path::new(SCRIPT).exists() && Path::new(BIN).exists()
@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn the_installed_script_counts_as_current_only_when_it_matches_this_apps_copy() {
-        let dir = std::env::temp_dir().join(format!("kage-script-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("waymark-script-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let installed = dir.join("daemon.sh");
         assert!(!script_matches(&installed), "nothing installed");
@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn the_install_command_writes_the_script_byte_for_byte() {
-        let dir = std::env::temp_dir().join(format!("kage-script-quote-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("waymark-script-quote-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let target = dir.join("written.sh");
         let command = format!("printf %s {} > {}", shell_quote(HELPER), shell_quote(&target.display().to_string()));
@@ -115,12 +115,12 @@ mod tests {
 
     #[test]
     fn plist_runs_the_root_script_for_this_data_dir_and_keeps_it_alive() {
-        let dir = std::env::temp_dir().join("kage <&> test");
+        let dir = std::env::temp_dir().join("waymark <&> test");
         let paths = AppPaths::new(dir.clone()).unwrap();
         let text = plist(&paths);
         assert!(text.contains(LABEL));
         assert!(text.contains("<key>KeepAlive</key>"));
-        assert!(text.contains("kage &lt;&amp;&gt; test"));
+        assert!(text.contains("waymark &lt;&amp;&gt; test"));
         assert!(text.contains("<string>-</string>"));
         let _ = std::fs::remove_dir_all(dir);
     }

@@ -140,7 +140,7 @@ impl Drop for Dir {
 }
 
 fn paths() -> (Dir, AppPaths) {
-    let dir = std::env::temp_dir().join(format!("kage-sysproxy-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("waymark-sysproxy-{}", uuid::Uuid::new_v4()));
     let paths = AppPaths::new(dir.clone()).unwrap();
     (Dir(dir), paths)
 }
@@ -170,14 +170,14 @@ fn the_bypass_list_puts_the_built_in_entries_first_and_checks_the_rest() {
 }
 
 #[test]
-fn kage_owns_a_service_only_while_it_points_at_its_port() {
+fn waymark_owns_a_service_only_while_it_points_at_its_port() {
     let mut s = service("Wi-Fi");
-    assert!(!still_kage(&s, 2080));
+    assert!(!still_waymark(&s, 2080));
     s.socks = Proxy { enabled: true, host: "127.0.0.1".into(), port: 2080, authenticated: false };
-    assert!(still_kage(&s, 2080));
-    assert!(!still_kage(&s, 2081));
+    assert!(still_waymark(&s, 2080));
+    assert!(!still_waymark(&s, 2081));
     s.socks.enabled = false;
-    assert!(!still_kage(&s, 2080));
+    assert!(!still_waymark(&s, 2080));
 }
 
 #[test]
@@ -246,7 +246,7 @@ fn a_new_service_and_a_new_port_are_picked_up_without_losing_the_saved_settings(
     assert_eq!(state, SystemProxyState::Set { port: 21081, services: vec!["Wi-Fi".into(), "USB 10/100 LAN".into()] });
     assert_eq!(mac.get("Wi-Fi").web.port, 21081);
     restore(&paths, &mac);
-    assert_eq!(mac.get("Wi-Fi").web, work_wifi().web, "the first saved settings, not Kage's own");
+    assert_eq!(mac.get("Wi-Fi").web, work_wifi().web, "the first saved settings, not Waymark's own");
     assert!(!mac.get("USB 10/100 LAN").web.enabled);
 }
 
@@ -344,7 +344,7 @@ fn live_system_proxy_round_trip() {
     assert_eq!(state, SystemProxyState::Set { port: PORT, services: vec![SERVICE.into()] });
     let during = read_service(&runner, SERVICE).unwrap();
     println!("during: {during:?}");
-    assert!(still_kage(&during, PORT));
+    assert!(still_waymark(&during, PORT));
     for p in [&during.web, &during.secure_web, &during.socks] {
         assert_eq!((p.enabled, p.host.as_str(), p.port), (true, "127.0.0.1", PORT));
     }
@@ -357,9 +357,9 @@ fn live_system_proxy_round_trip() {
     assert!(status.success());
     let after_script = read_service(&runner, SERVICE).unwrap();
     println!("after the restore script: {after_script:?}");
-    assert!(!still_kage(&after_script, PORT), "the script put the service back");
+    assert!(!still_waymark(&after_script, PORT), "the script put the service back");
 
-    // And the app's own restore (a no-op now, since the service no longer points at Kage).
+    // And the app's own restore (a no-op now, since the service no longer points at Waymark).
     assert_eq!(restore(&paths, &runner), SystemProxyState::Off);
     let after = read_service(&runner, SERVICE).unwrap();
     println!("after: {after:?}");

@@ -379,7 +379,7 @@ pub fn tick(app: &AppHandle, bytes: &HashMap<String, (u64, u64)>, counting: bool
         }
         let name = app_name(&cap.path);
         let limit = human(cap.limit_bytes);
-        let offer_hint = if change.offer_raised { " Open Kage to block it." } else { "" };
+        let offer_hint = if change.offer_raised { " Open Waymark to block it." } else { "" };
         if let Some(lvl) = change.new_alert {
             let body = if lvl >= 100 {
                 format!("{name} reached its {limit} {} data cap.{offer_hint}", period_word(cap.period))

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn only_leftover_request_files_are_listed_and_cleared() {
-    let dir = std::env::temp_dir().join(format!("kage-repair-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-repair-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let paths = AppPaths::new(dir.clone()).unwrap();
     assert!(stale_files(&paths).is_empty());

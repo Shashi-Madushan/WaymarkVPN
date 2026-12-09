@@ -13,9 +13,9 @@ use crate::{applog, notify, session};
 
 const RECONNECT_DELAYS: [u64; 4] = [2, 5, 15, 30];
 const HOTKEY: &str = "CommandOrControl+Alt+V";
-const PF_ANCHOR: &str = "com.apple/250.KageVPN";
+const PF_ANCHOR: &str = "com.apple/250.WaymarkVPN";
 /// Anchor used before the rename; still flushed so an old kill switch can never strand the network.
-const LEGACY_PF_ANCHORS: [&str; 3] = ["com.apple/250.ApzurVPN", "com.apple/250.OspreyVPN", "com.apple/250.SingBoxGUI"];
+const LEGACY_PF_ANCHORS: [&str; 4] = ["com.apple/250.KageVPN", "com.apple/250.ApzurVPN", "com.apple/250.OspreyVPN", "com.apple/250.SingBoxGUI"];
 
 pub fn on_unexpected_exit(app: &AppHandle) {
     if app.state::<AppState>().store.lock().unwrap().reliability().auto_reconnect {
@@ -217,7 +217,7 @@ pub async fn restore_network() -> Result<()> {
         .map(|anchor| format!("pfctl -a '{anchor}' -F all"))
         .collect::<Vec<_>>()
         .join("; ");
-    crate::runner::run_admin_script(&flush, "Kage wants to remove the kill switch firewall rules so your internet works again.").await.map(|_| ())
+    crate::runner::run_admin_script(&flush, "Waymark wants to remove the kill switch firewall rules so your internet works again.").await.map(|_| ())
 }
 
 #[cfg(test)]

@@ -10,14 +10,14 @@ fn material() -> Material {
     profile.id = "p1".into();
     let config = serde_json::json!({
         "experimental": { "clash_api": { "external_controller": "127.0.0.1:19090", "secret": "SECRETVALUE1234" } },
-        "inbounds": [{ "type": "mixed", "users": [{ "username": "kage", "password": "PROXYPASS9999" }] }],
+        "inbounds": [{ "type": "mixed", "users": [{ "username": "waymark", "password": "PROXYPASS9999" }] }],
         "outbounds": [{ "type": "vless", "server": "vpn.example.com", "uuid": UUID }],
     });
     Material {
         app_log: format!("[INFO] connect to vpn.example.com as {UUID}\n[INFO] refreshed {SUB}\n[INFO] file /Users/someone/Library/x"),
         singbox_log: (0..3000).map(|n| format!("line {n} 203.0.113.10")).collect::<Vec<_>>().join("\n"),
         config: Some(config.to_string()),
-        versions: "app Kage 1.0.0\nengine sing-box 1.14.2".into(),
+        versions: "app Waymark 1.0.0\nengine sing-box 1.14.2".into(),
         settings: "servers 1, subscriptions 1".into(),
         profiles: vec![profile],
         subscription_urls: vec![SUB.into()],

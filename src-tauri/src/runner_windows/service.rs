@@ -29,12 +29,12 @@ static STATUS_HANDLE: OnceLock<ServiceStatusHandle> = OnceLock::new();
 /// Maximum bytes accepted for one JSON request line over the pipe.
 const MAX_REQUEST_LINE: u64 = (MAX_CONFIG_BYTES + 4096) as u64;
 
-/// Where the service keeps its files: `%ProgramData%\Kage`.
+/// Where the service keeps its files: `%ProgramData%\Waymark`.
 pub fn install_dir() -> PathBuf {
-    PathBuf::from(std::env::var_os("ProgramData").unwrap_or_else(|| r"C:\ProgramData".into())).join("Kage")
+    PathBuf::from(std::env::var_os("ProgramData").unwrap_or_else(|| r"C:\ProgramData".into())).join("Waymark")
 }
 
-/// Where the service writes sing-box logs (`%ProgramData%\Kage\logs`), readable by the installing user.
+/// Where the service writes sing-box logs (`%ProgramData%\Waymark\logs`), readable by the installing user.
 pub fn logs_dir() -> PathBuf {
     install_dir().join("logs")
 }

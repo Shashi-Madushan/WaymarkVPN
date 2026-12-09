@@ -25,7 +25,7 @@ const mock = `
     reliability: { autoReconnect: true, watchdog: true, killSwitch: true, hotkey: false, proxyAuth: false, proxyPassword: '', systemProxy: false, bypass: [] },
     networks: { enabled: false, networks: [] }, hotkey: ''
   };
-  const info = { name: 'Kage', brand: 'Apzur', version: '0.3.0', updatesConfigured: true, feedbackConfigured: false, protocols: [{ id: 'vless', label: 'VLESS', schemes: ['vless'], fields: [] }] };
+  const info = { name: 'Waymark', brand: 'Apzur', version: '0.3.0', updatesConfigured: true, feedbackConfigured: false, protocols: [{ id: 'vless', label: 'VLESS', schemes: ['vless'], fields: [] }] };
   const win = new URLSearchParams(location.search).get('os') === 'windows';
   const platform = win
     ? { os: 'windows', tun: false, killSwitch: false, rootService: false, systemProxy: true, appNap: false, speedInTray: false }

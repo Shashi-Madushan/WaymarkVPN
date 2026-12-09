@@ -33,7 +33,7 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const file = (...p) => join(root, ...p);
 const KEYCHAIN_SERVICE = 'apzur-vpn-updater-key';
-const slug = 'kage-vpn';
+const slug = 'waymark-vpn';
 
 const { values: opt } = parseArgs({
 	options: {
@@ -131,7 +131,7 @@ const update = windows ? join(bundleDir, 'nsis', windowsInstallerName(productNam
 // The CLI checks the signature it just made against `plugins.updater.pubkey`, so hand it the key
 // from app_config.rs for this build only. tauri.conf.json keeps an empty placeholder. It goes in a
 // file because quoting JSON on a Windows command line is unreliable.
-const overridePath = join(tmpdir(), `kage-release-${process.pid}.json`);
+const overridePath = join(tmpdir(), `waymark-release-${process.pid}.json`);
 writeFileSync(overridePath, JSON.stringify({ plugins: { updater: { pubkey: compiledKey } } }));
 const keyOverride = ['--config', overridePath];
 const signingEnv = { ...process.env, TAURI_SIGNING_PRIVATE_KEY: keyPath, TAURI_SIGNING_PRIVATE_KEY_PASSWORD: signingPassword() };

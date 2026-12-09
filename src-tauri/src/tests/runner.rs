@@ -19,7 +19,7 @@ mod helper {
     use std::time::{Duration, Instant};
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("kage-helper-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("waymark-helper-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -505,7 +505,7 @@ mod helper {
         let mut helper = Command::new("/bin/sh")
             .args([script.to_str().unwrap(), core.to_str().unwrap(), "unused.json", dir.to_str().unwrap(), &std::process::id().to_string()])
             .env("PATH", format!("{}:/usr/bin:/bin:/usr/sbin:/sbin", bin.display()))
-            .env("KAGE_HOLD_MAX", "2")
+            .env("WAYMARK_HOLD_MAX", "2")
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
@@ -619,7 +619,7 @@ mod helper {
         let dir = scratch("kill-dns-window");
         let core = fake_core(&dir);
         let (bin, log) = stub_pfctl(&dir);
-        let mut helper = start_helper_with_env(&dir, &core, &bin, &[("KAGE_DNS_WINDOW", "2")]);
+        let mut helper = start_helper_with_env(&dir, &core, &bin, &[("WAYMARK_DNS_WINDOW", "2")]);
 
         request_run_with_ips(&dir, "192.0.2.1");
         wait_for("a run", || child_pid(&dir).is_some());
@@ -674,8 +674,8 @@ mod helper {
         Command::new("/bin/sh")
             .args([script.to_str().unwrap(), core.to_str().unwrap(), config.to_str().unwrap(), dir.to_str().unwrap(), &std::process::id().to_string()])
             .env("PATH", path)
-            .env("KAGE_ISOLATE", "1")
-            .env("KAGE_RUN_DIR", run_dir)
+            .env("WAYMARK_ISOLATE", "1")
+            .env("WAYMARK_RUN_DIR", run_dir)
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
@@ -908,7 +908,7 @@ mod supervisor_restore {
     use std::time::{Duration, Instant};
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("kage-supervisor-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("waymark-supervisor-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

@@ -18,7 +18,7 @@ fn summary_combines_status_and_last_error() {
 
 #[test]
 fn record_appends_and_trims() {
-    let dir = std::env::temp_dir().join(format!("kage-crash-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-crash-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     for i in 0..3 {
         record(&dir, "exit", &format!("reason {i}"), "details");
@@ -31,7 +31,7 @@ fn record_appends_and_trims() {
 
 #[test]
 fn read_returns_entries_and_clear_removes_them() {
-    let dir = std::env::temp_dir().join(format!("kage-crash-read-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-crash-read-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     assert_eq!(read(&dir), "");
     record(&dir, "exit", "boom", "details");
@@ -45,7 +45,7 @@ fn read_returns_entries_and_clear_removes_them() {
 fn trimming_a_big_log_with_non_ascii_text_does_not_crash() {
     // The midpoint of this file falls inside a three-byte character. Cutting there used to panic,
     // and the crash log is written exactly when something else has already gone wrong.
-    let dir = std::env::temp_dir().join(format!("kage-crash-utf8-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-crash-utf8-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let big = format!("==== old entry\n{}\n\n", "€".repeat(70_000));
     assert!(big.len() as u64 > MAX_BYTES && (big.len() / 2) % 3 != 0);

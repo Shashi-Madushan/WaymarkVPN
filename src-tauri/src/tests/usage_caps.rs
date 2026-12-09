@@ -135,7 +135,7 @@ fn caps_need_an_app_and_a_sensible_limit() {
 #[test]
 fn this_app_and_the_engine_cannot_have_a_cap() {
     let mut c = cap(GB, AtLimit::OfferBlock);
-    c.path = "/Applications/Kage VPN.app".into();
+    c.path = "/Applications/Waymark VPN.app".into();
     let err = validate_cap(&c).unwrap_err().to_string();
     assert!(err.contains("cannot have a data cap"), "{err}");
 }
@@ -239,7 +239,7 @@ fn a_tally_from_an_earlier_period_reads_as_empty() {
 // ── Store and settings ──────────────────────────────────────────────────────
 
 fn temp_db(name: &str) -> (super::super::store::Db, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(format!("kage-caps-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-caps-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     (super::super::store::Db::open(&dir.join("usage.db")).unwrap(), dir)
 }

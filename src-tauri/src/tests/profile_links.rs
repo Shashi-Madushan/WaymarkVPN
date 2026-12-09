@@ -218,7 +218,7 @@ fn a_wireguard_file_is_one_server_named_after_the_file() {
     let parsed = parse_all_named(conf, Some("warp-tokyo.conf"));
     assert_eq!((parsed.profiles.len(), parsed.errors.len()), (1, 0));
     assert_eq!((parsed.profiles[0].protocol.as_str(), parsed.profiles[0].name.as_str()), ("wireguard", "warp-tokyo"));
-    assert_eq!(parsed.notes, ["warp-tokyo: DNS from the file is not used; Kage's DNS and routing settings decide"]);
+    assert_eq!(parsed.notes, ["warp-tokyo: DNS from the file is not used; Waymark's DNS and routing settings decide"]);
     let refused = parse_all(&conf.replace("Endpoint = wg.example.com:51820\n", ""));
     assert_eq!(refused.errors, ["the file has no Endpoint for its peer"]);
 }

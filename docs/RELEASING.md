@@ -28,18 +28,18 @@ them, and do not paste them into chats, issues or CI logs.
 
 1. **Choose a host** and set `APP_UPDATE_FEED` in `app_config.rs` to the URL of `latest.json`.
    For GitHub Releases that is
-   `https://github.com/Shashi-Madushan/KageVPN/releases/latest/download/latest.json`
-   (the script prints it when you pass `--github Shashi-Madushan/KageVPN`). This is already set in `app_config.rs`.
+   `https://github.com/Shashi-Madushan/WaymarkVPN/releases/latest/download/latest.json`
+   (the script prints it when you pass `--github Shashi-Madushan/WaymarkVPN`). This is already set in `app_config.rs`.
 2. Make sure `gh auth status` works if you want the script to publish to GitHub.
 
 ## Cutting a release
 
 ```bash
 # 1. Build, sign and stage (nothing leaves your machine)
-npm run release -- --version 0.2.0 --github Shashi-Madushan/KageVPN --notes "What changed"
+npm run release -- --version 0.2.0 --github Shashi-Madushan/WaymarkVPN --notes "What changed"
 
 # 2. Look at release/0.2.0/, then publish
-npm run release -- --version 0.2.0 --github Shashi-Madushan/KageVPN --notes "What changed" --skip-build --publish
+npm run release -- --version 0.2.0 --github Shashi-Madushan/WaymarkVPN --notes "What changed" --skip-build --publish
 ```
 
 What it does:
@@ -54,7 +54,7 @@ What it does:
    machine: `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. Add `--dmg` to also
    build the disk image for first installs; it needs a normal desktop session, and if it fails the
    release carries on without it.
-4. Copies them to `release/<version>/` as `kage-vpn_<version>_universal.app.tar.gz` (and
+4. Copies them to `release/<version>/` as `waymark-vpn_<version>_universal.app.tar.gz` (and
    `.dmg`), and writes `latest.json` with the same signature and download URL under both
    `darwin-aarch64` and `darwin-x86_64`, so every Mac finds its update.
 5. With `--publish`: creates the GitHub release `v<version>` (or adds to it) with all of those files.
@@ -80,7 +80,7 @@ Other options: `--dmg`, `--base-url <url>` for a host other than GitHub, `--note
 
 - Open `latest.json`: `version` is the new version and `platforms` has `darwin-aarch64` and
   `darwin-x86_64`.
-- `lipo -archs "src-tauri/target/universal-apple-darwin/release/bundle/macos/Kage.app/Contents/MacOS/kage-vpn"`
+- `lipo -archs "src-tauri/target/universal-apple-darwin/release/bundle/macos/Waymark.app/Contents/MacOS/waymark-vpn"`
   prints `x86_64 arm64`.
 - From an older installed build, Settings → App updates → **Check now** should offer it.
 - `npm run test:scripts` covers the script's helpers, and `cargo test` covers the updater

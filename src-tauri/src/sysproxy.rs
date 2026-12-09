@@ -121,8 +121,8 @@ pub fn parse_bypass(text: &str) -> Vec<String> {
     text.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()
 }
 
-/// Whether this service still points at Kage's local proxy on `port`.
-pub fn still_kage(current: &ServiceProxy, port: u16) -> bool {
+/// Whether this service still points at Waymark's local proxy on `port`.
+pub fn still_waymark(current: &ServiceProxy, port: u16) -> bool {
     Kind::ALL.iter().any(|kind| {
         let proxy = kind.of(current);
         proxy.enabled && proxy.host == LOCALHOST && proxy.port == port
@@ -184,7 +184,7 @@ fn quote(value: &str) -> String {
 
 pub fn restore_script(snapshot: &Snapshot) -> String {
     let mut script = format!(
-        "#!/bin/sh\n# Written by Kage: puts back the proxy settings it changed.\nNS={NETWORKSETUP}\n\
+        "#!/bin/sh\n# Written by Waymark: puts back the proxy settings it changed.\nNS={NETWORKSETUP}\n\
          owned() {{\n  for get in -getwebproxy -getsecurewebproxy -getsocksfirewallproxy; do\n    \
          out=$($NS \"$get\" \"$1\")\n    \
          echo \"$out\" | grep -qx 'Enabled: Yes' && echo \"$out\" | grep -qx 'Server: {LOCALHOST}' && echo \"$out\" | grep -qx 'Port: {}' && return 0\n  \
@@ -202,7 +202,7 @@ pub fn restore_script(snapshot: &Snapshot) -> String {
     script
 }
 
-/// The settings Kage saved before changing anything, and the port it set.
+/// The settings Waymark saved before changing anything, and the port it set.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Snapshot {
     pub port: u16,
@@ -264,7 +264,7 @@ fn forget(paths: &AppPaths) {
     let _ = std::fs::remove_file(paths.system_proxy_snapshot());
 }
 
-/// Whether Kage has saved settings it has not put back yet.
+/// Whether Waymark has saved settings it has not put back yet.
 pub fn has_snapshot(paths: &AppPaths) -> bool {
     paths.system_proxy_snapshot().exists()
 }
@@ -306,12 +306,12 @@ pub fn apply(paths: &AppPaths, runner: &dyn Runner, port: u16, bypass: &[String]
         }
     }
     if !skipped.is_empty() {
-        crate::applog::warn(format!("system proxy: left {} alone (its proxy has a login Kage could not put back)", skipped.join(", ")));
+        crate::applog::warn(format!("system proxy: left {} alone (its proxy has a login Waymark could not put back)", skipped.join(", ")));
     }
     SystemProxyState::Set { port, services: targets.iter().map(|s| s.service.clone()).collect() }
 }
 
-/// Puts back every saved service that still points at Kage, then forgets the saved settings.
+/// Puts back every saved service that still points at Waymark, then forgets the saved settings.
 pub fn restore(paths: &AppPaths, runner: &dyn Runner) -> SystemProxyState {
     let port = load_snapshot(paths).map(|s| s.port).unwrap_or(0);
     restore_with(paths, runner, &[port])
@@ -326,7 +326,7 @@ fn restore_with(paths: &AppPaths, runner: &dyn Runner, ports: &[u16]) -> SystemP
     let mut problems = Vec::new();
     for saved in snapshot.services.iter().filter(|s| present.contains(&s.service)) {
         let owned = match read_service(runner, &saved.service) {
-            Ok(current) => ports.iter().any(|p| *p != 0 && still_kage(&current, *p)),
+            Ok(current) => ports.iter().any(|p| *p != 0 && still_waymark(&current, *p)),
             Err(e) => {
                 problems.push(format!("{}: {e}", saved.service));
                 continue;

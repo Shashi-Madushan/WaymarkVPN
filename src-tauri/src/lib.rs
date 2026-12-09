@@ -90,7 +90,7 @@ pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(windows)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-        if !argv.iter().any(|arg| arg.starts_with("kagevpn:")) {
+        if !argv.iter().any(|arg| arg.starts_with("waymarkvpn:")) {
             tray::show_main_window(app);
         }
     }));

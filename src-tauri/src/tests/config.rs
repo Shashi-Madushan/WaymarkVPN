@@ -22,7 +22,7 @@ fn input<'a>(profiles: &'a [Profile], routing: &'a RoutingSettings, mode: Mode) 
         log_level: LogLevel::default(),
         mixed_port: DEFAULT_MIXED_PORT,
         clash_port: DEFAULT_CLASH_PORT,
-        rule_sets_dir: Path::new("/tmp/kage-vpn-no-rule-sets"),
+        rule_sets_dir: Path::new("/tmp/waymark-vpn-no-rule-sets"),
         secret: "secret",
         proxy_password: None,
     }
@@ -46,7 +46,7 @@ fn generated_configs_pass_singbox_check() {
     let profiles = every_protocol();
     let routing = RoutingSettings::default();
     for mode in [Mode::Tun, Mode::Proxy] {
-        let path = std::env::temp_dir().join(format!("kage-vpn-test-{mode:?}.json"));
+        let path = std::env::temp_dir().join(format!("waymark-vpn-test-{mode:?}.json"));
         let cfg = build(&input(&profiles, &routing, mode)).unwrap();
         std::fs::write(&path, serde_json::to_vec(&cfg).unwrap()).unwrap();
         crate::singbox::check(&binary, &path).unwrap();
@@ -105,7 +105,7 @@ fn every_custom_dns_shape_passes_singbox_check() {
         "https://[2606:4700:4700::1111]/dns-query",
     ] {
         let routing = RoutingSettings { dns: dns_with(text), ..RoutingSettings::default() };
-        let path = std::env::temp_dir().join(format!("kage-vpn-dns-{}.json", text.replace(['/', ':', '[', ']', '.'], "_")));
+        let path = std::env::temp_dir().join(format!("waymark-vpn-dns-{}.json", text.replace(['/', ':', '[', ']', '.'], "_")));
         std::fs::write(&path, serde_json::to_vec(&build(&input(&profiles, &routing, Mode::Proxy)).unwrap()).unwrap()).unwrap();
         crate::singbox::check(&binary, &path).unwrap_or_else(|e| panic!("{text}: {e}"));
         let _ = std::fs::remove_file(path);
@@ -147,7 +147,7 @@ fn country(kind: crate::settings::RuleSetKind, code: &str, action: crate::settin
 #[test]
 fn country_lists_become_local_files_so_startup_never_needs_the_network() {
     use crate::settings::{Action, RuleSetKind};
-    let dir = std::env::temp_dir().join(format!("kage-config-lists-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-config-lists-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("geoip-cn.srs"), b"SRS\x01 stand-in").unwrap();
@@ -170,7 +170,7 @@ fn country_lists_become_local_files_so_startup_never_needs_the_network() {
 #[test]
 fn a_list_that_is_not_on_disk_is_left_out_instead_of_breaking_the_config() {
     use crate::settings::{Action, RuleSetKind};
-    let dir = std::env::temp_dir().join(format!("kage-config-nolists-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-config-nolists-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("geoip-cn.srs"), b"SRS\x01 stand-in").unwrap();
@@ -198,7 +198,7 @@ fn no_lists_means_no_rule_set_section_at_all() {
 #[test]
 fn real_compiled_lists_pass_singbox_check() {
     use crate::settings::{Action, RuleSetKind};
-    let dir = std::env::temp_dir().join(format!("kage-config-real-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-config-real-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let (Some(_), Some(_)) = (compile_list(&dir, "geoip-cn"), compile_list(&dir, "geosite-category-ads-all")) else { return };
@@ -241,7 +241,7 @@ fn app_rules_pass_singbox_check() {
     let cfg = build(&input(&profiles, &routing, Mode::Proxy)).unwrap();
     let rules = cfg["route"]["rules"].as_array().unwrap();
     assert!(rules.iter().any(|r| r["process_path_regex"] == serde_json::json!([r"^/Applications/zoom\.us\.app/"]) && r["outbound"] == "direct"));
-    let path = std::env::temp_dir().join(format!("kage-vpn-test-app-rules-{}.json", std::process::id()));
+    let path = std::env::temp_dir().join(format!("waymark-vpn-test-app-rules-{}.json", std::process::id()));
     std::fs::write(&path, serde_json::to_vec(&cfg).unwrap()).unwrap();
     crate::singbox::check(&binary, &path).unwrap();
     let _ = std::fs::remove_file(path);
@@ -275,7 +275,7 @@ fn a_config_with_other_ports_and_a_quiet_log_passes_singbox_check() {
     config_input.log_level = LogLevel::Errors;
     config_input.mixed_port = 2185;
     config_input.clash_port = 19191;
-    let path = std::env::temp_dir().join("kage-vpn-test-ports.json");
+    let path = std::env::temp_dir().join("waymark-vpn-test-ports.json");
     std::fs::write(&path, serde_json::to_vec(&build(&config_input).unwrap()).unwrap()).unwrap();
     crate::singbox::check(&binary, &path).unwrap();
     let _ = std::fs::remove_file(path);
@@ -291,7 +291,7 @@ fn the_local_proxy_asks_for_a_login_only_when_a_password_is_set() {
     let cfg = build(&config_input).unwrap();
     assert_eq!(cfg["inbounds"][0]["users"][0], serde_json::json!({ "username": PROXY_USER, "password": "pw" }));
     let Ok(binary) = crate::core::locate(&crate::app_config::SING_BOX) else { return };
-    let path = std::env::temp_dir().join("kage-vpn-test-proxy-login.json");
+    let path = std::env::temp_dir().join("waymark-vpn-test-proxy-login.json");
     std::fs::write(&path, serde_json::to_vec(&cfg).unwrap()).unwrap();
     crate::singbox::check(&binary, &path).unwrap();
     let _ = std::fs::remove_file(path);
@@ -321,7 +321,7 @@ fn ipv6_off_blocks_ipv6_and_passes_singbox_check() {
     assert_eq!(on["inbounds"][1]["address"].as_array().unwrap().len(), 2);
     assert!(on["dns"].get("strategy").is_none());
     if let Ok(binary) = crate::core::locate(&crate::app_config::SING_BOX) {
-        let path = std::env::temp_dir().join("kage-vpn-test-ipv6off.json");
+        let path = std::env::temp_dir().join("waymark-vpn-test-ipv6off.json");
         std::fs::write(&path, serde_json::to_vec(&cfg).unwrap()).unwrap();
         crate::singbox::check(&binary, &path).unwrap();
     }
@@ -379,7 +379,7 @@ fn an_idle_vpn_config_passes_singbox_check() {
     let Ok(binary) = crate::core::locate(&crate::app_config::SING_BOX) else { return };
     let profiles = every_protocol();
     let routing = RoutingSettings { mode: RouteMode::Direct, ..Default::default() };
-    let path = std::env::temp_dir().join("kage-vpn-test-idle-dns.json");
+    let path = std::env::temp_dir().join("waymark-vpn-test-idle-dns.json");
     std::fs::write(&path, serde_json::to_vec(&build(&input(&profiles, &routing, Mode::Tun)).unwrap()).unwrap()).unwrap();
     crate::singbox::check(&binary, &path).unwrap();
 }
@@ -400,7 +400,7 @@ fn fake_ip_config_passes_singbox_check() {
     let profiles = every_protocol();
     let mut routing = RoutingSettings::default();
     routing.dns.fake_ip = true;
-    let path = std::env::temp_dir().join("kage-vpn-test-fakeip.json");
+    let path = std::env::temp_dir().join("waymark-vpn-test-fakeip.json");
     std::fs::write(&path, serde_json::to_vec(&build(&input(&profiles, &routing, Mode::Tun)).unwrap()).unwrap()).unwrap();
     crate::singbox::check(&binary, &path).unwrap();
 }
@@ -414,13 +414,13 @@ fn rule(kind: RuleKind, value: &str, action: Action, enabled: bool) -> Rule {
 #[test]
 fn blocking_this_app_or_the_engine_is_refused() {
     for (kind, value) in [
-        (RuleKind::App, "/Applications/Kage VPN.app"),
-        (RuleKind::App, "/Users/me/Applications/Kage VPN.app/"),
+        (RuleKind::App, "/Applications/Waymark VPN.app"),
+        (RuleKind::App, "/Users/me/Applications/Waymark VPN.app/"),
         (RuleKind::ProcessName, "sing-box"),
-        (RuleKind::ProcessName, "Kage VPN"),
-        (RuleKind::App, r"C:\Users\me\AppData\Local\Kage"),
+        (RuleKind::ProcessName, "Waymark VPN"),
+        (RuleKind::App, r"C:\Users\me\AppData\Local\Waymark"),
         (RuleKind::ProcessName, "sing-box.exe"),
-        (RuleKind::ProcessName, "kage-vpn.exe"),
+        (RuleKind::ProcessName, "waymark-vpn.exe"),
     ] {
         let err = validate_rules(&[rule(kind, value, Action::Block, true)]).unwrap_err().to_string();
         assert!(err.contains("cannot be blocked"), "{value}: {err}");
@@ -431,10 +431,10 @@ fn blocking_this_app_or_the_engine_is_refused() {
 fn other_apps_and_other_actions_are_accepted() {
     assert!(validate_rules(&[rule(RuleKind::App, "/Applications/Slack.app", Action::Block, true)]).is_ok());
     // Sending this app direct is harmless, and a disabled block does nothing.
-    assert!(validate_rules(&[rule(RuleKind::App, "/Applications/Kage VPN.app", Action::Direct, true)]).is_ok());
+    assert!(validate_rules(&[rule(RuleKind::App, "/Applications/Waymark VPN.app", Action::Direct, true)]).is_ok());
     assert!(validate_rules(&[rule(RuleKind::ProcessName, "sing-box", Action::Block, false)]).is_ok());
     // A domain that merely contains the name is not an app rule.
-    assert!(validate_rules(&[rule(RuleKind::Domain, "kage", Action::Block, true)]).is_ok());
+    assert!(validate_rules(&[rule(RuleKind::Domain, "waymark", Action::Block, true)]).is_ok());
 }
 
 #[test]
@@ -449,7 +449,7 @@ fn a_rule_saved_before_origin_existed_loads_as_manual() {
 /// A throwaway key made by `ssh-keygen` for this run, so no key sits in the source; `None` when
 /// the tool is missing.
 fn throwaway_ssh_key() -> Option<String> {
-    let dir = std::env::temp_dir().join(format!("kage-ssh-key-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("waymark-ssh-key-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&dir).ok()?;
     let file = dir.join("key");
     let made = std::process::Command::new("ssh-keygen").args(["-q", "-t", "ed25519", "-N", "", "-C", "", "-f"]).arg(&file).status().ok()?.success();
@@ -468,7 +468,7 @@ fn an_ssh_server_with_a_pasted_key_passes_singbox_check() {
     ssh.id = "1".into();
     ssh.validate().unwrap();
     let profiles = vec![ssh];
-    let path = std::env::temp_dir().join("kage-vpn-test-ssh-key.json");
+    let path = std::env::temp_dir().join("waymark-vpn-test-ssh-key.json");
     std::fs::write(&path, serde_json::to_vec(&build(&input(&profiles, &RoutingSettings::default(), Mode::Proxy)).unwrap()).unwrap()).unwrap();
     crate::singbox::check(&binary, &path).unwrap();
     let _ = std::fs::remove_file(path);
@@ -502,7 +502,7 @@ fn a_wireguard_config_passes_singbox_check_in_both_modes() {
     wg.id = "1".into();
     let profiles = vec![wg];
     for mode in [Mode::Tun, Mode::Proxy] {
-        let path = std::env::temp_dir().join(format!("kage-vpn-test-wg-{mode:?}.json"));
+        let path = std::env::temp_dir().join(format!("waymark-vpn-test-wg-{mode:?}.json"));
         std::fs::write(&path, serde_json::to_vec(&build(&input(&profiles, &RoutingSettings::default(), mode)).unwrap()).unwrap()).unwrap();
         crate::singbox::check(&binary, &path).unwrap();
         let _ = std::fs::remove_file(path);

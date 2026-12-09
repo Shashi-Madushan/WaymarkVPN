@@ -48,7 +48,7 @@ test('platform keys and artifact names match what the updater looks up', () => {
 	assert.equal(platformKey('arm64'), 'darwin-aarch64');
 	assert.equal(platformKey('x64'), 'darwin-x86_64');
 	assert.throws(() => platformKey('ia32'));
-	assert.equal(artifactName('kage-vpn', '1.0.0', 'darwin-aarch64', 'app.tar.gz'), 'kage-vpn_1.0.0_aarch64.app.tar.gz');
+	assert.equal(artifactName('waymark-vpn', '1.0.0', 'darwin-aarch64', 'app.tar.gz'), 'waymark-vpn_1.0.0_aarch64.app.tar.gz');
 });
 
 test('the manifest carries the signature and url for this platform', () => {
@@ -95,8 +95,8 @@ test('a universal build names the Rust targets it is missing', () => {
 });
 
 test('universal artifacts are named for both CPUs at once', () => {
-	assert.equal(artifactName('kage-vpn', '1.0.0', 'universal', 'app.tar.gz'), 'kage-vpn_1.0.0_universal.app.tar.gz');
-	assert.equal(artifactName('kage-vpn', '1.0.0', 'universal', 'dmg'), 'kage-vpn_1.0.0_universal.dmg');
+	assert.equal(artifactName('waymark-vpn', '1.0.0', 'universal', 'app.tar.gz'), 'waymark-vpn_1.0.0_universal.app.tar.gz');
+	assert.equal(artifactName('waymark-vpn', '1.0.0', 'universal', 'dmg'), 'waymark-vpn_1.0.0_universal.dmg');
 });
 
 test('a universal manifest points both updater keys at the same file', () => {
@@ -110,8 +110,8 @@ test('a universal manifest points both updater keys at the same file', () => {
 });
 
 test('the Windows installer and its feed entry are named for x64', () => {
-	assert.equal(windowsInstallerName('Kage', '1.0.0'), 'Kage_1.0.0_x64-setup.exe');
-	assert.equal(artifactName('kage-vpn', '1.0.0', WINDOWS_PLATFORM, 'setup.exe'), 'kage-vpn_1.0.0_windows-x86_64.setup.exe');
+	assert.equal(windowsInstallerName('Waymark', '1.0.0'), 'Waymark_1.0.0_x64-setup.exe');
+	assert.equal(artifactName('waymark-vpn', '1.0.0', WINDOWS_PLATFORM, 'setup.exe'), 'waymark-vpn_1.0.0_windows-x86_64.setup.exe');
 	const mac = buildManifest({ version: '1.0.0', notes: '', platforms: UNIVERSAL_PLATFORMS, signature: 'M', url: 'm' });
 	const both = buildManifest({ version: '1.0.0', notes: '', platform: WINDOWS_PLATFORM, signature: 'W', url: 'w', previous: mac });
 	assert.deepEqual(Object.keys(both.platforms).sort(), ['darwin-aarch64', 'darwin-x86_64', WINDOWS_PLATFORM]);

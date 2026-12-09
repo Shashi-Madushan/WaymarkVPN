@@ -9,6 +9,7 @@
 	import Mascot from './Mascot.svelte';
 	import AppIcon from './AppIcon.svelte';
 	import CapBar from './CapBar.svelte';
+	import ProgressBar from './ProgressBar.svelte';
 	import Segmented from './Segmented.svelte';
 	import Select from './Select.svelte';
 	import { installedApps } from './AppPicker.svelte';
@@ -18,34 +19,66 @@
 
 	let { onnavigate }: { onnavigate: (page: Page) => void } = $props();
 
+	const STEPS = [
+		{ id: 'welcome', label: 'Welcome' },
+		{ id: 'setup', label: 'Setup' },
+		{ id: 'explore', label: 'Explore' },
+		{ id: 'ready', label: 'Ready' }
+	] as const;
+
+	type FeatureTab = 'mascot' | 'tray' | 'usage' | 'routing' | 'apps';
+	const FEATURE_TABS: { id: FeatureTab; label: string; caption: string }[] = [
+		{
+			id: 'mascot',
+			label: 'Mascot',
+			caption: 'Tap the mascot on Home or in the menu bar to connect. Green appears only after real traffic flows through the tunnel.'
+		},
+		{
+			id: 'tray',
+			label: 'Menu bar',
+			caption: `Switch servers without dropping, check latency, and watch live traffic directly from the ${platform.trayName} popover.`
+		},
+		{
+			id: 'usage',
+			label: 'Usage',
+			caption: 'Home shows today’s per-app usage ring alongside live speeds. Open Data usage for monthly trends and CSV export.'
+		},
+		{
+			id: 'routing',
+			label: 'Routing',
+			caption: 'Route sites through the VPN, direct, or block them—using your own rules or ready-made country and ad lists.'
+		},
+		{
+			id: 'apps',
+			label: 'Apps & Caps',
+			caption: `Pick VPN, Direct, or Block per installed app and set daily, weekly, or monthly data caps with one-click blocking.`
+		}
+	];
+
 	let step = $state(0);
+	let featureTab = $state<FeatureTab>('mascot');
 
-	const slides = $derived([
-		{ id: 'welcome', title: `Welcome to ${app.info.name}`, text: `A simple way to run a private, encrypted connection on your ${platform.device}. Meet the Kage mascot: it is your connect button and your status light. Three quick steps get you set up.` },
-		{ id: 'engine', title: 'Get the engine', text: 'The engine is the program that carries your traffic. It is downloaded once from its official release page and checked before use.' },
-		{ id: 'add', title: 'Add a server', text: 'Your VPN provider gives you a server link (vless://, vmess://, trojan://, ss://, hysteria://, hysteria2://, tuic://, ssh:// or wireguard://, or a WireGuard .conf file) or a subscription URL. Paste it here and the app saves and keeps it for you.' },
-		{ id: 'mode', title: 'Choose how to connect', text: `Full system sends every app through the VPN and asks for ${platform.isWindows ? 'administrator permission' : 'your password'} once to set it up. Proxy only protects just the apps you point at the local proxy. You can change this later.` },
-		{ id: 'tap', title: 'Tap the mascot to connect', text: 'Pick a server, then tap the mascot to start the VPN. Tap it again any time to disconnect. A sleeping mascot means you are not connected; a smiling one means you are protected.' },
-		{ id: 'face', title: 'Read the mascot’s face', text: 'The mascot shows what is happening. “Protected” appears only after a real request has gone through the tunnel. If it looks worried, you are connected but no internet is getting through. Open Home to see why and use the one-click fix.' },
-		{ id: 'tray', title: 'Always within reach', text: `Click the ${platform.trayName} icon to open the popover. Tap the mascot there too, check your latency, switch mode and watch live traffic, without opening the window.` },
-		{ id: 'usage', title: 'See what uses your data', text: 'Data usage tells you in plain words how much you used this month. Connections shows which apps are sending and receiving data right now.' },
-		{ id: 'rules', title: 'Decide what uses the VPN', text: 'Under Routing you can send some sites through the VPN, let others go direct, or block them. Add your own rules, pick ready-made lists (a country, streaming, ads), or type a website to see what would happen to it.' },
-		{ id: 'apps', title: 'Control each app', text: `App controls lists the apps on your ${platform.device}. For each one choose VPN, Direct or Block, and see what it does right now. The Connections page has the same Route button on every app that is sending data.` },
-		{ id: 'caps', title: 'Set a data limit for an app', text: 'Give any app a daily, weekly or monthly limit. You are told at 80% and 100%, and can choose to block the app until the period ends. Nothing is blocked unless you say so.' },
-		{ id: 'done', title: "You're all set", text: 'Here is where your setup stands.' }
-	]);
-	const id = $derived(slides[step].id);
-
+	// Server import state (Step 2)
 	let pasted = $state('');
 	let adding = $state(false);
 	let addError = $state<string | null>(null);
-	const isSubscription = $derived(/^https?:\/\/\S+$/i.test(pasted.trim()));
+	const trimmedPaste = $derived(pasted.trim());
+	const isSubscription = $derived(/^https?:\/\/\S+$/i.test(trimmedPaste));
+	const detectedFormat = $derived.by(() => {
+		if (!trimmedPaste) return null;
+		if (isSubscription) return 'Subscription';
+		const m = trimmedPaste.match(/^([a-z0-9]+):\/\//i);
+		if (m) return m[1].toUpperCase();
+		if (/\[Interface\]/i.test(trimmedPaste)) return 'WireGuard';
+		return 'Config';
+	});
 
 	async function addServer() {
+		if (!trimmedPaste || adding) return;
 		adding = true;
 		addError = null;
 		if (isSubscription) {
-			addError = await app.addSubscription('My subscription', pasted.trim(), { userAgent: null, sendDeviceId: false });
+			addError = await app.addSubscription('My subscription', trimmedPaste, { userAgent: null, sendDeviceId: false });
 		} else {
 			const { summary, error } = await app.importText(pasted);
 			addError = error;
@@ -55,6 +88,7 @@
 		if (!addError) pasted = '';
 	}
 
+	// Sample installed apps for the Apps & Caps explorer tab
 	const FALLBACK_APPS: InstalledApp[] = $derived(
 		(platform.isWindows ? ['Microsoft Edge', 'Google Chrome', 'Slack'] : ['Safari', 'Mail', 'Notes']).map((name) => ({
 			name,
@@ -84,10 +118,10 @@
 		{ value: 'direct', label: 'Direct' },
 		{ value: 'block', label: 'Block' }
 	];
-	const demoChoice: RouteAction[] = ['proxy', 'direct', 'block'];
+	let demoAppChoices = $state<RouteAction[]>(['proxy', 'direct', 'block']);
 	const ruleActions: { value: RouteAction; label: string }[] = [
-		{ value: 'proxy', label: 'Use the VPN' },
-		{ value: 'direct', label: 'Go direct' },
+		{ value: 'proxy', label: 'VPN' },
+		{ value: 'direct', label: 'Direct' },
 		{ value: 'block', label: 'Block' }
 	];
 	let demoRules = $state<{ value: string; action: RouteAction }[]>([
@@ -96,12 +130,6 @@
 		{ value: 'ads.example.com', action: 'block' }
 	]);
 
-	const last = $derived(slides.length - 1);
-	const hasServer = $derived(app.profiles.length > 0);
-	const hotkey = $derived(
-		app.reliability.hotkey && app.hotkey ? platform.shortcut(app.hotkey) : ''
-	);
-
 	const modes = $derived(
 		[
 			{ value: 'tun' as const, label: 'Full System (TUN)' },
@@ -109,269 +137,919 @@
 		].filter((m) => m.value !== 'tun' || platform.info.tun)
 	);
 
+	const hasServer = $derived(app.profiles.length > 0);
+	const setupDoneCount = $derived((!core.missing ? 1 : 0) + (hasServer ? 1 : 0) + 1);
+	const hotkey = $derived(app.reliability.hotkey && app.hotkey ? platform.shortcut(app.hotkey) : '');
+	const activeFeature = $derived(FEATURE_TABS.find((t) => t.id === featureTab) ?? FEATURE_TABS[0]);
+
 	$effect(() => {
-		if (onboarding.open) step = 0;
+		if (onboarding.open) {
+			step = 0;
+			featureTab = 'mascot';
+		}
 	});
 
+	const last = STEPS.length - 1;
 	const next = () => (step = Math.min(last, step + 1));
 	const back = () => (step = Math.max(0, step - 1));
 
-	function primary() {
-		if (step < last) return next();
+	function finish() {
 		if (!hasServer) onnavigate('profiles');
 		onboarding.finish();
 	}
 
-	function installEngine() {
+	function primary() {
+		if (step < last) return next();
+		finish();
+	}
+
+	function installEngineAndClose() {
 		core.promptInstall = true;
 		onboarding.finish();
 	}
 
 	function onkeydown(e: KeyboardEvent) {
 		if (!onboarding.open || e.metaKey || e.ctrlKey || e.altKey) return;
+		const tag = (e.target as HTMLElement)?.tagName;
+		if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 		if (e.key === 'ArrowRight') (e.preventDefault(), next());
 		if (e.key === 'ArrowLeft') (e.preventDefault(), back());
 	}
+
+	const DEMO_R = 36;
+	const DEMO_C = 2 * Math.PI * DEMO_R;
 </script>
 
 <svelte:window {onkeydown} />
 
-<Dialog open={onboarding.open} title="Set up" width={620} bare onclose={() => onboarding.finish()}>
-	<div class="stage" aria-hidden="true">
-		{#key step}
-			<div class="demo" inert>
-					{#if id === 'welcome'}
-						<div class="d-hero">
-							<Mascot mood="happy" size={118} />
-							<strong class="d-headline">You're protected</strong>
-							<span class="d-chips"><i>Kill switch</i><i>Auto-reconnect</i></span>
-						</div>
-					{:else if id === 'add'}
-						<div class="d-card d-add">
-							<div class="d-title">Add server</div>
-							<div class="d-textarea mono">vless://3f9a1c2e-…@vpn.example.com:443<br />?security=reality&amp;sni=…#Frankfurt</div>
-							<div class="d-row">
-								<span class="d-ok">1 link ready to add</span>
-								<span class="d-btn primary">Add server</span>
-							</div>
-						</div>
-					{:else if id === 'mode'}
-						<div class="d-modes">
-							<Segmented options={modes} value={modes[0].value} label="Connection mode" onchange={() => {}} />
-							<div class="d-mode-cards">
-								<div class="d-card on"><strong>Full system</strong><span>Every app and background service goes through the VPN.</span></div>
-								<div class="d-card"><strong>Proxy only</strong><span>Only apps set to use the local proxy are protected.</span></div>
-							</div>
-						</div>
-					{:else if id === 'tap'}
-						<div class="d-tap">
-							<div class="d-tap-side">
-								<span class="d-tap-btn"><i class="ripple"></i><Mascot mood="sleep" size={104} /><span class="finger"><Icon name="bolt" size={14} /> Tap</span></span>
-								<span class="d-cap">Not connected</span>
-							</div>
-							<span class="d-arrow" aria-hidden="true">→</span>
-							<div class="d-tap-side">
-								<span class="d-tap-btn"><Mascot mood="happy" size={104} /></span>
-								<span class="d-cap ok">Protected · tap to disconnect</span>
-							</div>
-						</div>
-					{:else if id === 'face'}
-						<div class="d-moods">
-							<div><Mascot mood="sleep" size={84} /><b>Off</b><small>Tap to connect</small></div>
-							<div><Mascot mood="busy" size={84} /><b class="warn">Checking</b><small>Verifying it works</small></div>
-							<div><Mascot mood="happy" size={84} /><b class="ok">Protected</b><small>Traffic is flowing</small></div>
-							<div><Mascot mood="worried" size={84} /><b class="bad">No internet</b><small>Open Home to fix</small></div>
-						</div>
-					{:else if id === 'tray'}
-						<div class="d-tray">
-							<div class="d-menubar">
-								<span class="mb-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8" /><path d="M6.6 6.6a8 8 0 1 0 10.8 0" /></svg></span>
-								{#if platform.info.speedInTray}<span class="mb-speed mono"><i>↑ 178K</i><i>↓ 2.3M</i></span>{/if}
-							</div>
-							<div class="d-tray-card">
-								<Mascot mood="happy" size={64} />
-								<strong class="d-headline small">YOU'RE PROTECTED</strong>
-								<span class="d-pill"><Icon name="bolt" size={11} /> 38 ms</span>
-								<div class="d-tray-speeds"><span><em>Download</em><b class="down">2.3 MB/s</b></span><span><em>Upload</em><b class="up">178 KB/s</b></span></div>
-							</div>
-						</div>
-					{:else if id === 'usage'}
-						<div class="d-card d-usage">
-							<span class="d-sub">You used</span>
-							<strong class="d-big">37 GB <small>this month</small></strong>
-							<div class="d-bar"><i style="width: 84%"></i></div>
-							<div class="d-apps">
-								<div><span>{platform.isMac ? 'Safari' : 'Edge'}</span><i style="width: 90%"></i><b>5.4 GB</b></div>
-								<div><span>Slack</span><i style="width: 46%"></i><b>2.5 GB</b></div>
-								<div><span>Spotify</span><i style="width: 30%"></i><b>1.6 GB</b></div>
-							</div>
-						</div>
-					{:else if id === 'rules'}
-						<div class="d-card d-rules">
-							<div class="d-title">Your rules</div>
-							{#each demoRules as rule, i (rule.value)}
-								<div class="d-rule">
-									<span class="d-num">{i + 1}</span>
-									<span class="mono grow">{rule.value}</span>
-									<Select bind:value={rule.action} label="What to do with {rule.value}" options={ruleActions} />
-								</div>
-							{/each}
-							<div class="d-rule">
-								<span class="d-num">·</span>
-								<span class="grow">Everything else</span>
-								<span class="d-pill-choice"><i class="on">Use the VPN</i><i>Go direct</i></span>
-							</div>
-						</div>
-					{:else if id === 'apps'}
-						<div class="d-card d-appctl">
-							<div class="d-title">App controls</div>
-							{#each demoApps as a, i (a.path)}
-								<div class="d-app">
-									<AppIcon path={a.path} name={a.name} />
-									<span class="grow d-name">{a.name}</span>
-									<Segmented options={appChoices} value={demoChoice[i]} label="What {a.name} does" onchange={() => {}} />
-								</div>
-							{/each}
-						</div>
-					{:else if id === 'caps'}
-						<div class="d-card d-capdemo">
-							<div class="d-app">
-								<AppIcon path={demoApps[0].path} name={demoApps[0].name} />
-								<span class="grow d-name">{demoApps[0].name}<small>No rule, follows the default (the VPN)</small></span>
-								<span class="d-edit">Edit cap</span>
-							</div>
-							<CapBar percent={100} tone="over" label="Data cap used" height={8} />
-							<small>2 GB of 2 GB today · resets at midnight</small>
-							<div class="d-notice">
-								<span>{demoApps[0].name} reached its cap. Blocking reconnects the VPN once.</span>
-								<span class="d-pair"><span class="btn small danger">Block now</span><span class="btn small">Not now</span></span>
-							</div>
-						</div>
-					{:else}
-						<div class="d-check">
-							<div class="d-card">
-								<div class="d-line"><span>Engine</span><span class="state" class:ok={!core.missing} class:bad={core.missing}>{core.missing ? 'Not installed' : 'Ready'}</span></div>
-								<div class="d-line"><span>Server</span><span class="state" class:ok={hasServer} class:warn={!hasServer}>{hasServer ? `${app.profiles.length} added` : 'None yet'}</span></div>
-							</div>
-						</div>
-				{/if}
-			</div>
-		{/key}
-	</div>
-
-	<div class="copy">
-		{#key step}
-			<div class="copy-in">
-				<h2>{slides[step].title}</h2>
-				<p>{slides[step].text}</p>
-				{#if id === 'tray' && hotkey}<p class="tip">Tip: press <kbd>{hotkey}</kbd> from anywhere to connect or disconnect.</p>{/if}
-				{#if id === 'welcome'}<div class="brand"><PoweredBy align="start" /></div>{/if}
-				{#if id === 'engine'}
-					{#if core.missing}
-						{#if core.installing}
-							<p class="tip">Downloading{core.percent !== null ? ` ${Math.round(core.percent)}%` : '…'}</p>
+<Dialog open={onboarding.open} title="Setup guide" width={620} bare onclose={() => onboarding.finish()}>
+	<div class="shell">
+		<!-- Top Compact 4-Step Stepper -->
+		<header class="stepper" role="tablist" aria-label="Setup steps">
+			{#each STEPS as s, i (s.id)}
+				<button
+					type="button"
+					role="tab"
+					class="step-pill"
+					class:active={step === i}
+					class:done={i < step}
+					aria-selected={step === i}
+					onclick={() => (step = i)}
+				>
+					<span class="step-num">
+						{#if i < step}
+							<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2l2.6 2.6L10 3.2" /></svg>
 						{:else}
-							<button class="btn primary" onclick={() => core.installBackground()}>Download the engine</button>
-							{#if core.failure}<p class="tip bad">{core.failure}</p>{/if}
+							{i + 1}
 						{/if}
-					{:else}
-						<p class="tip ok">Engine ready{core.activeVersion ? ` (${core.activeVersion})` : ''}.</p>
-					{/if}
+					</span>
+					<span>{s.label}</span>
+				</button>
+				{#if i < last}
+					<span class="step-line" class:filled={i < step} aria-hidden="true"></span>
 				{/if}
-				{#if id === 'add'}
-					{#if hasServer}
-						<p class="tip ok">{app.profiles.length} server{app.profiles.length === 1 ? '' : 's'} added. Add more or continue.</p>
-					{/if}
-					<textarea class="input mono paste" bind:value={pasted} rows="3" spellcheck="false" placeholder="vless://…  or  https://provider.example/subscription" aria-label="Server link or subscription URL"></textarea>
-					<button class="btn" disabled={!pasted.trim() || adding} onclick={addServer}>{adding ? 'Adding…' : isSubscription ? 'Add subscription' : 'Add server'}</button>
-					{#if addError}<p class="tip bad" role="alert">{addError}</p>{/if}
-				{/if}
-				{#if id === 'mode'}
-					{#if modes.length > 1}<Segmented options={modes} value={app.mode} label="Connection mode" onchange={(m) => app.setMode(m)} />{/if}
-				{/if}
-				{#if id === 'done'}<p class="tip">You can run this setup again any time from Settings.</p>{/if}
-				{#if step === last && core.missing}
-					<button class="btn" onclick={installEngine}>Download the engine</button>
-				{/if}
-			</div>
-		{/key}
-	</div>
-
-	{#snippet footer()}
-		<div class="dots" role="tablist" aria-label="Setup steps">
-			{#each slides as slide, i (slide.title)}
-				<button type="button" role="tab" class="dot" class:on={i === step} aria-selected={i === step} aria-label="Step {i + 1}: {slide.title}" onclick={() => (step = i)}></button>
 			{/each}
+		</header>
+
+		<!-- Fixed-Height Body (ZERO vertical jumping between steps!) -->
+		<div class="stage-body">
+			{#key step}
+				<div class="step-view">
+					{#if step === 0}
+						<!-- STEP 1: WELCOME -->
+						<div class="welcome-view">
+							<div class="welcome-halo">
+								<Mascot mood="happy" size={102} />
+							</div>
+							<h1>Welcome to {app.info.name || 'Waymark VPN'}</h1>
+							<p class="lead">
+								A clean, native sing-box manager for your {platform.device}. Connect in one click, control every app, and see exactly where your traffic goes.
+							</p>
+							<div class="pillars">
+								<div class="pillar">
+									<strong>9 protocols</strong>
+									<span>VLESS to WireGuard</span>
+								</div>
+								<div class="pillar">
+									<strong>Per-app control</strong>
+									<span>Split tunnel &amp; caps</span>
+								</div>
+								<div class="pillar">
+									<strong>Zero telemetry</strong>
+									<span>Stored strictly local</span>
+								</div>
+							</div>
+							<div class="welcome-brand"><PoweredBy align="center" /></div>
+						</div>
+					{:else if step === 1}
+						<!-- STEP 2: ALL-IN-ONE INTERACTIVE SETUP CHECKLIST -->
+						<div class="setup-view">
+							<div class="view-head">
+								<h2>Get connected in 3 quick steps</h2>
+								<span class="setup-count tabular">{setupDoneCount}/3 ready</span>
+							</div>
+
+							<div class="setup-list">
+								<!-- 1. Engine -->
+								<div class="setup-row" class:done={!core.missing}>
+									<span class="row-badge" class:ok={!core.missing}>
+										{#if !core.missing}✓{:else}1{/if}
+									</span>
+									<div class="row-main">
+										<div class="row-title">
+											<strong>{core.coreName || 'sing-box'} engine</strong>
+											{#if !core.missing}
+												<span class="tag ok">Ready{core.activeVersion ? ` · v${core.activeVersion}` : ''}</span>
+											{:else if core.installing}
+												<span class="tag info">Downloading{core.percent !== null ? ` ${Math.round(core.percent)}%` : '…'}</span>
+											{:else}
+												<span class="tag">Required once</span>
+											{/if}
+										</div>
+										<p class="row-sub">Official release, SHA-256 verified before use.</p>
+										{#if core.installing}
+											<div class="row-bar"><ProgressBar value={core.percent} label="Engine download" /></div>
+										{:else if core.failure}
+											<p class="row-err">{core.failure}</p>
+										{/if}
+									</div>
+									{#if core.missing && !core.installing}
+										<button type="button" class="btn primary" onclick={() => core.installBackground()}>Install</button>
+									{/if}
+								</div>
+
+								<!-- 2. Server or Subscription -->
+								<div class="setup-row" class:done={hasServer}>
+									<span class="row-badge" class:ok={hasServer}>
+										{#if hasServer}✓{:else}2{/if}
+									</span>
+									<div class="row-main">
+										<div class="row-title">
+											<strong>Server or subscription</strong>
+											{#if hasServer}
+												<span class="tag ok">{app.profiles.length} saved</span>
+											{:else if detectedFormat}
+												<span class="tag info">{detectedFormat}</span>
+											{/if}
+										</div>
+										<div class="inline-import">
+											<input
+												type="text"
+												class="input mono"
+												bind:value={pasted}
+												spellcheck="false"
+												placeholder="Paste vless://, wireguard://, or subscription URL…"
+												aria-label="Server link or subscription URL"
+												onkeydown={(e) => e.key === 'Enter' && addServer()}
+											/>
+											<button type="button" class="btn primary" disabled={!trimmedPaste || adding} onclick={addServer}>
+												{adding ? 'Adding…' : isSubscription ? 'Add' : 'Import'}
+											</button>
+										</div>
+										{#if addError}<p class="row-err" role="alert">{addError}</p>{/if}
+									</div>
+								</div>
+
+								<!-- 3. Connection Mode -->
+								<div class="setup-row done">
+									<span class="row-badge ok">✓</span>
+									<div class="row-main">
+										<div class="row-title">
+											<strong>Connection mode</strong>
+											{#if modes.length > 1}
+												<div class="inline-seg">
+													<Segmented options={modes} value={app.mode} label="Connection mode" disabled={app.locked} onchange={(m) => app.setMode(m)} />
+												</div>
+											{/if}
+										</div>
+										<p class="row-sub">
+											{app.mode === 'tun'
+												? `Full System routes every app (asks for ${platform.isWindows ? 'administrator permission' : 'your password'} once).`
+												: 'Proxy Only protects apps pointed at the local proxy.'}
+										</p>
+									</div>
+								</div>
+							</div>
+						</div>
+					{:else if step === 2}
+						<!-- STEP 3: INTERACTIVE FEATURE EXPLORER (5 TABS IN ONE SCREEN!) -->
+						<div class="explore-view">
+							<div class="tab-strip" role="tablist" aria-label="Waymark VPN features">
+								{#each FEATURE_TABS as t (t.id)}
+									<button
+										type="button"
+										role="tab"
+										class="tab-btn"
+										class:active={featureTab === t.id}
+										aria-selected={featureTab === t.id}
+										onclick={() => (featureTab = t.id)}
+									>
+										{t.label}
+									</button>
+								{/each}
+							</div>
+
+							<div class="explorer-canvas">
+								{#key featureTab}
+									<div class="explorer-inner">
+										{#if featureTab === 'mascot'}
+											<div class="exp-moods">
+												<div class="mood-tile"><Mascot mood="sleep" size={64} /><b>Off</b><small>Tap to connect</small></div>
+												<div class="mood-tile"><Mascot mood="busy" size={64} /><b class="warn">Checking</b><small>Verifying tunnel</small></div>
+												<div class="mood-tile"><Mascot mood="happy" size={64} /><b class="ok">Protected</b><small>Traffic flowing</small></div>
+												<div class="mood-tile"><Mascot mood="worried" size={64} /><b class="bad">No internet</b><small>One-click fix</small></div>
+											</div>
+										{:else if featureTab === 'tray'}
+											<div class="exp-tray">
+												<div class="mini-menubar">
+													<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8" /><path d="M6.6 6.6a8 8 0 1 0 10.8 0" /></svg>
+													{#if platform.info.speedInTray}<span class="mono">↓ 2.3 MB/s · ↑ 178 KB/s</span>{/if}
+												</div>
+												<div class="mini-popover">
+													<div class="mp-top">
+														<Mascot mood="happy" size={44} />
+														<div>
+															<strong class="ok">Protected</strong>
+															<span class="mp-ping"><Icon name="bolt" size={10} /> 38 ms · Frankfurt</span>
+														</div>
+													</div>
+													<div class="mp-speeds tabular">
+														<span><small>Download</small><b class="down">2.3 MB/s</b></span>
+														<span><small>Upload</small><b>178 KB/s</b></span>
+													</div>
+												</div>
+											</div>
+										{:else if featureTab === 'usage'}
+											<div class="exp-usage">
+												<div class="ring-box">
+													<svg viewBox="0 0 92 92" width="92" height="92" aria-hidden="true">
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="var(--hairline)" stroke-width="9" />
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="#0a84ff" stroke-width="9" stroke-dasharray="{DEMO_C * 0.52} {DEMO_C}" transform="rotate(-90 46 46)" />
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="#28b463" stroke-width="9" stroke-dasharray="{DEMO_C * 0.26} {DEMO_C}" stroke-dashoffset={-DEMO_C * 0.54} transform="rotate(-90 46 46)" />
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="#7c6cff" stroke-width="9" stroke-dasharray="{DEMO_C * 0.16} {DEMO_C}" stroke-dashoffset={-DEMO_C * 0.82} transform="rotate(-90 46 46)" />
+													</svg>
+													<div class="ring-mid tabular"><strong>9.5 GB</strong><span>today</span></div>
+												</div>
+												<div class="ring-leg">
+													<div><i style="background:#0a84ff"></i><span>{platform.isMac ? 'Safari' : 'Edge'}</span><b>5.4 GB</b></div>
+													<div><i style="background:#28b463"></i><span>Slack</span><b>2.5 GB</b></div>
+													<div><i style="background:#7c6cff"></i><span>Spotify</span><b>1.6 GB</b></div>
+												</div>
+											</div>
+										{:else if featureTab === 'routing'}
+											<div class="exp-rules">
+												{#each demoRules as rule, i (rule.value)}
+													<div class="rule-row">
+														<span class="rule-idx">{i + 1}</span>
+														<span class="mono grow">{rule.value}</span>
+														<Select bind:value={rule.action} label="Action for {rule.value}" options={ruleActions} />
+													</div>
+												{/each}
+											</div>
+										{:else}
+											<div class="exp-apps">
+												{#each demoApps.slice(0, 2) as a, i (a.path)}
+													<div class="app-row">
+														<AppIcon path={a.path} name={a.name} />
+														<span class="grow app-name">{a.name}</span>
+														<Segmented options={appChoices} value={demoAppChoices[i]} label="Route for {a.name}" onchange={(v) => (demoAppChoices[i] = v)} />
+													</div>
+												{/each}
+												<div class="cap-preview">
+													<div class="cap-top">
+														<span>{demoApps[0].name} daily cap</span>
+														<span class="tabular cap-warn">1.6 / 2.0 GB · 80%</span>
+													</div>
+													<CapBar percent={80} tone="warn" label="Daily cap" height={6} />
+												</div>
+											</div>
+										{/if}
+									</div>
+								{/key}
+							</div>
+
+							<p class="explore-caption">{activeFeature.caption}</p>
+						</div>
+					{:else}
+						<!-- STEP 4: ALL SET -->
+						<div class="ready-view">
+							<div class="welcome-halo">
+								<Mascot mood="happy" size={86} />
+							</div>
+							<h2>You’re all set</h2>
+							<p class="lead">Everything stays locally on your {platform.device}. You can reopen this guide anytime from Settings.</p>
+
+							<div class="summary-grid">
+								<div class="summary-item">
+									<span class="s-label">Engine</span>
+									<span class="state" class:ok={!core.missing} class:bad={core.missing}>{core.missing ? 'Not installed' : 'Ready'}</span>
+								</div>
+								<div class="summary-item">
+									<span class="s-label">Servers</span>
+									<span class="state" class:ok={hasServer} class:warn={!hasServer}>{hasServer ? `${app.profiles.length} added` : 'None yet'}</span>
+								</div>
+								<div class="summary-item">
+									<span class="s-label">Mode</span>
+									<span class="state info">{app.mode === 'tun' ? 'Full System' : 'Proxy Only'}</span>
+								</div>
+							</div>
+
+							{#if core.missing}
+								<button type="button" class="btn" onclick={installEngineAndClose}>Download engine now</button>
+							{:else if hotkey}
+								<p class="hotkey-tip">Tip: press <kbd>{hotkey}</kbd> anywhere to toggle the VPN.</p>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			{/key}
 		</div>
-		{#if step < last}<button class="linkbtn skip" onclick={() => onboarding.finish()}>Skip</button>{/if}
-		{#if step > 0}<button class="btn" onclick={back}>Back</button>{/if}
-		<button class="btn primary" onclick={primary}>
-			{step < last ? 'Next' : hasServer ? 'Get started' : 'Add a server'}
-		</button>
-	{/snippet}
+
+		<!-- Locked Bottom Footer -->
+		<footer class="foot">
+			{#if step < last}
+				<button type="button" class="linkbtn skip" onclick={() => onboarding.finish()}>Skip</button>
+			{:else}
+				<span></span>
+			{/if}
+			<div class="foot-right">
+				{#if step > 0}
+					<button type="button" class="btn" onclick={back}>Back</button>
+				{/if}
+				<button type="button" class="btn primary" onclick={primary}>
+					{step < last ? 'Continue' : hasServer ? `Open ${app.info.name || 'Waymark'}` : 'Add a server'}
+				</button>
+			</div>
+		</footer>
+	</div>
 </Dialog>
 
 <style>
-	.stage {
-		position: relative;
-		display: grid;
-		place-items: center;
-		height: 252px;
+	/* ---- Fixed-Height Shell (Zero layout shift between steps!) ---- */
+	.shell {
+		display: flex;
+		flex-direction: column;
+		height: 472px;
+		max-height: calc(100vh - 64px);
 		overflow: hidden;
-		border-bottom: 1px solid var(--hairline);
-		background:
-			color-mix(in srgb, var(--hairline) 35%, transparent);
 	}
-	.demo {
-		width: 100%;
+
+	/* ---- Top 4-Step Stepper ---- */
+	.stepper {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 16px 46px 14px 22px;
+		border-bottom: 1px solid var(--hairline);
+		background: color-mix(in srgb, var(--surface) 60%, transparent);
+	}
+	.step-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 3px 6px;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--fg-muted);
+		white-space: nowrap;
+		transition: color 0.15s;
+	}
+	.step-pill:hover {
+		color: var(--fg);
+	}
+	.step-pill.active {
+		color: var(--fg);
+		font-weight: 650;
+	}
+	.step-num {
+		width: 19px;
+		height: 19px;
+		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		padding: 0 28px;
-		animation: rise 0.28s ease-out;
+		font-size: 10.5px;
+		font-weight: 700;
+		background: var(--hairline);
+		color: var(--fg-muted);
+		transition: background 0.15s, color 0.15s;
 	}
-	.copy-in {
-		display: grid;
-		justify-items: center;
-		gap: 8px;
-		animation: rise 0.28s ease-out;
+	.step-pill.active .step-num {
+		background: var(--accent);
+		color: #fff;
 	}
-	@keyframes rise {
+	.step-pill.done .step-num {
+		background: color-mix(in srgb, var(--ok) 20%, transparent);
+		color: var(--ok-text);
+	}
+	.step-line {
+		flex: 1;
+		height: 1.5px;
+		background: var(--hairline);
+		border-radius: 2px;
+		transition: background 0.2s;
+	}
+	.step-line.filled {
+		background: color-mix(in srgb, var(--ok) 55%, var(--hairline));
+	}
+
+	/* ---- Fixed-Height Content Stage ---- */
+	.stage-body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+	}
+	.step-view {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		padding: 22px 26px 18px;
+		animation: fade-in 0.2s ease-out;
+	}
+	@keyframes fade-in {
 		from {
 			opacity: 0;
-			transform: translateY(6px);
+			transform: translateY(4px);
 		}
 	}
-	.copy {
-		min-height: 196px;
-		padding: 20px 40px 16px;
+
+	/* ---- Step 1: Welcome ---- */
+	.welcome-view,
+	.ready-view {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
 		text-align: center;
+		gap: 10px;
 	}
-	h2 {
+	.welcome-halo {
+		width: 112px;
+		height: 112px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: radial-gradient(closest-side, color-mix(in srgb, var(--ok) 15%, transparent), transparent);
+	}
+	.welcome-view h1,
+	.ready-view h2 {
 		margin: 0;
-		font-size: 19px;
-		font-weight: 650;
-		letter-spacing: -0.01em;
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		line-height: 1.18;
 	}
-	.copy p {
+	.lead {
 		margin: 0;
 		max-width: 440px;
-		font-size: 13.5px;
+		font-size: 13px;
 		line-height: 1.55;
 		color: var(--fg-muted);
 	}
-	.copy .tip {
-		font-size: 12.5px;
-	}
-	.copy .tip.ok {
-		color: var(--ok, var(--accent));
-	}
-	.copy .tip.bad {
-		color: var(--danger, #d33);
-	}
-	.paste {
+	.pillars {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 10px;
 		width: 100%;
-		max-width: 420px;
+		max-width: 480px;
+		margin-top: 10px;
+	}
+	.pillar {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 11px 10px;
+		border-radius: 10px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.pillar strong {
+		font-size: 12.5px;
+		font-weight: 650;
+		color: var(--fg);
+	}
+	.pillar span {
+		font-size: 11px;
+		color: var(--fg-muted);
+	}
+	.welcome-brand {
+		margin-top: 6px;
+		opacity: 0.78;
+	}
+
+	/* ---- Step 2: All-in-one Setup Checklist ---- */
+	.setup-view {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.view-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.view-head h2 {
+		margin: 0;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+	.setup-count {
 		font-size: 11.5px;
+		font-weight: 600;
+		color: var(--fg-muted);
+	}
+	.setup-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.setup-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		padding: 13px 14px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.row-badge {
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		flex: none;
+		display: grid;
+		place-items: center;
+		font-size: 11px;
+		font-weight: 700;
+		background: var(--hairline);
+		color: var(--fg-muted);
+		margin-top: 1px;
+	}
+	.row-badge.ok {
+		background: color-mix(in srgb, var(--ok) 18%, transparent);
+		color: var(--ok-text);
+	}
+	.row-main {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+	.row-title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+	.row-title strong {
+		font-size: 13px;
+		font-weight: 650;
+	}
+	.row-sub {
+		margin: 0;
+		font-size: 11.5px;
+		color: var(--fg-muted);
+	}
+	.row-bar {
+		margin-top: 2px;
+	}
+	.row-err {
+		margin: 0;
+		font-size: 11.5px;
+		color: var(--danger);
+	}
+	.tag {
+		font-size: 11px;
+		font-weight: 600;
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: var(--hairline);
+		color: var(--fg-muted);
+	}
+	.tag.ok {
+		background: color-mix(in srgb, var(--ok) 16%, transparent);
+		color: var(--ok-text);
+	}
+	.tag.info {
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		color: var(--accent);
+	}
+	.inline-import {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 2px;
+	}
+	.inline-import .input {
+		flex: 1;
+		min-width: 0;
+		font-size: 11.5px;
+		background: var(--surface-strong);
+	}
+	.inline-seg :global(.segmented button) {
+		padding: 3px 10px;
+		font-size: 11.5px;
+	}
+
+	/* ---- Step 3: Interactive 5-Tab Feature Explorer ---- */
+	.explore-view {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.tab-strip {
+		display: flex;
+		justify-content: center;
+		gap: 4px;
+		padding: 3px;
+		border-radius: 10px;
+		background: var(--surface);
+		border: 1px solid var(--hairline);
+		align-self: center;
+	}
+	.tab-btn {
+		padding: 5px 12px;
+		border: 0;
+		border-radius: 7px;
+		background: none;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--fg-muted);
+		transition: background 0.14s, color 0.14s;
+	}
+	.tab-btn:hover {
+		color: var(--fg);
+	}
+	.tab-btn.active {
+		background: var(--surface-strong);
+		color: var(--fg);
+		font-weight: 600;
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+	}
+	.explorer-canvas {
+		flex: 1;
+		display: grid;
+		place-items: center;
+		padding: 16px 20px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.explorer-inner {
+		width: 100%;
+		display: grid;
+		place-items: center;
+		animation: fade-in 0.18s ease-out;
+	}
+	.explore-caption {
+		margin: 0 auto;
+		max-width: 470px;
+		text-align: center;
+		font-size: 12.5px;
+		line-height: 1.5;
+		color: var(--fg-muted);
+	}
+
+	.exp-moods {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 10px;
+		width: 100%;
+		max-width: 470px;
+	}
+	.mood-tile {
+		display: grid;
+		justify-items: center;
+		gap: 2px;
+		padding: 10px 6px 8px;
+		border-radius: 10px;
+		border: 1px solid var(--hairline);
+		background: var(--surface-strong);
+	}
+	.mood-tile b {
+		font-size: 11.5px;
+		margin-top: 3px;
+	}
+	.mood-tile b.ok,
+	.ok {
+		color: var(--ok-text);
+	}
+	.mood-tile b.warn {
+		color: var(--warn);
+	}
+	.mood-tile b.bad {
+		color: var(--danger);
+	}
+	.mood-tile small {
+		font-size: 10px;
+		color: var(--fg-muted);
+	}
+
+	.exp-tray {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
+	}
+	.mini-menubar {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 4px 12px;
+		border-radius: 7px;
+		background: rgb(22 22 26 / 0.85);
+		color: #fff;
+		font-size: 11px;
+	}
+	.mini-popover {
+		width: 240px;
+		padding: 12px 14px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface-strong);
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.mp-top {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.mp-top strong {
+		display: block;
+		font-size: 13.5px;
+	}
+	.mp-ping {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 11px;
+		color: var(--fg-muted);
+	}
+	.mp-speeds {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		padding-top: 8px;
+		border-top: 1px solid var(--hairline);
+		font-size: 12px;
+	}
+	.mp-speeds span {
+		display: grid;
+	}
+	.mp-speeds small {
+		font-size: 10px;
+		color: var(--fg-muted);
+	}
+	.mp-speeds .down {
+		color: var(--down);
+	}
+
+	.exp-usage {
+		display: flex;
+		align-items: center;
+		gap: 22px;
+		padding: 12px 18px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface-strong);
+		width: min(100%, 340px);
+	}
+	.ring-box {
+		position: relative;
+		width: 92px;
+		height: 92px;
+		flex: none;
+		display: grid;
+		place-items: center;
+	}
+	.ring-mid {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		font-size: 10px;
+		color: var(--fg-muted);
+	}
+	.ring-mid strong {
+		font-size: 13.5px;
+		color: var(--fg);
+	}
+	.ring-leg {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+	}
+	.ring-leg div {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-size: 12px;
+	}
+	.ring-leg i {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		flex: none;
+	}
+	.ring-leg span {
+		flex: 1;
+	}
+	.ring-leg b {
+		font-weight: 600;
+		color: var(--fg-muted);
+	}
+
+	.exp-rules,
+	.exp-apps {
+		width: min(100%, 420px);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 12px 14px;
+		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		background: var(--surface-strong);
+	}
+	.rule-row,
+	.app-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 12px;
+	}
+	.rule-idx {
+		width: 16px;
+		text-align: center;
+		color: var(--fg-muted);
+		font-size: 11px;
+	}
+	.grow {
+		flex: 1;
+		min-width: 0;
+	}
+	.app-name {
+		font-weight: 600;
+	}
+	.cap-preview {
+		margin-top: 4px;
+		padding-top: 8px;
+		border-top: 1px solid var(--hairline);
+		display: grid;
+		gap: 5px;
+	}
+	.cap-top {
+		display: flex;
+		justify-content: space-between;
+		font-size: 11px;
+		color: var(--fg-muted);
+	}
+	.cap-warn {
+		color: var(--warn);
+		font-weight: 600;
+	}
+
+	/* ---- Step 4: Ready ---- */
+	.summary-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 10px;
+		width: 100%;
+		max-width: 460px;
+		margin-top: 8px;
+	}
+	.summary-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		padding: 12px 10px;
+		border-radius: 10px;
+		border: 1px solid var(--hairline);
+		background: var(--surface);
+	}
+	.s-label {
+		font-size: 11px;
+		color: var(--fg-muted);
+	}
+	.hotkey-tip {
+		margin: 4px 0 0;
+		font-size: 12px;
+		color: var(--fg-muted);
 	}
 	kbd {
 		padding: 1px 6px;
@@ -381,463 +1059,34 @@
 		font: inherit;
 		color: var(--fg);
 	}
-	.copy .btn {
-		margin-top: 4px;
-	}
 
-	.d-hero,
-	.d-check,
-	.d-tray {
-		display: grid;
-		justify-items: center;
-		gap: 10px;
-	}
-	.d-headline {
-		font-size: 18px;
-		font-weight: 650;
-		color: var(--ok-text);
-	}
-	.d-headline.small {
-		font-size: 14px;
-	}
-	.d-chips {
-		display: flex;
-		gap: 6px;
-	}
-	.d-chips i {
-		font-style: normal;
-		font-size: 11px;
-		font-weight: 600;
-		padding: 3px 9px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		color: var(--fg-muted);
-	}
-	.d-card {
-		display: grid;
-		gap: 6px;
-		padding: 14px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-	}
-	.d-add {
-		width: min(100%, 400px);
-	}
-	.d-title {
-		font-weight: 650;
-	}
-	.d-textarea {
-		padding: 9px 10px;
-		border-radius: 8px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
-		font-size: 11px;
-		line-height: 1.55;
-		color: var(--fg-muted);
-		word-break: break-all;
-	}
-	.d-row {
+	/* ---- Locked Footer ---- */
+	.foot {
+		flex: none;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-	}
-	.d-ok {
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--ok-text);
-	}
-	.d-btn {
-		padding: 5px 12px;
-		border-radius: 8px;
-		font-size: 12px;
-		font-weight: 600;
-		border: 1px solid var(--hairline);
-	}
-	.d-btn.primary {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: white;
-	}
-	.d-modes {
-		display: grid;
-		gap: 12px;
-		width: min(100%, 460px);
-	}
-	.d-mode-cards {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
 		gap: 10px;
-	}
-	.d-mode-cards .d-card {
-		box-shadow: none;
-		text-align: left;
-		font-size: 12px;
-	}
-	.d-mode-cards .d-card span {
-		color: var(--fg-muted);
-		line-height: 1.45;
-	}
-	.d-mode-cards .d-card.on {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 10%, var(--surface-strong));
-	}
-	.d-tray {
-		gap: 6px;
-		justify-items: end;
-		width: 230px;
-	}
-	.d-menubar {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		padding: 2px 10px;
-		border-radius: 6px;
-		background: rgb(20 20 22 / 0.78);
-		color: white;
-	}
-	.mb-icon {
-		display: grid;
-		place-items: center;
-	}
-	.mb-speed {
-		display: grid;
-		font-size: 9px;
-		line-height: 1.15;
-	}
-	.mb-speed i {
-		font-style: normal;
-	}
-	.d-tray-card {
-		justify-self: center;
-		display: grid;
-		justify-items: center;
-		gap: 4px;
-		width: 190px;
-		padding: 16px 14px 12px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
-	}
-	.d-sub {
-		font-size: 11px;
-		color: var(--fg-muted);
-	}
-	.d-tray-speeds {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 12px;
-		margin-top: 8px;
-		padding-top: 8px;
+		padding: 12px 22px;
 		border-top: 1px solid var(--hairline);
-		font-size: 11px;
+		background: color-mix(in srgb, var(--surface) 60%, transparent);
 	}
-	.d-tray-speeds span {
-		display: grid;
-	}
-	.d-tray-speeds em {
-		font-style: normal;
-		font-size: 10px;
-		color: var(--fg-muted);
-	}
-	.d-tray-speeds .down {
-		color: var(--down);
-	}
-	.d-tray-speeds .up {
-		color: var(--up);
-	}
-	.d-check .d-card {
-		width: 300px;
-		gap: 0;
-		padding: 4px 14px;
-	}
-	.d-line {
+	.foot-right {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 9px 0;
-		font-size: 13px;
-	}
-	.d-line + .d-line {
-		border-top: 1px solid var(--hairline);
-	}
-
-	.d-tap {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 28px;
-	}
-	.d-tap-side {
-		display: grid;
-		justify-items: center;
-		gap: 8px;
-	}
-	.d-tap-btn {
-		position: relative;
-		display: grid;
-		place-items: center;
-	}
-	.ripple {
-		position: absolute;
-		inset: 8px;
-		border-radius: 50%;
-		border: 2px solid var(--accent);
-		animation: ripple 1.8s ease-out infinite;
-	}
-	@keyframes ripple {
-		from {
-			transform: scale(0.7);
-			opacity: 0.9;
-		}
-		to {
-			transform: scale(1.25);
-			opacity: 0;
-		}
-	}
-	.finger {
-		position: absolute;
-		right: -14px;
-		bottom: 8px;
-		display: inline-flex;
-		align-items: center;
-		gap: 3px;
-		padding: 3px 9px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 11px;
-		font-weight: 600;
-		box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
-	}
-	.d-arrow {
-		font-size: 26px;
-		color: var(--fg-muted);
-	}
-	.d-cap {
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--fg-muted);
-	}
-	.d-cap.ok {
-		color: var(--ok-text);
-	}
-	.d-moods {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 10px;
-		width: min(100%, 520px);
-	}
-	.d-moods div {
-		display: grid;
-		justify-items: center;
-		gap: 2px;
-		padding: 10px 4px 8px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-	}
-	.d-moods b {
-		font-size: 12px;
-		margin-top: 4px;
-	}
-	.d-moods b.ok {
-		color: var(--ok-text);
-	}
-	.d-moods b.warn {
-		color: var(--warn);
-	}
-	.d-moods b.bad {
-		color: var(--danger);
-	}
-	.d-moods small {
-		font-size: 10.5px;
-		color: var(--fg-muted);
-	}
-	.d-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		padding: 2px 10px;
-		border-radius: 999px;
-		border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
-		background: color-mix(in srgb, var(--ok) 12%, var(--surface));
-		color: var(--ok-text);
-		font-size: 11.5px;
-		font-weight: 600;
-	}
-	.d-usage {
-		width: min(100%, 380px);
-		gap: 4px;
-	}
-	.d-big {
-		font-size: 30px;
-		letter-spacing: -0.02em;
-	}
-	.d-big small {
-		font-size: 13px;
-		font-weight: 500;
-		color: var(--fg-muted);
-		letter-spacing: 0;
-	}
-	.d-bar {
-		height: 8px;
-		border-radius: 4px;
-		background: var(--up);
-		overflow: hidden;
-		margin: 4px 0 6px;
-	}
-	.d-bar i {
-		display: block;
-		height: 100%;
-		background: var(--down);
-	}
-	.d-apps {
-		display: grid;
-		gap: 7px;
-	}
-	.d-apps div {
-		display: grid;
-		grid-template-columns: 64px 1fr auto;
 		align-items: center;
 		gap: 8px;
-		font-size: 11.5px;
-	}
-	.d-apps i {
-		display: block;
-		height: 6px;
-		border-radius: 3px;
-		background: var(--accent);
-	}
-	.d-apps b {
-		font-variant-numeric: tabular-nums;
-	}
-
-	.dots {
-		display: flex;
-		gap: 2px;
-		margin-right: auto;
-	}
-	.dot {
-		width: 20px;
-		height: 28px;
-		padding: 0;
-		border: 0;
-		background: none;
-		display: grid;
-		place-items: center;
-	}
-	.dot::before {
-		content: '';
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--hairline);
-		transition:
-			width 0.2s,
-			background 0.2s;
-	}
-	.dot:hover::before {
-		background: var(--fg-muted);
-	}
-	.dot.on::before {
-		width: 18px;
-		border-radius: 4px;
-		background: var(--accent);
 	}
 	.skip {
-		margin-right: 6px;
 		color: var(--fg-muted);
 	}
+
 	@media (max-width: 560px) {
-		.copy {
-			padding-inline: 20px;
+		.pillars,
+		.summary-grid {
+			grid-template-columns: 1fr;
 		}
-	}
-	.brand {
-		margin-top: 14px;
-	}
-	.d-rules,
-	.d-appctl,
-	.d-capdemo {
-		width: min(100%, 420px);
-		gap: 9px;
-		text-align: left;
-	}
-	.d-rule,
-	.d-app {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		font-size: 12.5px;
-	}
-	.grow {
-		flex: 1;
-		min-width: 0;
-	}
-	.d-num {
-		width: 16px;
-		text-align: center;
-		font-size: 11px;
-		color: var(--fg-muted);
-	}
-	.d-name {
-		display: grid;
-		font-weight: 600;
-	}
-	.d-name small,
-	.d-capdemo small {
-		font-weight: 400;
-		font-size: 11px;
-		color: var(--fg-muted);
-	}
-	.d-pill-choice {
-		display: inline-flex;
-		gap: 2px;
-		padding: 2px;
-		border-radius: 999px;
-		background: var(--hairline);
-	}
-	.d-pill-choice i {
-		font-style: normal;
-		font-size: 11px;
-		padding: 2px 9px;
-		border-radius: 999px;
-		color: var(--fg-muted);
-	}
-	.d-pill-choice i.on {
-		border: 1px solid var(--accent);
-		color: var(--accent);
-	}
-	.d-edit {
-		padding: 3px 12px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
-		font-size: 12px;
-		color: var(--fg-muted);
-	}
-	.d-notice {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		padding: 8px 10px;
-		border-radius: 8px;
-		background: color-mix(in srgb, var(--danger) 14%, transparent);
-		font-size: 12px;
-	}
-	.d-pair {
-		display: flex;
-		gap: 6px;
-		flex: none;
-	}
-	.d-notice .btn.small {
-		min-height: 24px;
-		padding: 2px 10px;
-		font-size: 12px;
-		margin: 0;
+		.exp-moods {
+			grid-template-columns: repeat(2, 1fr);
+		}
 	}
 </style>

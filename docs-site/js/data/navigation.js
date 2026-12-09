@@ -1,5 +1,5 @@
 /**
- * Kage VPN Documentation — Navigation Tree Structure
+ * Waymark VPN Documentation — Navigation Tree Structure
  */
 window.DOCS_NAVIGATION = [
   {
@@ -10,7 +10,7 @@ window.DOCS_NAVIGATION = [
         slug: "getting-started/overview",
         title: "Overview & Features",
         badge: "Guide",
-        description: "What Kage VPN is, core features, and architectural principles."
+        description: "What Waymark VPN is, core features, and architectural principles."
       },
       {
         slug: "getting-started/gatekeeper",
@@ -18,7 +18,7 @@ window.DOCS_NAVIGATION = [
         counterpart: "getting-started/windows-install",
         title: "macOS Gatekeeper Bypass",
         badge: "Security",
-        description: "How to fix 'Kage VPN cannot be opened' or 'damaged' quarantine errors on macOS."
+        description: "How to fix 'Waymark VPN cannot be opened' or 'damaged' quarantine errors on macOS."
       },
       {
         slug: "getting-started/windows-install",
@@ -252,7 +252,7 @@ window.DOCS_NAVIGATION = [
       {
         slug: "changelog/changelog",
         title: "Changelog",
-        description: "What changed in each version of Kage VPN."
+        description: "What changed in each version of Waymark VPN."
       }
     ]
   }

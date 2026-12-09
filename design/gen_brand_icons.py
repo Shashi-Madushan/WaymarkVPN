@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the Kage "moon ninja" mark and writes the master app icon plus the menu bar glyphs.
+"""Draws the Waymark mark and writes the master app icon plus the menu bar glyphs.
 
   design/app-icon.png                       1024px master (feed it to `tauri icon`, see design/README.md)
   src-tauri/icons/tray/{idle,connecting,connected}.png   36px template glyphs (alpha only)

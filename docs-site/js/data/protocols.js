@@ -1,5 +1,5 @@
 /**
- * Kage VPN Documentation — Protocol Reference Pages
+ * Waymark VPN Documentation — Protocol Reference Pages
  */
 window.DOCS_PAGES = window.DOCS_PAGES || {};
 
@@ -38,7 +38,7 @@ window.DOCS_PAGES["protocol-reference/vless"] = {
       </p>
 
       <h2 id="uri-schema">URI Schema Specification</h2>
-      <p>Example of a standard VLESS Reality URI parsed by Kage VPN:</p>
+      <p>Example of a standard VLESS Reality URI parsed by Waymark VPN:</p>
     </div>
 
     <div class="code-block-container">
@@ -73,7 +73,7 @@ window.DOCS_PAGES["protocol-reference/vmess"] = {
     <div class="docs-prose">
       <h2 id="vmess-overview">Protocol Overview</h2>
       <p>
-        VMess is an encrypted transmission protocol designed to prevent active probing attacks. Kage VPN supports the standard v2rayN Base64 JSON URI format.
+        VMess is an encrypted transmission protocol designed to prevent active probing attacks. Waymark VPN supports the standard v2rayN Base64 JSON URI format.
       </p>
 
       <h2 id="supported-transports">Supported Transports</h2>
@@ -85,7 +85,7 @@ window.DOCS_PAGES["protocol-reference/vmess"] = {
       </ul>
 
       <h2 id="security-ciphers">Security Ciphers</h2>
-      <p>Kage negotiates modern AEAD encryption for VMess connections:</p>
+      <p>Waymark negotiates modern AEAD encryption for VMess connections:</p>
       <ul>
         <li><code>auto</code> (Negotiates AES-128-GCM or ChaCha20-Poly1305 based on hardware CPU AES-NI instructions).</li>
         <li><code>aes-128-gcm</code> (Hardware accelerated on Apple Silicon).</li>
@@ -114,7 +114,7 @@ window.DOCS_PAGES["protocol-reference/trojan"] = {
 
       <h2 id="alpn-negotiation">ALPN Negotiation & Certificates</h2>
       <p>
-        Kage negotiates ALPN protocols (<code>h2, http/1.1</code>) and checks TLS certificates against macOS's system Keychain root store.
+        Waymark negotiates ALPN protocols (<code>h2, http/1.1</code>) and checks TLS certificates against macOS's system Keychain root store.
       </p>
 
       <h2 id="uri-format">URI Format</h2>
@@ -187,7 +187,7 @@ window.DOCS_PAGES["protocol-reference/hysteria2"] = {
 
       <h2 id="salamander-obfuscation">Salamander Obfuscation</h2>
       <p>
-        Some ISPs intentionally throttle standard UDP QUIC traffic. Kage supports Hysteria 2's Salamander obfuscation: packets are XOR-masked with a pre-shared password before hitting the wire, preventing ISP deep-packet inspection from recognizing QUIC headers.
+        Some ISPs intentionally throttle standard UDP QUIC traffic. Waymark supports Hysteria 2's Salamander obfuscation: packets are XOR-masked with a pre-shared password before hitting the wire, preventing ISP deep-packet inspection from recognizing QUIC headers.
       </p>
 
       <h2 id="bandwidth-tuning">Bandwidth Tuning</h2>
@@ -219,14 +219,14 @@ window.DOCS_PAGES["protocol-reference/tuic"] = {
   toc: [
     { id: "tuic-overview", label: "Overview" },
     { id: "tuic-options", label: "Options" },
-    { id: "tuic-limits", label: "What Kage refuses" },
+    { id: "tuic-limits", label: "What Waymark refuses" },
     { id: "tuic-uri", label: "URI Format" }
   ],
   contentHtml: `
     <div class="docs-prose">
       <h2 id="tuic-overview">Overview</h2>
       <p>
-        TUIC runs over QUIC (UDP), so it keeps working well on lossy links and sets up connections quickly. Kage supports version 5, which every current TUIC server speaks. Because it uses UDP, the check Kage runs before connecting skips the TCP test for TUIC servers.
+        TUIC runs over QUIC (UDP), so it keeps working well on lossy links and sets up connections quickly. Waymark supports version 5, which every current TUIC server speaks. Because it uses UDP, the check Waymark runs before connecting skips the TCP test for TUIC servers.
       </p>
 
       <h2 id="tuic-options">Options</h2>
@@ -238,7 +238,7 @@ window.DOCS_PAGES["protocol-reference/tuic"] = {
         <li><strong>ALPN:</strong> <code>h3</code> when the link names none, since QUIC needs one and TUIC servers almost always expect it.</li>
       </ul>
 
-      <h2 id="tuic-limits">What Kage refuses</h2>
+      <h2 id="tuic-limits">What Waymark refuses</h2>
       <p>These are listed as skipped with the reason, rather than imported in a way that would not work:</p>
       <ul>
         <li>TUIC v4 links (a token instead of a UUID and password).</li>
@@ -247,7 +247,7 @@ window.DOCS_PAGES["protocol-reference/tuic"] = {
       </ul>
 
       <h2 id="tuic-uri">URI Format</h2>
-      <p>Links from v2rayN, NekoBox and Hiddify use this form. Kage also reads <code>congestion_controller</code>, <code>reduce_rtt</code> and <code>insecure</code>.</p>
+      <p>Links from v2rayN, NekoBox and Hiddify use this form. Waymark also reads <code>congestion_controller</code>, <code>reduce_rtt</code> and <code>insecure</code>.</p>
     </div>
 
     <div class="code-block-container">
@@ -268,11 +268,11 @@ window.DOCS_PAGES["protocol-reference/hysteria"] = {
   category: "Protocol Reference",
   title: "Hysteria (v1)",
   featureBadge: "QUIC/UDP",
-  lead: "The first version of Hysteria. It has been replaced by Hysteria 2, but some providers still hand it out, so Kage can run it.",
+  lead: "The first version of Hysteria. It has been replaced by Hysteria 2, but some providers still hand it out, so Waymark can run it.",
   toc: [
     { id: "hysteria1-overview", label: "Overview" },
     { id: "hysteria1-speeds", label: "Upload and download speeds" },
-    { id: "hysteria1-limits", label: "What Kage refuses" },
+    { id: "hysteria1-limits", label: "What Waymark refuses" },
     { id: "hysteria1-uri", label: "URI Format" }
   ],
   contentHtml: `
@@ -284,10 +284,10 @@ window.DOCS_PAGES["protocol-reference/hysteria"] = {
 
       <h2 id="hysteria1-speeds">Upload and download speeds</h2>
       <p>
-        Hysteria needs to know your upload and download speed. Set them close to what your connection really manages: much higher wastes bandwidth and can slow everything down, much lower caps your speed. When a link leaves them out, Kage uses 10 Mbps up and 50 Mbps down, says so after the import, and shows the speeds in the server list (for example <em>Hysteria · 10/50 Mbps</em>). Change them in the server editor. You can type <code>100</code>, <code>100 Mbps</code> or <code>1 Gbps</code>.
+        Hysteria needs to know your upload and download speed. Set them close to what your connection really manages: much higher wastes bandwidth and can slow everything down, much lower caps your speed. When a link leaves them out, Waymark uses 10 Mbps up and 50 Mbps down, says so after the import, and shows the speeds in the server list (for example <em>Hysteria · 10/50 Mbps</em>). Change them in the server editor. You can type <code>100</code>, <code>100 Mbps</code> or <code>1 Gbps</code>.
       </p>
 
-      <h2 id="hysteria1-limits">What Kage refuses</h2>
+      <h2 id="hysteria1-limits">What Waymark refuses</h2>
       <ul>
         <li><code>faketcp</code> and <code>wechat-video</code> modes: only plain UDP runs.</li>
         <li>Obfuscation other than <code>xplus</code>, or <code>xplus</code> without a password.</li>
@@ -296,7 +296,7 @@ window.DOCS_PAGES["protocol-reference/hysteria"] = {
       </ul>
 
       <h2 id="hysteria1-uri">URI Format</h2>
-      <p>Kage reads the official Hysteria link form, and also a password before the host, <code>sni</code> for <code>peer</code> and <code>up</code>/<code>down</code> for the speeds.</p>
+      <p>Waymark reads the official Hysteria link form, and also a password before the host, <code>sni</code> for <code>peer</code> and <code>up</code>/<code>down</code> for the speeds.</p>
     </div>
 
     <div class="code-block-container">
@@ -332,7 +332,7 @@ window.DOCS_PAGES["protocol-reference/ssh"] = {
     <div class="docs-prose">
       <h2 id="ssh-overview">Overview</h2>
       <p>
-        Kage opens an SSH session to the server and sends your connections through it, the same way <code>ssh -D</code> does. The server needs nothing beyond SSH itself, though its configuration must allow forwarding (<code>AllowTcpForwarding yes</code>, the default). SSH is fine for browsing and light use; for speed, a purpose-built protocol is better.
+        Waymark opens an SSH session to the server and sends your connections through it, the same way <code>ssh -D</code> does. The server needs nothing beyond SSH itself, though its configuration must allow forwarding (<code>AllowTcpForwarding yes</code>, the default). SSH is fine for browsing and light use; for speed, a purpose-built protocol is better.
       </p>
 
       <h2 id="ssh-login">Password or private key</h2>
@@ -343,11 +343,11 @@ window.DOCS_PAGES["protocol-reference/ssh"] = {
 
       <h2 id="ssh-host-key">Host key</h2>
       <p>
-        The host key is how Kage knows it reached your server and not an impostor. Paste the server's full public host key line (for example <code>ssh-ed25519 AAAA…</code>), which you can read with <code>ssh-keyscan your.server</code> or from <code>/etc/ssh/ssh_host_ed25519_key.pub</code> on the server. A fingerprint (<code>SHA256:…</code>) is not enough. Without a host key Kage still connects, but the editor warns you and the server list shows <em>host not checked</em>.
+        The host key is how Waymark knows it reached your server and not an impostor. Paste the server's full public host key line (for example <code>ssh-ed25519 AAAA…</code>), which you can read with <code>ssh-keyscan your.server</code> or from <code>/etc/ssh/ssh_host_ed25519_key.pub</code> on the server. A fingerprint (<code>SHA256:…</code>) is not enough. Without a host key Waymark still connects, but the editor warns you and the server list shows <em>host not checked</em>.
       </p>
 
       <h2 id="ssh-uri">URI Format</h2>
-      <p>There is no single standard for SSH links. Kage reads and writes this form; <code>private_key</code>, <code>passphrase</code> and <code>host_key</code> are optional (and may be written <code>pk</code>, <code>pkp</code> and <code>hk</code>). Several host keys are separated by commas.</p>
+      <p>There is no single standard for SSH links. Waymark reads and writes this form; <code>private_key</code>, <code>passphrase</code> and <code>host_key</code> are optional (and may be written <code>pk</code>, <code>pkp</code> and <code>hk</code>). Several host keys are separated by commas.</p>
     </div>
 
     <div class="code-block-container">
@@ -370,14 +370,14 @@ window.DOCS_PAGES["protocol-reference/wireguard"] = {
     { id: "wg-overview", label: "Overview" },
     { id: "wg-conf", label: "Importing a .conf file" },
     { id: "wg-fields", label: "Settings" },
-    { id: "wg-limits", label: "What Kage refuses" },
+    { id: "wg-limits", label: "What Waymark refuses" },
     { id: "wg-uri", label: "URI Format" }
   ],
   contentHtml: `
     <div class="docs-prose">
       <h2 id="wg-overview">Overview</h2>
       <p>
-        Kage runs WireGuard inside sing-box, so it needs no extra permissions in Proxy Only mode and works with your routing rules like any other server. WireGuard uses UDP, so the check before connecting skips its TCP test. Your sing-box must be built with WireGuard support (the official builds are); if it is not, connecting says so and points to the Engine page.
+        Waymark runs WireGuard inside sing-box, so it needs no extra permissions in Proxy Only mode and works with your routing rules like any other server. WireGuard uses UDP, so the check before connecting skips its TCP test. Your sing-box must be built with WireGuard support (the official builds are); if it is not, connecting says so and points to the Engine page.
       </p>
 
       <h2 id="wg-conf">Importing a .conf file</h2>
@@ -385,7 +385,7 @@ window.DOCS_PAGES["protocol-reference/wireguard"] = {
         Drop the file on <em>Add server</em> (or paste its text). The server is named after the file, for example <em>warp-tokyo</em> for <code>warp-tokyo.conf</code>; pasted text uses a <code># Name =</code> line if there is one, else the server address.
       </p>
       <p>
-        Some lines in a <code>.conf</code> are for the WireGuard app itself and Kage does not use them: <code>DNS</code>, an <code>AllowedIPs</code> narrower than everything, <code>Table</code>, <code>PostUp</code> and similar. They do not stop the import; the import result names them. Kage's own DNS and routing settings decide those things.
+        Some lines in a <code>.conf</code> are for the WireGuard app itself and Waymark does not use them: <code>DNS</code>, an <code>AllowedIPs</code> narrower than everything, <code>Table</code>, <code>PostUp</code> and similar. They do not stop the import; the import result names them. Waymark's own DNS and routing settings decide those things.
       </p>
 
       <h2 id="wg-fields">Settings</h2>
@@ -398,7 +398,7 @@ window.DOCS_PAGES["protocol-reference/wireguard"] = {
         <li><strong>Reserved bytes</strong>: only for Cloudflare WARP, which uses them to tell clients apart. The list shows such servers as <em>WireGuard · WARP</em>.</li>
       </ul>
 
-      <h2 id="wg-limits">What Kage refuses</h2>
+      <h2 id="wg-limits">What Waymark refuses</h2>
       <ul>
         <li>Configs with more than one <code>[Peer]</code>.</li>
         <li>AmneziaWG options (<code>Jc</code>, <code>Jmin</code>, <code>S1</code> and so on): sing-box runs plain WireGuard.</li>
@@ -406,7 +406,7 @@ window.DOCS_PAGES["protocol-reference/wireguard"] = {
       </ul>
 
       <h2 id="wg-uri">URI Format</h2>
-      <p>Kage reads and writes the form v2rayN and Hiddify use. <code>presharedkey</code>, <code>mtu</code>, <code>keepalive</code> and <code>reserved</code> are optional.</p>
+      <p>Waymark reads and writes the form v2rayN and Hiddify use. <code>presharedkey</code>, <code>mtu</code>, <code>keepalive</code> and <code>reserved</code> are optional.</p>
     </div>
 
     <div class="code-block-container">

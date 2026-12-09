@@ -224,7 +224,7 @@ export interface ReliabilitySettings {
 	bypass: string[];
 }
 
-/** What Kage did to the macOS proxy settings. */
+/** What Waymark did to the macOS proxy settings. */
 export type SystemProxyState =
 	| { state: 'off' }
 	| { state: 'set'; port: number; services: string[] }

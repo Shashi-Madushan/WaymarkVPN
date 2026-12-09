@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub const SERVICE_NAME: &str = "KageHelper";
-pub const PIPE_NAME: &str = r"\\.\pipe\com.apzur.kage.helper";
+pub const SERVICE_NAME: &str = "WaymarkHelper";
+pub const PIPE_NAME: &str = r"\\.\pipe\com.apzur.waymark.helper";
 /// The service's configuration may not be larger than this.
 pub const MAX_CONFIG_BYTES: usize = 4 * 1024 * 1024;
 
@@ -159,7 +159,7 @@ pub fn install_script(app_exe: &str, engine_exe: &str, engine_sha256: &str, user
     let service_sddl = service_sddl(user_sid).ok_or("bad SID")?;
     Ok(format!(
         r#"$ErrorActionPreference = 'Stop'
-$d = Join-Path $env:ProgramData 'Kage'
+$d = Join-Path $env:ProgramData 'Waymark'
 $name = '{name}'
 if (Get-Service -Name $name -ErrorAction SilentlyContinue) {{
   & sc.exe stop $name | Out-Null
@@ -174,16 +174,16 @@ if ($LASTEXITCODE -ne 0) {{ throw "icacls failed on $d (exit $LASTEXITCODE)" }}
 if ($LASTEXITCODE -ne 0) {{ throw "icacls failed on run folder (exit $LASTEXITCODE)" }}
 & icacls.exe (Join-Path $d 'logs') /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*{sid}:(OI)(CI)M' | Out-Null
 if ($LASTEXITCODE -ne 0) {{ throw "icacls failed on logs folder (exit $LASTEXITCODE)" }}
-Copy-Item -LiteralPath {app} -Destination (Join-Path $d 'kage-vpn.exe') -Force
+Copy-Item -LiteralPath {app} -Destination (Join-Path $d 'waymark-vpn.exe') -Force
 $loader = Join-Path (Split-Path -Parent {app}) 'WebView2Loader.dll'
 if (Test-Path -LiteralPath $loader) {{ Copy-Item -LiteralPath $loader -Destination $d -Force }}
 Copy-Item -LiteralPath {engine} -Destination (Join-Path $d 'engine\sing-box.exe') -Force
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $d 'engine\sing-box.exe')).Hash.ToLower()
 if ($hash -ne {sha}) {{ throw 'the engine changed while it was being copied' }}
 Set-Content -LiteralPath (Join-Path $d 'engine\sing-box.sha256') -Value $hash -NoNewline
-$bin = '"' + (Join-Path $d 'kage-vpn.exe') + '" --service --user-sid {sid}'
-New-Service -Name $name -BinaryPathName $bin -DisplayName 'Kage Helper' -StartupType Manual | Out-Null
-& sc.exe description $name 'Runs the Kage VPN tunnel for the Kage app.' | Out-Null
+$bin = '"' + (Join-Path $d 'waymark-vpn.exe') + '" --service --user-sid {sid}'
+New-Service -Name $name -BinaryPathName $bin -DisplayName 'Waymark Helper' -StartupType Manual | Out-Null
+& sc.exe description $name 'Runs the Waymark VPN tunnel for the Waymark app.' | Out-Null
 & sc.exe sdset $name {sddl} | Out-Null
 if ($LASTEXITCODE -ne 0) {{ throw "sc.exe sdset failed (exit $LASTEXITCODE)" }}
 "#,
@@ -200,7 +200,7 @@ if ($LASTEXITCODE -ne 0) {{ throw "sc.exe sdset failed (exit $LASTEXITCODE)" }}
 pub fn uninstall_script() -> String {
     format!(
         r#"$ErrorActionPreference = 'SilentlyContinue'
-$d = Join-Path $env:ProgramData 'Kage'
+$d = Join-Path $env:ProgramData 'Waymark'
 $name = '{name}'
 & sc.exe stop $name | Out-Null
 for ($i = 0; $i -lt 40; $i++) {{ if ((Get-Service -Name $name).Status -eq 'Stopped') {{ break }}; Start-Sleep -Milliseconds 250 }}

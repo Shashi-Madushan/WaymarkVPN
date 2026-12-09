@@ -1,5 +1,5 @@
 /**
- * Kage VPN Documentation — Changelog
+ * Waymark VPN Documentation — Changelog
  * Newest first. Keep entries short and user-facing; add a new <h2> block per release or date.
  */
 window.DOCS_PAGES = window.DOCS_PAGES || {};
@@ -7,8 +7,9 @@ window.DOCS_PAGES = window.DOCS_PAGES || {};
 window.DOCS_PAGES["changelog/changelog"] = {
   category: "Changelog",
   title: "Changelog",
-  lead: "What changed in Kage, newest first, grouped by date. A heading names the release a date's changes shipped in; the newest entry may list changes not released yet.",
+  lead: "What changed in Waymark, newest first, grouped by date. A heading names the release a date's changes shipped in; the newest entry may list changes not released yet.",
   toc: [
+    { id: "dec-9", label: "9 Dec 2026" },
     { id: "dec-8", label: "8 Dec 2026 (0.4.0)" },
     { id: "nov-2", label: "2 Nov 2026" },
     { id: "oct-21", label: "25 Oct 2026 (0.3.0)" },
@@ -29,6 +30,13 @@ window.DOCS_PAGES["changelog/changelog"] = {
   ],
   contentHtml: `
     <div class="docs-prose">
+      <h2 id="dec-9">9 December 2026</h2>
+      <ul>
+        <li><strong>Changed:</strong> The app is now called <strong>Waymark</strong> (Waymark VPN), with updated identifiers (<code>com.apzur.waymark</code>), URL scheme (<code>waymarkvpn://</code>), and repository (<code>Shashi-Madushan/WaymarkVPN</code>). Legacy data folders migrate automatically on launch.</li>
+        <li><strong>Improved:</strong> The menu-bar / system-tray popover and title-bar downloads list are redesigned, and restarting after an in-app update works reliably.</li>
+        <li><strong>New:</strong> Dark-theme screenshots across the landing page and documentation, automatically matched to the active theme with loading skeletons while images load.</li>
+      </ul>
+
       <h2 id="dec-8">8 December 2026: version 0.4.0</h2>
       <p>The macOS release of everything since 0.3.0, including the 2 November changes below. The Windows build is not released yet.</p>
       <ul>
@@ -52,7 +60,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
         <li><strong>New:</strong> <strong>TUIC</strong> servers (v5): import <code>tuic://</code> links and TUIC entries in sing-box and Clash subscriptions, or add one by hand. TUIC v4 servers are listed as skipped with the reason.</li>
         <li><strong>New:</strong> <strong>Hysteria (v1)</strong> servers: <code>hysteria://</code> links and Hysteria entries in sing-box and Clash subscriptions. A link without upload and download speeds is imported with 10 and 50 Mbps, the import result says so, and the server list shows the speeds so you can change them.</li>
         <li><strong>New:</strong> <strong>SSH</strong> servers: sign in with a password or a private key pasted into the server editor, and add the server's host key so its identity is checked (without one, the editor and the server list warn you). <code>ssh://</code> links and SSH entries in sing-box and Clash subscriptions are read too; key files on disk are not.</li>
-        <li><strong>New:</strong> <strong>WireGuard</strong> servers, including Cloudflare WARP: paste a <code>wireguard://</code> link, or paste or drop a WireGuard <code>.conf</code> file (the server takes the file's name). WireGuard entries in sing-box (old and new form) and Clash subscriptions are read too. <code>DNS</code> and other lines Kage does not use are listed after the import; configs with several peers and AmneziaWG are refused with the reason.</li>
+        <li><strong>New:</strong> <strong>WireGuard</strong> servers, including Cloudflare WARP: paste a <code>wireguard://</code> link, or paste or drop a WireGuard <code>.conf</code> file (the server takes the file's name). WireGuard entries in sing-box (old and new form) and Clash subscriptions are read too. <code>DNS</code> and other lines Waymark does not use are listed after the import; configs with several peers and AmneziaWG are refused with the reason.</li>
         <li><strong>Improved:</strong> If your sing-box was built without WireGuard or QUIC support, connecting to a WireGuard, TUIC or Hysteria server says so and points to the Engine page, and servers the engine cannot run are left out of automatic selection.</li>
         <li><strong>Improved:</strong> The server editor picks the protocol from a list instead of a row of buttons, and a new server's port follows the protocol (22 for SSH, 51820 for WireGuard) until you change it.</li>
         <li><strong>New:</strong> A new <strong>Apps</strong> section in the sidebar, with an <strong>App controls</strong> page and the Connections page, lists your installed apps, each with <em>VPN</em>, <em>Direct</em> and <em>Block</em> buttons, app icons, and the data the app used this period. Blocked apps are listed with an <em>Unblock</em> button. This app and its engine cannot be blocked.</li>
@@ -117,13 +125,13 @@ window.DOCS_PAGES["changelog/changelog"] = {
       <h2 id="oct-13">13 October 2026</h2>
       <ul>
         <li><strong>New:</strong> <strong>Settings &rarr; Logs</strong>: choose how much the engine writes down. <em>Errors only</em> keeps no list of the sites you visit (apart from ones that failed to load); <em>Normal</em> and <em>Detailed</em> list every connection. The default is Normal, where it used to be Detailed. A second switch empties the log files whenever the VPN turns off.</li>
-        <li><strong>Fixed:</strong> Another program (or a second copy of the app) using port 2080 or 19090 no longer stops you from connecting. Kage moves to the next free port, tells you, and in Proxy Only mode shows the address to use on the Home page.</li>
+        <li><strong>Fixed:</strong> Another program (or a second copy of the app) using port 2080 or 19090 no longer stops you from connecting. Waymark moves to the next free port, tells you, and in Proxy Only mode shows the address to use on the Home page.</li>
       </ul>
 
       <h2 id="oct-12">12 October 2026</h2>
       <ul>
         <li><strong>New:</strong> Split tunneling by app. Add an <strong>App</strong> rule on the Routing page by picking from your installed apps, or click an app on <strong>Connections &rarr; Apps</strong> and choose Through VPN, Direct or Block. The rule covers the app's helper processes too, which typing a process name did not.</li>
-        <li><strong>New:</strong> Clash and sing-box configuration files can be imported, from the Add server box or as a subscription. Servers Kage cannot run are listed with the reason.</li>
+        <li><strong>New:</strong> Clash and sing-box configuration files can be imported, from the Add server box or as a subscription. Servers Waymark cannot run are listed with the reason.</li>
         <li><strong>New:</strong> Subscription options: choose which client the app asks as, for providers that send a different list (or none) depending on the app, and send a device ID for providers that limit how many devices may use a subscription. Subscriptions can now be edited, including their link.</li>
         <li><strong>New:</strong> Clear messages when a provider refuses a subscription: device limit reached, device ID needed, link expired or not found. Error messages no longer include the subscription link, which carries your account token.</li>
         <li><strong>New:</strong> One notification when 90% of your provider's data is used and one when it runs out. The menu bar popover shows the data and days left for the server you use. Plans with unlimited data now show their end date.</li>
@@ -144,8 +152,8 @@ window.DOCS_PAGES["changelog/changelog"] = {
         <li><strong>Fixed:</strong> Custom DNS servers keep their address details. A personal link such as <code>https://dns.nextdns.io/your-id</code> used to lose its path and ask the wrong resolver; <code>tls://</code>, <code>quic://</code>, <code>udp://</code> and <code>tcp://</code> work too. An invalid entry is refused instead of silently switching to the system resolver.</li>
         <li><strong>Fixed:</strong> Settings that failed to save used to look as if they had saved. The screen now only changes when the change was kept.</li>
         <li><strong>Fixed:</strong> Downloads of the engine and of country lists no longer hang when the connection drops, and cancelling works at any time. The sing-box log no longer grows without limit during a long connection.</li>
-        <li><strong>Fixed:</strong> A subscription link whose server names contain spaces now keeps the whole name, and a first link preceded by an invisible byte-order mark is no longer dropped. Servers using a protocol Kage cannot run yet (such as TUIC) are now reported with the reason instead of vanishing.</li>
-        <li><strong>Improved:</strong> The subscription expiry reminder appears once for each expiry date, three days before and again when it ends, instead of on every refresh. If the subscription provider cannot be reached directly, Kage tries through the VPN when one is running.</li>
+        <li><strong>Fixed:</strong> A subscription link whose server names contain spaces now keeps the whole name, and a first link preceded by an invisible byte-order mark is no longer dropped. Servers using a protocol Waymark cannot run yet (such as TUIC) are now reported with the reason instead of vanishing.</li>
+        <li><strong>Improved:</strong> The subscription expiry reminder appears once for each expiry date, three days before and again when it ends, instead of on every refresh. If the subscription provider cannot be reached directly, Waymark tries through the VPN when one is running.</li>
         <li><strong>Improved:</strong> The menu bar speed readout keeps its unit above 100 MB/s. After an app update, the VPN service script is refreshed with a single password prompt if it is out of date.</li>
         <li><strong>New:</strong> You can cancel a connection that is still starting: click the mascot (or the menu bar item, now labelled <strong>Cancel</strong>) while it says Connecting.</li>
         <li><strong>Fixed:</strong> Connecting right after disconnecting no longer fails with "port already in use" while the previous engine is still shutting down; the app waits a few seconds for it.</li>
@@ -164,7 +172,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
         <li><strong>Changed:</strong> The <strong>Data usage</strong> page is redesigned. It opens on <em>This month</em> and says in plain words how much you used and how that compares with last month. Choose Today, 7 days, This month or Last month with one tap. A new "Where did it go?" list shows which apps, websites and servers used the data. The confusing filters moved into optional sections. The data limit and usage privacy options moved to <strong>Settings</strong>, under their own Data usage and Usage privacy sections.</li>
         <li><strong>Improved:</strong> The welcome tour is updated with the mascot and the new screens. It now has a <strong>Tap the mascot to connect</strong> step (tap to start, tap again to disconnect), a step that explains the mascot's faces (off, checking, protected, no internet), the new menu bar popover and the plain-language usage page. Replay it any time from Settings.</li>
         <li><strong>Improved:</strong> The menu bar popover shows the latency as a pill under the headline, and its usage graph now fills the free space.</li>
-        <li><strong>Changed:</strong> The Kage mascot is now the connect button on the home screen and in the menu bar popover, with a face that shows whether you are protected.</li>
+        <li><strong>Changed:</strong> The Waymark mascot is now the connect button on the home screen and in the menu bar popover, with a face that shows whether you are protected.</li>
         <li><strong>Changed:</strong> "Connection watchdog" is now "Restart a dead tunnel". Monitoring is always on, and the setting only controls whether a dead tunnel is restarted automatically.</li>
       </ul>
 

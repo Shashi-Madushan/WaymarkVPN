@@ -15,14 +15,14 @@ pub struct Values {
     pub auto_config_url: Option<String>,
 }
 
-/// What Kage saved before its first change, and the port it set.
+/// What Waymark saved before its first change, and the port it set.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Saved {
     pub port: u16,
     pub before: Values,
 }
 
-pub fn kage_values(port: u16, bypass: &[String]) -> Values {
+pub fn waymark_values(port: u16, bypass: &[String]) -> Values {
     Values {
         proxy_enable: Some(1),
         proxy_server: Some(format!("{LOCALHOST}:{port}")),
@@ -31,7 +31,7 @@ pub fn kage_values(port: u16, bypass: &[String]) -> Values {
     }
 }
 
-pub fn still_kage(current: &Values, port: u16) -> bool {
+pub fn still_waymark(current: &Values, port: u16) -> bool {
     current.proxy_enable == Some(1) && current.proxy_server.as_deref() == Some(format!("{LOCALHOST}:{port}").as_str())
 }
 

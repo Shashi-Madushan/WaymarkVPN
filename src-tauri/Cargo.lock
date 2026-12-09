@@ -2233,45 +2233,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kage-vpn"
-version = "0.4.0"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "flate2",
- "libc",
- "objc2",
- "objc2-foundation",
- "percent-encoding",
- "plist",
- "qrcode",
- "reqwest 0.12.28",
- "rusqlite",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2",
- "tar",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-deep-link",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-notification",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "thiserror 2.0.21",
- "tokio",
- "url",
- "uuid",
- "windows-service",
- "windows-sys 0.61.2",
- "winreg 0.55.0",
- "zip",
-]
-
-[[package]]
 name = "keyboard-types"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5373,6 +5334,45 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8eab23fefc9e41f8e841df4a9c707e8a8c4ed26e944ef69297184de2785e3be"
 dependencies = [
  "pkg-config",
+]
+
+[[package]]
+name = "waymark-vpn"
+version = "0.4.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "libc",
+ "objc2",
+ "objc2-foundation",
+ "percent-encoding",
+ "plist",
+ "qrcode",
+ "reqwest 0.12.28",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sha2",
+ "tar",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-deep-link",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-notification",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+ "uuid",
+ "windows-service",
+ "windows-sys 0.61.2",
+ "winreg 0.55.0",
+ "zip",
 ]
 
 [[package]]

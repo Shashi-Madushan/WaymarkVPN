@@ -1,5 +1,5 @@
 /**
- * Kage VPN Documentation — User Guide Pages
+ * Waymark VPN Documentation — User Guide Pages
  */
 window.DOCS_PAGES = window.DOCS_PAGES || {};
 
@@ -9,8 +9,8 @@ window.DOCS_PAGES["user-guide/connection-modes"] = {
   featureBadge: "Networking",
   lead: "Understand the differences between Full System Virtual TUN (utun) mode and local Proxy Only mode, and determine the optimal setup for your workflow.",
   heroImage: {
-    src: "assets/images/home-dark.png",
-    alt: "Kage Connection Mode Selection in Dark Theme",
+    src: "assets/images/home.png",
+    alt: "Waymark Connection Mode Selection",
     title: "Connection Mode Configuration"
   },
   toc: [
@@ -22,12 +22,12 @@ window.DOCS_PAGES["user-guide/connection-modes"] = {
   ],
   contentHtml: `
     <div class="callout-banner warn os-win">
-      <div><strong>Windows preview.</strong> Only Proxy Only mode is available on Windows for now. Full System (TUN) mode needs a small helper service that is coming in a later release; until then turn on <strong>Set system proxy</strong> so browsers and most apps use the VPN.</div>
+      <div><strong>Windows preview.</strong> Both Proxy Only mode (with the Windows system proxy) and Full System (TUN) mode (via the helper service installed once with UAC) are available on Windows. The WFP kill switch comes in phase 3.</div>
     </div>
     <div class="docs-prose">
       <h2 id="modes-comparison">Mode Comparison</h2>
       <p>
-        Kage VPN supports two primary operation modes depending on whether you require transparent system-wide tunneling or application-specific proxy redirection:
+        Waymark VPN supports two primary operation modes depending on whether you require transparent system-wide tunneling or application-specific proxy redirection:
       </p>
 
       <div class="docs-table-wrapper">
@@ -47,13 +47,13 @@ window.DOCS_PAGES["user-guide/connection-modes"] = {
             </tr>
             <tr>
               <td><strong>Virtual Adapter</strong></td>
-              <td>Allocates <code>utunX</code> interface via macOS kernel</td>
+              <td>Allocates <span class="os-mac"><code>utunX</code> interface via macOS kernel</span><span class="os-win">a Wintun virtual adapter via the helper service</span></td>
               <td>None (binds local SOCKS5 / HTTP loopback ports)</td>
             </tr>
             <tr>
               <td><strong>Privileges</strong></td>
-              <td>Requires root permission once via helper daemon</td>
-              <td>Runs entirely in user-space without root</td>
+              <td><span class="os-mac">Requires root permission once via helper daemon</span><span class="os-win">Installs the helper service once with UAC</span></td>
+              <td>Runs entirely in user-space without admin rights</td>
             </tr>
             <tr>
               <td><strong>UDP / DNS Traffic</strong></td>
@@ -72,7 +72,7 @@ window.DOCS_PAGES["user-guide/connection-modes"] = {
       <div class="os-mac">
       <h2 id="tun-mode-deep-dive">Full System TUN Mode</h2>
       <p>
-        In TUN mode, Kage instructs sing-box to spin up a virtual point-to-point network adapter (e.g. <code>utun3</code>). It modifies the macOS kernel routing table to route <code>0.0.0.0/1</code> and <code>128.0.0.0/1</code> through the virtual adapter, overriding your default gateway without altering the underlying physical Wi-Fi or Ethernet routing tables.
+        In TUN mode, Waymark instructs sing-box to spin up a virtual point-to-point network adapter (e.g. <code>utun3</code>). It modifies the macOS kernel routing table to route <code>0.0.0.0/1</code> and <code>128.0.0.0/1</code> through the virtual adapter, overriding your default gateway without altering the underlying physical Wi-Fi or Ethernet routing tables.
       </p>
       <p>
         This ensures zero configuration is needed across terminal commands, Git pushes, Docker daemons, or non-proxy aware desktop software.
@@ -84,14 +84,14 @@ window.DOCS_PAGES["user-guide/connection-modes"] = {
         If you are on a restricted machine without administrator privileges or only need a browser to browse through an encrypted server:
       </p>
       <ul>
-        <li>Kage launches sing-box with a mixed SOCKS5/HTTP inbound listener on <code>127.0.0.1:2080</code>. If another program already uses that port, Kage picks the next free one and shows the address on the Home page.</li>
-        <li>By default Kage does not change the <span class="os-mac">proxy settings in System Settings</span><span class="os-win">Windows proxy settings</span>: point each app (a browser, a terminal tool) at the address yourself, as a SOCKS5 or HTTP proxy.</li>
-        <li>With <strong>Set system proxy</strong> on (Settings), Kage points the <span class="os-mac">macOS</span><span class="os-win">Windows</span> proxy settings at the VPN while you are connected, so apps that follow them (<span class="os-mac">Safari, most browsers, many other apps</span><span class="os-win">Edge, Chrome, most other browsers and many apps</span>) use it without any setup. Details below.</li>
-        <li>With <strong>Password for the local proxy</strong> on (Settings), apps must log in as <code>kage</code> with the password shown there. The system proxy option is unavailable then, because apps that follow the system proxy usually ignore the login.</li>
+        <li>Waymark launches sing-box with a mixed SOCKS5/HTTP inbound listener on <code>127.0.0.1:2080</code>. If another program already uses that port, Waymark picks the next free one and shows the address on the Home page.</li>
+        <li>By default Waymark does not change the <span class="os-mac">proxy settings in System Settings</span><span class="os-win">Windows proxy settings</span>: point each app (a browser, a terminal tool) at the address yourself, as a SOCKS5 or HTTP proxy.</li>
+        <li>With <strong>Set system proxy</strong> on (Settings), Waymark points the <span class="os-mac">macOS</span><span class="os-win">Windows</span> proxy settings at the VPN while you are connected, so apps that follow them (<span class="os-mac">Safari, most browsers, many other apps</span><span class="os-win">Edge, Chrome, most other browsers and many apps</span>) use it without any setup. Details below.</li>
+        <li>With <strong>Password for the local proxy</strong> on (Settings), apps must log in as <code>waymark</code> with the password shown there. The system proxy option is unavailable then, because apps that follow the system proxy usually ignore the login.</li>
       </ul>
 
       <h3 id="system-proxy">Set system proxy</h3>
-      <p>When you connect in Proxy Only mode with this option on, Kage:</p>
+      <p>When you connect in Proxy Only mode with this option on, Waymark:</p>
       <ul class="os-mac">
         <li>saves the current proxy settings of every network service (Wi-Fi, Ethernet and so on), including an automatic proxy (PAC) file if you use one;</li>
         <li>sets the Web, Secure Web and SOCKS proxies to the local address, and turns off automatic proxy configuration while connected (it would take precedence);</li>
@@ -102,8 +102,8 @@ window.DOCS_PAGES["user-guide/connection-modes"] = {
         <li>turns on <em>Use a proxy server</em> with the local address, and removes the setup script while connected (it would take precedence);</li>
         <li>skips the proxy for local names (<code>&lt;local&gt;</code>), localhost and private address ranges, plus any hosts you add under the option. Windows writes ranges as patterns, so <code>10.20.0.0/16</code> becomes <code>10.20.*</code>; IPv6 ranges cannot be written that way and are left out.</li>
       </ul>
-      <p>Your saved settings come back when you disconnect or quit, when you turn the option off, and when a reconnect gives up. A reconnect keeps the proxy set. If the app quits unexpectedly, <span class="os-mac">the background process that runs sing-box puts them back</span><span class="os-win">a small guard process puts them back within a second or two</span>; if even that is stopped (a power cut), Kage puts them back the next time it opens. Kage only puts back a service that still points at it, so a change you made yourself while connected is kept.</p>
-      <p>Home shows <em>System proxy on</em> while it is set. If setting or restoring fails, Home shows a warning with a <strong>Repair</strong> button, which puts back the settings Kage saved. <span class="os-mac">A network service whose proxy needs a login is left alone (macOS keeps that password where Kage cannot put it back). No administrator password is needed: macOS allows its own <code>networksetup</code> tool to change these settings.</span><span class="os-win">These are your own account's settings, so no administrator rights are needed; running apps are told about the change straight away.</span></p>
+      <p>Your saved settings come back when you disconnect or quit, when you turn the option off, and when a reconnect gives up. A reconnect keeps the proxy set. If the app quits unexpectedly, <span class="os-mac">the background process that runs sing-box puts them back</span><span class="os-win">a small guard process puts them back within a second or two</span>; if even that is stopped (a power cut), Waymark puts them back the next time it opens. Waymark only puts back a service that still points at it, so a change you made yourself while connected is kept.</p>
+      <p>Home shows <em>System proxy on</em> while it is set. If setting or restoring fails, Home shows a warning with a <strong>Repair</strong> button, which puts back the settings Waymark saved. <span class="os-mac">A network service whose proxy needs a login is left alone (macOS keeps that password where Waymark cannot put it back). No administrator password is needed: macOS allows its own <code>networksetup</code> tool to change these settings.</span><span class="os-win">These are your own account's settings, so no administrator rights are needed; running apps are told about the change straight away.</span></p>
 
       <h2 id="dns-handling">DNS Hijacking & Resolution</h2>
       <p>
@@ -132,7 +132,7 @@ window.DOCS_PAGES["user-guide/servers-subscriptions"] = {
   contentHtml: `
     <div class="docs-prose">
       <h2 id="adding-servers">Adding Servers</h2>
-      <p>Kage VPN provides flexible import mechanisms to accommodate various configurations:</p>
+      <p>Waymark VPN provides flexible import mechanisms to accommodate various configurations:</p>
     </div>
 
     <div class="step-sequence">
@@ -143,7 +143,7 @@ window.DOCS_PAGES["user-guide/servers-subscriptions"] = {
           <span class="step-badge-tag">Clipboard</span>
         </div>
         <div class="step-body">
-          <p>Copy any standard proxy link to your clipboard and hit <strong>Import</strong> or press <kbd><span class="os-mac">⌘V</span><span class="os-win">Ctrl+V</span></kbd> inside the Servers tab. Kage supports:</p>
+          <p>Copy any standard proxy link to your clipboard and hit <strong>Import</strong> or press <kbd><span class="os-mac">⌘V</span><span class="os-win">Ctrl+V</span></kbd> inside the Servers tab. Waymark supports:</p>
           <ul>
             <li><code>vless://...#ServerName</code> (including Reality, Vision, and Flow parameters)</li>
             <li><code>vmess://...</code> (standard Base64 JSON configurations)</li>
@@ -165,7 +165,7 @@ window.DOCS_PAGES["user-guide/servers-subscriptions"] = {
           <span class="step-badge-tag">Drag & Drop</span>
         </div>
         <div class="step-body">
-          <p>Drag any <code>.txt</code> file of links onto the <strong>Add server</strong> box to import many servers at once. Clash and Clash Meta configuration files (<code>.yaml</code>, the <code>proxies</code> list) and sing-box configuration files (<code>.json</code>, the <code>outbounds</code> list) work too: every server Kage can run is added, and the ones it cannot (such as TUIC, WireGuard or servers chained through another server) are listed with the reason.</p>
+          <p>Drag any <code>.txt</code> file of links onto the <strong>Add server</strong> box to import many servers at once. Clash and Clash Meta configuration files (<code>.yaml</code>, the <code>proxies</code> list) and sing-box configuration files (<code>.json</code>, the <code>outbounds</code> list) work too: every server Waymark can run is added, and the ones it cannot (such as TUIC v4, multi-peer WireGuard, or servers chained through another server) are listed with the reason.</p>
           <p><strong>QR codes:</strong> drop a screenshot or photo of a QR code on the box, pick one with <strong>Choose file…</strong>, paste an image into the box, or copy the image and click <strong>QR from clipboard</strong>. The code's text appears in the box so you can check it before adding. If the code holds a web address, it is most likely a subscription: <strong>Add as subscription</strong> opens the subscription form with the address filled in.</p>
         </div>
       </div>
@@ -174,14 +174,14 @@ window.DOCS_PAGES["user-guide/servers-subscriptions"] = {
     <div class="docs-prose">
       <h2 id="subscriptions">Managing Subscriptions</h2>
       <p>
-        If your provider supplies a subscription URL, click <strong>Add subscription</strong>. Kage reads plain or Base64 lists of share links, Clash YAML and sing-box JSON. Servers keep the names, groups and favorites you gave them across refreshes, and servers the provider dropped are removed.
+        If your provider supplies a subscription URL, click <strong>Add subscription</strong>. Waymark reads plain or Base64 lists of share links, Clash YAML and sing-box JSON. Servers keep the names, groups and favorites you gave them across refreshes, and servers the provider dropped are removed.
       </p>
       <ul>
         <li><strong>Refresh:</strong> subscriptions refresh every 12 hours on their own; <strong>Refresh</strong> does it now. A subscription that keeps failing is retried less and less often.</li>
         <li><strong>Your plan:</strong> when the provider reports it, the subscription shows how much data is used and when it ends, and the <span class="os-mac">menu bar</span><span class="os-win">tray</span> popover shows what is left for the server you use. You get one notification at 90% of the data and one when it runs out. For the end date there are notifications 7 days, 3 days and 1 day before it, and one when the plan ends; each is sent once, and the end date is checked every half hour even if the subscription itself cannot be refreshed. The plan line in the popover turns to the warning colour at 10% of the data or 7 days left.</li>
         <li><strong>Edit:</strong> change the name or the link (for example after your provider gives you a new one), and the options below. Saving refreshes the subscription.</li>
         <li><strong>Ask as:</strong> some providers send a different list, or none, depending on the app asking. If a subscription comes back empty, try <em>v2rayN</em>, <em>sing-box</em> or <em>Clash Meta</em>, or type the client name your provider expects.</li>
-        <li><strong>Send device ID:</strong> some providers limit how many devices may use one subscription and refuse apps that do not identify the device. Turn this on for them. Kage sends a random ID made for this <span class="os-mac">Mac</span><span class="os-win">PC</span> (not a hardware serial), the <span class="os-mac">macOS</span><span class="os-win">Windows</span> version and the <span class="os-mac">Mac</span><span class="os-win">PC</span> model, and only to that subscription's address. If the provider says its device limit is reached, remove a device you no longer use in the provider's panel.</li>
+        <li><strong>Send device ID:</strong> some providers limit how many devices may use one subscription and refuse apps that do not identify the device. Turn this on for them. Waymark sends a random ID made for this <span class="os-mac">Mac</span><span class="os-win">PC</span> (not a hardware serial), the <span class="os-mac">macOS</span><span class="os-win">Windows</span> version and the <span class="os-mac">Mac</span><span class="os-win">PC</span> model, and only to that subscription's address. If the provider says its device limit is reached, remove a device you no longer use in the provider's panel.</li>
       </ul>
 
       <h2 id="latency-testing">Latency & Ping Testing</h2>
@@ -228,7 +228,7 @@ window.DOCS_PAGES["user-guide/routing-rules"] = {
     <div class="docs-prose">
       <h2 id="routing-philosophy">Smart Routing Overview</h2>
       <p>
-        Running all network traffic through an encrypted proxy introduces unnecessary latency for domestic services (banking apps, local streaming, local LAN printers). Kage VPN solves this through sing-box's declarative route rule engine.
+        Running all network traffic through an encrypted proxy introduces unnecessary latency for domestic services (banking apps, local streaming, local LAN printers). Waymark VPN solves this through sing-box's declarative route rule engine.
       </p>
 
       <h2 id="routing-modes">Choosing a Mode</h2>
@@ -260,7 +260,7 @@ window.DOCS_PAGES["user-guide/routing-rules"] = {
         <li><strong>Downloaded lists:</strong> see each list's size and age, and download, update or delete one list or all of them. These buttons use your saved settings, so save first.</li>
       </ul>
       <p>
-        <strong>Blocked networks.</strong> Kage tries GitHub, then a jsDelivr copy of the same file. Once you are connected, downloads go through the VPN first, then directly, so a network that blocks GitHub no longer matters. A list that could not be fetched before connecting is fetched through the tunnel as soon as it is verified, and you get a notification to reconnect to apply it.
+        <strong>Blocked networks.</strong> Waymark tries GitHub, then a jsDelivr copy of the same file. Once you are connected, downloads go through the VPN first, then directly, so a network that blocks GitHub no longer matters. A list that could not be fetched before connecting is fetched through the tunnel as soon as it is verified, and you get a notification to reconnect to apply it.
       </p>
 
       <h2 id="custom-rules">Your Own Rules</h2>
@@ -271,7 +271,7 @@ window.DOCS_PAGES["user-guide/routing-rules"] = {
         <li><strong>Domain Suffix:</strong> Match <code>.company.internal</code> &rarr; <code>direct</code>.</li>
         <li><strong>Domain Keyword:</strong> Match any domain containing <code>netflix</code> &rarr; <code>proxy</code>.</li>
         <li><strong>IP CIDR:</strong> Route specific subnet <code>1.2.3.0/24</code> &rarr; <code>direct</code>.</li>
-        <li><strong>App:</strong> pick an installed app, such as Zoom &rarr; <code>direct</code> or a game launcher &rarr; <code>proxy</code>. The rule covers every process inside the app, including the helper processes most browsers and chat apps send their traffic from. <span class="os-mac">Safari and apps built on its engine send traffic from a shared system process, so they cannot be routed by app; use domain rules for them.</span><span class="os-win">On Windows an app is the folder its program is installed in (for example <code>C:\\Program Files\\Slack</code>), so helpers in that folder count too. Until TUN mode arrives, app rules only see apps that use the proxy (the system proxy or one set by hand).</span></li>
+        <li><strong>App:</strong> pick an installed app, such as Zoom &rarr; <code>direct</code> or a game launcher &rarr; <code>proxy</code>. The rule covers every process inside the app, including the helper processes most browsers and chat apps send their traffic from. <span class="os-mac">Safari and apps built on its engine send traffic from a shared system process, so they cannot be routed by app; use domain rules for them.</span><span class="os-win">On Windows an app is the folder its program is installed in (for example <code>C:\\Program Files\\Slack</code>), so helpers in that folder count too. In TUN mode app rules cover every app; in Proxy Only mode they only see apps that use the proxy (the system proxy or one set by hand).</span></li>
         <li><strong>Process name:</strong> an executable outside an app, such as <code>curl</code> or <code>ssh</code>.</li>
       </ul>
       <p>
@@ -335,7 +335,7 @@ window.DOCS_PAGES["user-guide/app-controls"] = {
         With <em>Offer to block</em>, a card on Home and the app's row show <strong>Block now</strong> and <strong>Not now</strong> at 100%. Block now stops the app using the network until the period ends and reconnects the VPN once; it is lifted by itself when the period starts over (with a notification), or any time with <strong>Unblock</strong>. Nothing is blocked unless you press Block now.
       </p>
       <p>
-        Caps count only what the app sends through the VPN, taken from the connection list every few seconds, so figures are approximate: very short connections can be missed. Counting needs <em>app usage</em> to be on (Settings, Usage); the cap editor offers to turn it on. Clearing your usage history does not change a cap. Kage and its engine cannot be capped.
+        Caps count only what the app sends through the VPN, taken from the connection list every few seconds, so figures are approximate: very short connections can be missed. Counting needs <em>app usage</em> to be on (Settings, Usage); the cap editor offers to turn it on. Clearing your usage history does not change a cap. Waymark and its engine cannot be capped.
       </p>
 
       <h2 id="from-connections">From the Connections Page</h2>
@@ -375,7 +375,7 @@ window.DOCS_PAGES["user-guide/kill-switch"] = {
   ],
   contentHtml: `
     <div class="callout-banner warn os-win">
-      <div><strong>Windows preview.</strong> The kill switch is not available on Windows yet; it needs the helper service that also brings TUN mode. The health monitor, the watchdog, reconnecting and connect-by-network below all work on Windows.</div>
+      <div><strong>Windows preview.</strong> The kill switch is not available on Windows yet (planned for phase 3 using WFP). Full System (TUN) mode, the health monitor, the watchdog, reconnecting and connect-by-network all work on Windows.</div>
     </div>
     <div class="callout-banner danger os-mac" id="threat-model">
       <div class="callout-icon">
@@ -390,12 +390,12 @@ window.DOCS_PAGES["user-guide/kill-switch"] = {
       <div class="os-mac">
       <h2 id="pfctl-anchor-mechanism">macOS pfctl Anchor Mechanism</h2>
       <p>
-        Kage VPN uses macOS's built-in packet filter (<code>pfctl</code>) through a dedicated anchor, <code>com.apple/250.KageVPN</code>. The kill switch is <strong>experimental</strong>, works in TUN mode only, and is off by default. The firewall rules are managed by the root helper that runs sing-box, so they stay in place even if the app itself crashes. While a block is up, the helper allows only:
+        Waymark VPN uses macOS's built-in packet filter (<code>pfctl</code>) through a dedicated anchor, <code>com.apple/250.WaymarkVPN</code>. The kill switch is <strong>experimental</strong>, works in TUN mode only, and is off by default. The firewall rules are managed by the root helper that runs sing-box, so they stay in place even if the app itself crashes. While a block is up, the helper allows only:
       </p>
       <ul>
         <li>Loopback traffic and local-network ranges (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>, link-local and multicast).</li>
         <li>IPv6 router and neighbour discovery and link-local traffic, so IPv6 networks keep working.</li>
-        <li>The addresses of your server. Kage looks the server name up again on every connect and every five minutes while connected, and remembers the last three answers, so a server whose name starts resolving elsewhere is already allowed.</li>
+        <li>The addresses of your server. Waymark looks the server name up again on every connect and every five minutes while connected, and remembers the last three answers, so a server whose name starts resolving elsewhere is already allowed.</li>
       </ul>
       <p>
         Everything else is dropped. The block goes up when sing-box exits unexpectedly and when the tunnel is up but has stopped carrying traffic.
@@ -408,7 +408,7 @@ window.DOCS_PAGES["user-guide/kill-switch"] = {
       <ul>
         <li><strong>DNS:</strong> for up to 20 seconds while a reconnect starts, DNS lookups (port 53) are allowed so sing-box can find your server's name. During those seconds any app's domain-name lookups can reach a resolver; traffic itself stays blocked.</li>
         <li><strong>Safety valve:</strong> a block that the app never releases is dropped after 10 minutes.</li>
-        <li><strong>Offline:</strong> while blocked, Kage does not try to download lists or look up names. It checks your server using its remembered addresses and resumes the reconnect when the server answers.</li>
+        <li><strong>Offline:</strong> while blocked, Waymark does not try to download lists or look up names. It checks your server using its remembered addresses and resumes the reconnect when the server answers.</li>
       </ul>
 
       <h2 id="unblock">Unblock Internet</h2>
@@ -428,7 +428,7 @@ window.DOCS_PAGES["user-guide/kill-switch"] = {
 
       <h2 id="connection-health">Connection Health Monitor</h2>
       <p>
-        "Connected" does not always mean "working": sing-box opens its local port even when the server is down. Kage therefore only shows <strong>You're protected</strong> after a real request has gone through the tunnel. While it checks, you see <strong>Checking your connection…</strong>.
+        "Connected" does not always mean "working": sing-box opens its local port even when the server is down. Waymark therefore only shows <strong>You're protected</strong> after a real request has gone through the tunnel. While it checks, you see <strong>Checking your connection…</strong>.
       </p>
       <ul>
         <li><strong>Protected (green):</strong> traffic flows. The latency pill shows the measured round trip.</li>
@@ -438,12 +438,12 @@ window.DOCS_PAGES["user-guide/kill-switch"] = {
         A red state offers <strong>Try another server</strong>, <strong>Reconnect</strong>, <strong>Diagnostics</strong> and <strong>Disconnect</strong>. The <span class="os-mac">menu bar</span><span class="os-win">tray</span> icon switches to a warning icon and the menu shows the status on its first line. When traffic returns, the status turns green on its own.
       </p>
       <p>
-        Before connecting, Kage also checks that the server name resolves and (for TCP protocols) accepts a connection, so an unusable server fails in seconds with a clear message. Hysteria, Hysteria2, TUIC and WireGuard use UDP and skip the TCP check.
+        Before connecting, Waymark also checks that the server name resolves and (for TCP protocols) accepts a connection, so an unusable server fails in seconds with a clear message. Hysteria, Hysteria2, TUIC and WireGuard use UDP and skip the TCP check.
       </p>
 
       <h2 id="crash-log">When the VPN Stops Unexpectedly</h2>
       <p>
-        If sing-box exits on its own, or the tunnel stops answering while sing-box is still running, Kage shows a notification with the reason (for example the exit status and the last error), a red banner on the home screen, and writes an entry to <code>crashes.log</code> in the data folder. Open it in the app from the banner's <strong>View crash log</strong> button or the <strong>Crash log</strong> button on the Logs page. It has Copy and Clear buttons.
+        If sing-box exits on its own, or the tunnel stops answering while sing-box is still running, Waymark shows a notification with the reason (for example the exit status and the last error), a red banner on the home screen, and writes an entry to <code>crashes.log</code> in the data folder. Open it in the app from the banner's <strong>View crash log</strong> button or the <strong>Crash log</strong> button on the Logs page. It has Copy and Clear buttons.
       </p>
 
       <h2 id="by-network">Connect or Disconnect by Network</h2>
@@ -460,13 +460,13 @@ window.DOCS_PAGES["user-guide/kill-switch"] = {
     <div class="code-block-container os-mac">
       <div class="code-header">
         <span class="code-lang-label">bash</span>
-        <button class="btn-copy-code" data-code="sudo pfctl -a &quot;com.apple/250.KageVPN&quot; -F all">Copy Command</button>
+        <button class="btn-copy-code" data-code="sudo pfctl -a &quot;com.apple/250.WaymarkVPN&quot; -F all">Copy Command</button>
       </div>
-      <pre><code>sudo pfctl -a "com.apple/250.KageVPN" -F all</code></pre>
+      <pre><code>sudo pfctl -a "com.apple/250.WaymarkVPN" -F all</code></pre>
     </div>
 
     <div class="docs-prose">
-      <p class="os-mac">Alternatively, launch Kage VPN and click <strong>Settings &rarr; Restore Internet Access</strong>.</p>
+      <p class="os-mac">Alternatively, launch Waymark VPN and click <strong>Settings &rarr; Restore Internet Access</strong>.</p>
     </div>
   `
 };
@@ -501,7 +501,7 @@ window.DOCS_PAGES["user-guide/diagnostics-speedtest"] = {
 
       <h2 id="dns-leak-prevention">DNS Leak Testing</h2>
       <p>
-        Kage asks a public service (<code>edns.ip-api.com</code>) which DNS resolver reached it and shows the answer. The page does not mark it as passed or failed, so compare it with what you expect: with a DNS server chosen in Routing it should be that provider or the VPN server's network, and not your ISP.
+        Waymark asks a public service (<code>edns.ip-api.com</code>) which DNS resolver reached it and shows the answer. The page does not mark it as passed or failed, so compare it with what you expect: with a DNS server chosen in Routing it should be that provider or the VPN server's network, and not your ISP.
       </p>
 
       <h2 id="ipv6-webrtc-shield">IPv6 and WebRTC</h2>
@@ -509,12 +509,12 @@ window.DOCS_PAGES["user-guide/diagnostics-speedtest"] = {
         In Full System (TUN) mode the tunnel carries both IPv4 and IPv6, so traffic to IPv6 addresses goes through the VPN too instead of leaving through your <span class="os-mac">Mac</span><span class="os-win">PC</span>’s normal connection. If your VPN server has no IPv6, apps fall back to IPv4 by themselves.
       </p>
       <p>
-        Kage does not test for WebRTC leaks. Because the tunnel carries all traffic, the public address a browser's WebRTC reports is the tunnel's, but to be sure, open a WebRTC test page in your browser while connected.
+        Waymark does not test for WebRTC leaks. Because the tunnel carries all traffic, the public address a browser's WebRTC reports is the tunnel's, but to be sure, open a WebRTC test page in your browser while connected.
       </p>
 
       <h2 id="speed-benchmarks">Speed & Throughput Benchmarks</h2>
       <p>
-        Measure realtime downstream and upstream bandwidth through the active tunnel. Kage performs multi-stream chunk downloads to test server link capacity without exposing your real IP.
+        Measure realtime downstream and upstream bandwidth through the active tunnel. Waymark performs multi-stream chunk downloads to test server link capacity without exposing your real IP.
       </p>
     </div>
   `
@@ -571,9 +571,10 @@ window.DOCS_PAGES["user-guide/data-usage"] = {
 
       <h2 id="usage-tracking">Local Telemetry Engine</h2>
       <p>
-        Kage VPN periodically samples upload and download byte counters from sing-box's Clash API memory buffer. Unlike applications that clear statistics upon exit, Kage writes counters to an embedded local SQLite database located at:
+        Waymark VPN periodically samples upload and download byte counters from sing-box's Clash API memory buffer. Unlike applications that clear statistics upon exit, Waymark writes counters to an embedded local SQLite database located at:
       </p>
-      <code>~/Library/Application Support/com.apzur.kage/usage.db</code>
+      <code class="os-mac">~/Library/Application Support/com.apzur.waymark/usage.db</code>
+      <code class="os-win">%APPDATA%\\com.apzur.waymark\\usage.db</code>
 
       <h2 id="sqlite-wal">SQLite Write-Ahead Logging (WAL)</h2>
       <p>

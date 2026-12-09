@@ -1,5 +1,5 @@
 /**
- * Kage VPN Documentation — Architecture Deep Dive Pages
+ * Waymark VPN Documentation — Architecture Deep Dive Pages
  */
 window.DOCS_PAGES = window.DOCS_PAGES || {};
 
@@ -7,7 +7,7 @@ window.DOCS_PAGES["architecture/system-overview"] = {
   category: "Architecture",
   title: "Subsystem Architecture & Overview",
   featureBadge: "System Design",
-  lead: "Examine how Kage VPN orchestrates its reactive frontend, Tauri 2 Rust supervisor, root helper script, and the sing-box core into a resilient, high-speed macOS application.", 
+  lead: "Examine how Waymark VPN orchestrates its reactive frontend, Tauri 2 Rust supervisor, root helper script, and the sing-box core into a resilient, high-speed macOS application.", 
   toc: [
     { id: "component-topology", label: "Component Topology" },
     { id: "data-control-flow", label: "Data & Control Flow" },
@@ -18,7 +18,7 @@ window.DOCS_PAGES["architecture/system-overview"] = {
     <div class="docs-prose">
       <h2 id="component-topology">Component Topology</h2>
       <p>
-        Kage VPN avoids monolithic design by segregating responsibilities into distinct execution domains:
+        Waymark VPN avoids monolithic design by segregating responsibilities into distinct execution domains:
       </p>
 
       <div class="docs-table-wrapper">
@@ -94,7 +94,7 @@ window.DOCS_PAGES["architecture/system-overview"] = {
           <span class="step-badge-tag">Root Helper</span>
         </div>
         <div class="step-body">
-          <p>If in TUN mode, Rust executes <code>scripts/helper.sh</code> via macOS <code>osascript</code> (or authorized daemon), passing config paths and process supervisory parameters.</p>
+          <p>If in TUN mode, Rust launches the privileged helper (<code>src-tauri/src/runner/helper.sh</code> on macOS, or the <code>WaymarkHelper</code> service on Windows), passing config paths and supervisory controls.</p>
         </div>
       </div>
 
@@ -116,7 +116,7 @@ window.DOCS_PAGES["architecture/tauri-ipc"] = {
   category: "Architecture",
   title: "Tauri 2 IPC & State Store",
   featureBadge: "Rust Backend",
-  lead: "Discover how Kage leverages Tauri 2's secure inter-process communication bridge and thread-safe Rust Mutex stores to guarantee responsive UI interactions.",
+  lead: "Discover how Waymark leverages Tauri 2's secure inter-process communication bridge and thread-safe Rust Mutex stores to guarantee responsive UI interactions.",
   toc: [
     { id: "command-dispatch", label: "Command Invocation" },
     { id: "event-streams", label: "Asynchronous Event Streams" },
@@ -151,9 +151,9 @@ pub async fn connect_server(
         Telemetry such as current upload/download transfer rates and connection socket counts are pushed to the frontend using Tauri events. This eliminates continuous polling and keeps CPU usage under 0.1% while idle:
       </p>
       <ul>
-        <li><code>engine://traffic-update</code> — Payload containing <code>{ up: 142050, down: 4892100 }</code> bytes/sec.</li>
-        <li><code>engine://state-change</code> — Broadcasts <code>Connecting</code>, <code>Connected</code>, or <code>Disconnected</code>.</li>
-        <li><code>engine://log-entry</code> — Streamed stdout/stderr lines with secret redaction applied.</li>
+        <li><code>traffic</code> — Payload containing <code>{ up, down, totalUp, totalDown }</code> bytes.</li>
+        <li><code>status</code> — Broadcasts <code>disconnected</code>, <code>connecting</code>, or <code>connected</code>, plus health and failure state.</li>
+        <li><code>logs</code> — Streamed stdout/stderr lines with secret redaction applied.</li>
       </ul>
 
       <h2 id="state-locking">State Synchronization & Mutexes</h2>
@@ -168,7 +168,7 @@ window.DOCS_PAGES["architecture/core-supervision"] = {
   category: "Architecture",
   title: "Core Supervision & Stopfile Protocol",
   featureBadge: "Lifecycle",
-  lead: "Deep dive into Kage's zero-orphan daemon supervisor and the file-based handshake protocol that guarantees clean process termination.",
+  lead: "Deep dive into Waymark's zero-orphan daemon supervisor and the file-based handshake protocol that guarantees clean process termination.",
   toc: [
     { id: "orphan-problem", label: "The Orphan Process Risk" },
     { id: "stopfile-handshake", label: "The .stop Handshake Protocol" },
@@ -185,7 +185,7 @@ window.DOCS_PAGES["architecture/core-supervision"] = {
 
       <h2 id="stopfile-handshake">The .stop Handshake Protocol</h2>
       <p>
-        Kage VPN solves this via a robust, file-based stopfile protocol implemented between Rust and <code>scripts/helper.sh</code>:
+        Waymark VPN solves this via a robust, file-based stopfile protocol implemented between Rust and <code>src-tauri/src/runner/helper.sh</code>:
       </p>
     </div>
 
@@ -206,7 +206,7 @@ window.DOCS_PAGES["architecture/core-supervision"] = {
           <div class="step-title">Stopfile Signal Generation</div>
         </div>
         <div class="step-body">
-          <p>When disconnecting or quitting, Kage touches a sentinel file named <code>singbox.stop</code> in the runtime directory and sends <code>SIGTERM</code>.</p>
+          <p>When disconnecting or quitting, Waymark touches a sentinel file named <code>singbox.stop</code> in the runtime directory and sends <code>SIGTERM</code>.</p>
         </div>
       </div>
 
@@ -247,7 +247,7 @@ window.DOCS_PAGES["architecture/tun-pfctl"] = {
   category: "Architecture",
   title: "TUN Interface & macOS pfctl Routing",
   featureBadge: "Kernel Networking",
-  lead: "Learn how Kage creates the virtual utun device, installs system gateway overrides, and enforces packet filter anchors for zero-leak security.",
+  lead: "Learn how Waymark creates the virtual utun device, installs system gateway overrides, and enforces packet filter anchors for zero-leak security.",
   toc: [
     { id: "utun-allocation", label: "Virtual utun Allocation" },
     { id: "route-table-manipulation", label: "Default Gateway Overrides" },
@@ -263,7 +263,7 @@ window.DOCS_PAGES["architecture/tun-pfctl"] = {
 
       <h2 id="route-table-manipulation">Default Gateway Overrides</h2>
       <p>
-        Instead of modifying the primary default gateway (which could break physical link renegotiation when switching Wi-Fi networks), Kage utilizes a dual subnet mask technique:
+        Instead of modifying the primary default gateway (which could break physical link renegotiation when switching Wi-Fi networks), Waymark utilizes a dual subnet mask technique:
       </p>
     </div>
 
@@ -283,7 +283,7 @@ route add -net 128.0.0.0/1 -interface utun3</code></pre>
 
       <h2 id="pfctl-anchor-rules">pfctl Anchor Rules</h2>
       <p>
-        When the Kill Switch puts its block up, the root helper loads these rules into the <code>com.apple/250.KageVPN</code> anchor (server and addresses are examples):
+        When the Kill Switch puts its block up, the root helper loads these rules into the <code>com.apple/250.WaymarkVPN</code> anchor (server and addresses are examples):
       </p>
     </div>
 
@@ -314,7 +314,7 @@ window.DOCS_PAGES["architecture/clash-ring-buffer"] = {
   category: "Architecture",
   title: "Clash API & Ring Buffer Telemetry",
   featureBadge: "Real-time Metrics",
-  lead: "Explore how Kage queries sing-box's built-in Clash REST API and manages an in-memory ring buffer to provide instant connection telemetry without eating CPU.", 
+  lead: "Explore how Waymark queries sing-box's built-in Clash REST API and manages an in-memory ring buffer to provide instant connection telemetry without eating CPU.", 
   toc: [
     { id: "clash-api-socket", label: "Clash REST API Socket" },
     { id: "circular-buffer", label: "Traffic Ring Buffer" },
@@ -324,7 +324,7 @@ window.DOCS_PAGES["architecture/clash-ring-buffer"] = {
     <div class="docs-prose">
       <h2 id="clash-api-socket">Clash REST API Socket</h2>
       <p>
-        sing-box integrates Clash API compatibility. When launched by Kage, it starts a local REST endpoint on <code>127.0.0.1:9090</code> secured with an ephemeral bearer token generated at runtime.
+        sing-box integrates Clash API compatibility. When launched by Waymark, it starts a local REST endpoint on <code>127.0.0.1:9090</code> secured with an ephemeral bearer token generated at runtime.
       </p>
       <ul>
         <li><code>GET /traffic</code> — Realtime byte streams (1 Hz broadcast).</li>
@@ -359,7 +359,7 @@ window.DOCS_PAGES["architecture/config-pipeline"] = {
     <div class="docs-prose">
       <h2 id="pipeline-phases">Compiler Pipeline Phases</h2>
       <p>
-        Generating an invalid configuration file can cause sing-box to crash on startup. Kage uses a three-stage compilation pipeline before any process is executed:
+        Generating an invalid configuration file can cause sing-box to crash on startup. Waymark uses a three-stage compilation pipeline before any process is executed:
       </p>
     </div>
 
@@ -401,7 +401,7 @@ window.DOCS_PAGES["architecture/privacy-redaction"] = {
   category: "Architecture",
   title: "Secret Redaction & Diagnostic Privacy",
   featureBadge: "Security",
-  lead: "Explore Kage's privacy sanitization engine that prevents passwords, secret UUIDs, private keys, and server IPs from ever leaking into diagnostic logs.", 
+  lead: "Explore Waymark's privacy sanitization engine that prevents passwords, secret UUIDs, private keys, and server IPs from ever leaking into diagnostic logs.", 
   toc: [
     { id: "privacy-commitment", label: "Privacy Commitment" },
     { id: "redaction-filters", label: "Redaction Filters & Regex" },
@@ -467,7 +467,7 @@ mod apps;</code></pre>
           <thead><tr><th>Area</th><th>macOS</th><th>Windows</th></tr></thead>
           <tbody>
             <tr><td>Running sing-box (Proxy Only)</td><td><code>supervisor.sh</code> watches the app and the stop file</td><td>Hidden child in a Job Object that dies with the app; a watcher thread handles the stop file</td></tr>
-            <tr><td>TUN mode</td><td>Root helper or launchd service, <code>utun</code></td><td>Not yet (phase 2: a helper service over a named pipe, Wintun)</td></tr>
+            <tr><td>TUN mode</td><td>Root helper or launchd service, <code>utun</code></td><td>Helper service (<code>WaymarkHelper</code>) over a named pipe (<code>\\\\.\\pipe\\com.apzur.waymark.helper</code>), Wintun</td></tr>
             <tr><td>Kill switch</td><td><code>pfctl</code> anchor</td><td>Not yet (phase 3: WFP filters)</td></tr>
             <tr><td>System proxy</td><td><code>networksetup</code> per network service</td><td>Per-user WinINet registry values</td></tr>
             <tr><td>Engine archive</td><td><code>darwin-*.tar.gz</code>, <code>sing-box</code></td><td><code>windows-amd64.zip</code>, <code>sing-box.exe</code></td></tr>
@@ -475,7 +475,7 @@ mod apps;</code></pre>
             <tr><td>Installed apps</td><td><code>.app</code> bundles, <code>sips</code> icons</td><td>Uninstall registry entries, icons from the <code>.exe</code>; an app is its program's folder</td></tr>
             <tr><td>Window</td><td>Overlay title bar with the traffic lights, vibrancy</td><td>No title bar; the app draws minimize, maximize and close; Mica (<code>tauri.windows.conf.json</code>)</td></tr>
             <tr><td>Tray</td><td>Template icon recoloured by macOS, popover below the menu bar</td><td>Icon tinted for the taskbar theme, popover above the taskbar</td></tr>
-            <tr><td>Second launch, links</td><td>Handled by macOS</td><td><code>tauri-plugin-single-instance</code> forwards <code>kagevpn://</code> links</td></tr>
+            <tr><td>Second launch, links</td><td>Handled by macOS</td><td><code>tauri-plugin-single-instance</code> forwards <code>waymarkvpn://</code> links</td></tr>
           </tbody>
         </table>
       </div>
@@ -484,10 +484,10 @@ mod apps;</code></pre>
       <p>The <code>platform()</code> command returns the OS and what works there (<code>tun</code>, <code>killSwitch</code>, <code>rootService</code>, <code>systemProxy</code>, <code>appNap</code>, <code>speedInTray</code>). The front end keeps it in <code>platform.svelte.ts</code>, which also gives the words to use (<em>Mac</em> or <em>PC</em>, <em>menu bar</em> or <em>system tray</em>, <kbd>⌘</kbd> or <kbd>Ctrl</kbd>). Controls for missing features are hidden rather than shown broken, and the backend agrees: <code>Store::mode()</code> answers Proxy Only where there is no TUN mode, so a restored backup set to TUN still connects.</p>
 
       <h2 id="system-proxy-win">System Proxy on Windows</h2>
-      <p>Kage saves <code>ProxyEnable</code>, <code>ProxyServer</code>, <code>ProxyOverride</code> and <code>AutoConfigURL</code> from <code>HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings</code>, writes its own, and tells running programs with <code>InternetSetOptionW</code>. They are put back on disconnect; by the runner's watcher if sing-box dies; by a guard process (the same program started with <code>--restore-proxy-after</code>) if the app itself dies; and at the next launch otherwise. Only values that still point at Kage are put back.</p>
+      <p>Waymark saves <code>ProxyEnable</code>, <code>ProxyServer</code>, <code>ProxyOverride</code> and <code>AutoConfigURL</code> from <code>HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings</code>, writes its own, and tells running programs with <code>InternetSetOptionW</code>. They are put back on disconnect; by the runner's watcher if sing-box dies; by a guard process (the same program started with <code>--restore-proxy-after</code>) if the app itself dies; and at the next launch otherwise. Only values that still point at Waymark are put back.</p>
 
       <h2 id="phases">What Comes Next</h2>
-      <p>Phase 2 adds TUN mode through a helper service installed once with UAC. The app talks to it over a named pipe only the installing user can open; the service runs a checked copy of the engine from a folder only administrators can write, and validates the configuration it is sent. Phase 3 adds a WFP kill switch owned by that service.</p>
+      <p>Phase 2 (TUN mode through the <code>WaymarkHelper</code> service installed once with UAC) is now built and enabled on Windows. Phase 3 adds a WFP kill switch owned by that service.</p>
     </div>
   `
 };

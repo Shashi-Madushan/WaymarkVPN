@@ -33,18 +33,18 @@ fn ipv6_ranges_are_left_out_and_repeats_are_dropped() {
 }
 
 #[test]
-fn kage_points_windows_at_the_local_proxy_and_knows_its_own_values() {
-    let values = kage_values(2081, &list(&["localhost"]));
+fn waymark_points_windows_at_the_local_proxy_and_knows_its_own_values() {
+    let values = waymark_values(2081, &list(&["localhost"]));
     assert_eq!(values.proxy_enable, Some(1));
     assert_eq!(values.proxy_server.as_deref(), Some("127.0.0.1:2081"));
     assert_eq!(values.proxy_override.as_deref(), Some("localhost;<local>"));
     assert_eq!(values.auto_config_url, None);
-    assert!(still_kage(&values, 2081));
-    assert!(!still_kage(&values, 2080));
+    assert!(still_waymark(&values, 2081));
+    assert!(!still_waymark(&values, 2080));
     let changed = Values { proxy_server: Some("proxy.corp.example:8080".into()), ..values.clone() };
-    assert!(!still_kage(&changed, 2081));
+    assert!(!still_waymark(&changed, 2081));
     let off = Values { proxy_enable: Some(0), ..values };
-    assert!(!still_kage(&off, 2081));
+    assert!(!still_waymark(&off, 2081));
 }
 
 #[test]

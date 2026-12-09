@@ -1,5 +1,5 @@
 /**
- * Kage VPN docs — router, rendering, search, TOC scrollspy, theme, drawer.
+ * Waymark VPN docs — router, rendering, search, TOC scrollspy, theme, drawer.
  * Routes: #/<category>/<page> with an optional ?s=<section-id>.
  */
 (function () {
@@ -9,13 +9,22 @@
   // Width and height of each picture (scaled to 1600 wide), so the page does not jump as they load.
   // Keep in step with scripts/screenshots/capture.mjs.
   var IMAGE_SIZES = {
-    'home.png': [1600, 972], 'home-dark.png': [1600, 1111], 'home-cap-offer.png': [1600, 1111], 'welcome.png': [1600, 1111],
-    'tour-apps.png': [1600, 1111], 'servers.png': [1600, 1041], 'connections.png': [1600, 1041],
-    'connections-apps.png': [1600, 1041], 'logs.png': [1600, 1041], 'routing.png': [1600, 1158],
-    'routing-lists.png': [1600, 1274], 'apps.png': [1600, 1158], 'app-cap-editor.png': [1600, 1158],
-    'diagnostics.png': [1600, 1158], 'engine.png': [1600, 1158], 'settings.png': [1600, 1390],
-    'settings-usage.png': [1600, 1390], 'usage.png': [1600, 1483], 'menu-bar-popover.png': [640, 1100]
+    'home.png': [1600, 972], 'home-dark.png': [1600, 972], 'downloads.png': [1600, 972],
+    'home-cap-offer.png': [1600, 1111], 'welcome.png': [1600, 1111], 'tour-apps.png': [1600, 1111],
+    'servers.png': [1600, 1041], 'connections.png': [1600, 1041], 'connections-apps.png': [1600, 1041],
+    'logs.png': [1600, 1041], 'routing.png': [1600, 1158], 'routing-lists.png': [1600, 1274],
+    'apps.png': [1600, 1158], 'app-cap-editor.png': [1600, 1158], 'diagnostics.png': [1600, 1158],
+    'engine.png': [1600, 1158], 'settings.png': [1600, 1390], 'settings-usage.png': [1600, 1390],
+    'usage.png': [1600, 1483], 'menu-bar-popover.png': [560, 972]
   };
+  function imageSize(src) {
+    var file = src.split('/').pop().replace(/-dark\.png$/, '.png');
+    return IMAGE_SIZES[file] || null;
+  }
+  function themeSrcs(src) {
+    var light = src.replace(/-dark\.png$/, '.png');
+    return { light: light, dark: light.replace(/\.png$/, '-dark.png') };
+  }
 
   var nav = window.DOCS_NAVIGATION || [];
   var pages = window.DOCS_PAGES || {};
@@ -37,7 +46,7 @@
     var b = e.target.closest('button[data-os]');
     if (!b || b.getAttribute('data-os') === currentOs()) return;
     document.documentElement.setAttribute('data-os', b.getAttribute('data-os'));
-    store('kage-docs-os', b.getAttribute('data-os'));
+    store('waymark-docs-os', b.getAttribute('data-os'));
     syncOsSwitch();
     index = null;
     renderSidebar();
@@ -60,22 +69,44 @@
   }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 
-  // ---- Theme ----
+  // ---- Theme & image skeletons ----
   function isDark() {
     var t = document.documentElement.getAttribute('data-theme');
     return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
+  function setFrameImage(frame, img, nextSrc) {
+    if (!img || !nextSrc) return;
+    if (img.getAttribute('src') === nextSrc && img.complete && img.naturalWidth > 0) {
+      if (frame) frame.classList.remove('is-loading');
+      return;
+    }
+    if (frame) frame.classList.add('is-loading');
+    img.src = nextSrc;
+    if (img.complete && img.naturalWidth > 0 && frame) {
+      frame.classList.remove('is-loading');
+    }
+  }
   function syncThemeImages() {
+    var dark = isDark();
     document.querySelectorAll('img[data-dark]').forEach(function (img) {
-      img.src = isDark() ? img.getAttribute('data-dark') : img.getAttribute('data-light');
+      var next = dark ? img.getAttribute('data-dark') : img.getAttribute('data-light');
+      setFrameImage(img.closest('.shot-frame'), img, next);
     });
   }
   $('theme-btn').addEventListener('click', function () {
     var next = isDark() ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    store('kage-docs-theme', next);
+    store('waymark-docs-theme', next);
     syncThemeImages();
   });
+  if (window.matchMedia) {
+    var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (darkMq.addEventListener) {
+      darkMq.addEventListener('change', function () {
+        if (!document.documentElement.getAttribute('data-theme')) syncThemeImages();
+      });
+    }
+  }
 
   // ---- Sidebar (rendered once; active state toggled) ----
   var COLLAPSED = { 'Architecture': 1, 'Developer Guide': 1, 'Protocol Reference': 1 };
@@ -123,15 +154,59 @@
 
   // ---- Article ----
   function figure(h) {
-    var file = h.src.split('/').pop();
-    var size = IMAGE_SIZES[file];
+    var pair = themeSrcs(h.src);
+    var file = pair.light.split('/').pop();
+    var size = imageSize(pair.light);
     var dims = size ? ' width="' + size[0] + '" height="' + size[1] + '"' : '';
-    var dark = file === 'home.png' ? ' data-light="' + esc(h.src) + '" data-dark="' + esc(h.src.replace('home.png', 'home-dark.png')) + '"' : '';
-    var src = dark && isDark() ? h.src.replace('home.png', 'home-dark.png') : h.src;
-    return '<figure class="shot' + (file === 'menu-bar-popover.png' ? ' narrow' : '') + '"><img src="' + esc(src) + '"' + dims + dark +
+    var ratio = size ? ' style="aspect-ratio: ' + size[0] + ' / ' + size[1] + ';"' : '';
+    var src = isDark() ? pair.dark : pair.light;
+    return '<figure class="shot' + (file === 'menu-bar-popover.png' ? ' narrow' : '') + '">' +
+      '<div class="shot-frame is-loading"' + ratio + '>' +
+      '<div class="shot-skeleton" aria-hidden="true"></div>' +
+      '<img src="' + esc(src) + '"' + dims + ' data-light="' + esc(pair.light) + '" data-dark="' + esc(pair.dark) + '"' +
       ' alt="' + esc(h.alt || '') + '" decoding="async">' +
+      '</div>' +
       // Pictures are of the macOS app; the Windows window has the same pages with its own title bar.
       '<figcaption class="os-win">Shown on macOS. On Windows the window and pages are the same, with minimize, maximize and close at the top right.</figcaption></figure>';
+  }
+
+  function enhanceShots() {
+    var dark = isDark();
+    article.querySelectorAll('.shot img').forEach(function (img) {
+      var rawSrc = img.getAttribute('src') || '';
+      var pair = themeSrcs(rawSrc);
+      var file = pair.light.split('/').pop();
+      var size = imageSize(pair.light);
+      if (size && !img.hasAttribute('width')) {
+        img.setAttribute('width', size[0]);
+        img.setAttribute('height', size[1]);
+      }
+      if (!img.hasAttribute('data-light')) img.setAttribute('data-light', pair.light);
+      if (!img.hasAttribute('data-dark')) img.setAttribute('data-dark', pair.dark);
+      var figureEl = img.closest('.shot');
+      if (figureEl && file === 'menu-bar-popover.png') figureEl.classList.add('narrow');
+
+      var frame = img.closest('.shot-frame');
+      if (!frame) {
+        frame = document.createElement('div');
+        frame.className = 'shot-frame is-loading';
+        if (size) frame.style.aspectRatio = size[0] + ' / ' + size[1];
+        var skeleton = document.createElement('div');
+        skeleton.className = 'shot-skeleton';
+        skeleton.setAttribute('aria-hidden', 'true');
+        img.parentNode.insertBefore(frame, img);
+        frame.appendChild(skeleton);
+        frame.appendChild(img);
+      }
+
+      if (!img.dataset.skeletonBound) {
+        img.dataset.skeletonBound = '1';
+        var done = function () { frame.classList.remove('is-loading'); };
+        img.addEventListener('load', done);
+        img.addEventListener('error', done);
+      }
+      setFrameImage(frame, img, dark ? img.getAttribute('data-dark') : img.getAttribute('data-light'));
+    });
   }
 
   function renderPage(slug, section) {
@@ -146,7 +221,7 @@
     markActive(page ? slug : '');
 
     if (!page) {
-      document.title = 'Page not found — Kage VPN Docs';
+      document.title = 'Page not found — Waymark VPN Docs';
       article.innerHTML = '<div class="not-found"><h1 tabindex="-1">Page not found</h1>' +
         '<p class="lead">That page doesn’t exist or has moved.</p><a class="btn-primary" href="#/' + DEFAULT_SLUG + '">Go to the overview</a></div>';
       renderToc([]);
@@ -154,7 +229,7 @@
       return;
     }
 
-    document.title = page.title + ' — Kage VPN Docs';
+    document.title = page.title + ' — Waymark VPN Docs';
     var toc = (page.toc || []).filter(forOs);
     var html = '<header><h1 tabindex="-1">' + esc(page.title) + '</h1>' +
       (page.lead ? '<p class="lead">' + page.lead + '</p>' : '') + '</header>';
@@ -168,11 +243,7 @@
         (next ? '<a class="pagination-card next" href="#/' + esc(next.slug) + '"><span class="pagination-label">Next</span><span class="pagination-title">' + esc(next.title) + '</span></a>' : '') + '</nav>';
     }
     article.innerHTML = html;
-    // Pictures placed inside a page's text get the same sizes as the one at the top.
-    article.querySelectorAll('.shot img:not([width])').forEach(function (img) {
-      var size = IMAGE_SIZES[img.getAttribute('src').split('/').pop()];
-      if (size) { img.setAttribute('width', size[0]); img.setAttribute('height', size[1]); }
-    });
+    enhanceShots();
 
     renderToc(toc);
     initSpy();

@@ -2,7 +2,7 @@ import { app } from './app.svelte';
 import { releaseNotes } from './releaseNotes';
 import { compareVersions } from './version';
 
-const KEY = 'kage-vpn.whats-new-seen';
+const KEY = 'waymark-vpn.whats-new-seen';
 
 function read(): string | null {
 	try {

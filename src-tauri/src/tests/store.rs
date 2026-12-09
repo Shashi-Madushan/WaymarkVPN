@@ -277,7 +277,7 @@ fn a_file_that_is_not_a_data_file_at_all_is_still_set_aside() {
 
 #[test]
 fn removing_several_servers_keeps_a_valid_selection() {
-    let dir = std::env::temp_dir().join(format!("kage-store-remove-many-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("waymark-store-remove-many-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut store = Store::load(dir.join("data.json"));
     store.add_many(crate::profile::parse_many("trojan://a@a.example.com:443#A\ntrojan://b@b.example.com:443#B\ntrojan://c@c.example.com:443#C").0).unwrap();

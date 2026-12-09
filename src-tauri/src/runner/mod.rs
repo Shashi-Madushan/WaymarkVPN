@@ -187,7 +187,7 @@ fn spawn_plain(args: &[String]) -> Result<u32> {
     Ok(child.id())
 }
 
-const ADMIN_PROMPT: &str = "Kage needs administrator access to create the VPN tunnel. Install the VPN service in Settings to avoid being asked each time you open the app.";
+const ADMIN_PROMPT: &str = "Waymark needs administrator access to create the VPN tunnel. Install the VPN service in Settings to avoid being asked each time you open the app.";
 
 /// SHA-256 of the engine file as lower-case hex, read off the async runtime.
 pub(crate) async fn digest_of(binary: &Path) -> Result<String> {

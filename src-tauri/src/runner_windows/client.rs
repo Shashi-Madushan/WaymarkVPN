@@ -58,7 +58,7 @@ fn connect(cancel: &AtomicBool) -> Result<File> {
                 let _ = error;
                 std::thread::sleep(Duration::from_millis(200));
             }
-            Err(error) => return Err(AppError::Launch(format!("could not reach the Kage helper service: {error}"))),
+            Err(error) => return Err(AppError::Launch(format!("could not reach the Waymark helper service: {error}"))),
         }
     }
 }
@@ -69,10 +69,10 @@ fn ask(pipe: &mut File, request: &Request) -> Result<Reply> {
     pipe.write_all(line.as_bytes())?;
     let mut answer = String::new();
     BufReader::new(&*pipe).read_line(&mut answer)?;
-    let reply: Reply = serde_json::from_str(answer.trim()).map_err(|_| AppError::Launch("the Kage helper service sent an unreadable answer".into()))?;
+    let reply: Reply = serde_json::from_str(answer.trim()).map_err(|_| AppError::Launch("the Waymark helper service sent an unreadable answer".into()))?;
     if reply.ok {
         Ok(reply)
     } else {
-        Err(AppError::Launch(reply.error.unwrap_or_else(|| "the Kage helper service refused the request".into())))
+        Err(AppError::Launch(reply.error.unwrap_or_else(|| "the Waymark helper service refused the request".into())))
     }
 }

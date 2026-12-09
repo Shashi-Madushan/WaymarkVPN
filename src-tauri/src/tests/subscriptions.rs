@@ -92,7 +92,7 @@ fn servers(hosts: &[&str]) -> Vec<Profile> {
 }
 
 fn fresh_store(label: &str) -> (Store, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(format!("kage-subs-{label}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("waymark-subs-{label}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     (Store::load(dir.join("data.json")), dir)

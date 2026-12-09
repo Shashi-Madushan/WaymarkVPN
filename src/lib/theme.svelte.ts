@@ -2,7 +2,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
-const KEY = 'kage-vpn.theme';
+const KEY = 'waymark-vpn.theme';
 
 function read(): ThemeMode {
 	try {

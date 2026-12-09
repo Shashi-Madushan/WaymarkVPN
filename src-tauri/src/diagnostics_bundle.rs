@@ -93,7 +93,7 @@ pub fn summary(material: &Material) -> String {
 pub fn build(material: &Material) -> Result<Vec<u8>> {
     let config = material.config.as_deref().map(|c| clean_config(c, material)).unwrap_or_else(|| "[no configuration yet]".into());
     let files: [(&str, String); 5] = [
-        ("README.txt", "Kage diagnostics. Server addresses, passwords, keys, user IDs, subscription links, the sites your connections went to and your home folder are replaced with placeholders. Nothing was sent anywhere; this file only exists on your device.\n".into()),
+        ("README.txt", "Waymark diagnostics. Server addresses, passwords, keys, user IDs, subscription links, the sites your connections went to and your home folder are replaced with placeholders. Nothing was sent anywhere; this file only exists on your device.\n".into()),
         ("summary.txt", summary(material)),
         ("app.log", clean(&material.app_log, material)),
         ("sing-box.log", clean(&hide_destinations(&tail(&material.singbox_log, LOG_TAIL_LINES)), material)),
@@ -225,7 +225,7 @@ fn home_dir() -> Option<String> {
     }
 }
 
-/// Writes the bundle to the user's Downloads folder as `kage-diagnostics-<time>.zip`.
+/// Writes the bundle to the user's Downloads folder as `waymark-diagnostics-<time>.zip`.
 #[tauri::command(async)]
 pub fn diagnostics_export(app: tauri::AppHandle, state: State<AppState>) -> Result<Exported> {
     use tauri::Manager;
@@ -234,7 +234,7 @@ pub fn diagnostics_export(app: tauri::AppHandle, state: State<AppState>) -> Resu
     let dir = app.path().download_dir().map_err(|e| AppError::Launch(e.to_string()))?;
     std::fs::create_dir_all(&dir)?;
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
-    let path = dir.join(format!("kage-diagnostics-{stamp}.zip"));
+    let path = dir.join(format!("waymark-diagnostics-{stamp}.zip"));
     crate::fsutil::write_private_atomic(&path, &bytes)?;
     #[cfg(windows)]
     {

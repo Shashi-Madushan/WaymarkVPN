@@ -20,7 +20,7 @@ pub fn adopt_legacy_dir(new_dir: &Path, legacy_dirs: &[PathBuf]) -> io::Result<b
 
 /// Where the root helper keeps what only root may change; created by the helper itself.
 #[cfg(not(windows))]
-pub const ROOT_RUN_DIR: &str = "/var/run/com.apzur.kage";
+pub const ROOT_RUN_DIR: &str = "/var/run/com.apzur.waymark";
 const STDERR_LOG: &str = "sing-box.stderr.log";
 
 #[derive(Clone)]
@@ -146,7 +146,7 @@ impl AppPaths {
         self.data_dir.join("child.pid")
     }
 
-    /// The proxy settings Kage saved before setting the system proxy; see `sysproxy`.
+    /// The proxy settings Waymark saved before setting the system proxy; see `sysproxy`.
     pub fn system_proxy_snapshot(&self) -> PathBuf {
         self.data_dir.join("system-proxy-saved.json")
     }

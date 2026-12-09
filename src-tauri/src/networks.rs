@@ -170,7 +170,7 @@ fn question(name: &str) -> Option<String> {
     use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONQUESTION, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO};
     let wide = |text: &str| text.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
     let text = wide(&format!("New network: {name}.\n\nConnect the VPN whenever you are on it? You can change this in Settings, Networks."));
-    let title = wide("Kage");
+    let title = wide("Waymark");
     // SAFETY: both strings are NUL-terminated and outlive the call; no owner window is needed.
     let answer = unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_TOPMOST | MB_SETFOREGROUND) };
     Some(if answer == IDYES { "Connect".into() } else { "Ignore".into() })
@@ -181,7 +181,7 @@ fn question(name: &str) -> Option<String> {
 fn question(name: &str) -> Option<String> {
     let name: String = name.chars().filter(|c| !matches!(c, '"' | '\\')).collect();
     let script = format!(
-        "display dialog \"New network: {name}. Connect the VPN whenever you are on it? You can change this in Settings, Networks.\" with title \"Kage\" buttons {{\"Ignore\", \"Connect\"}} default button \"Connect\" giving up after {ASK_SECONDS}"
+        "display dialog \"New network: {name}. Connect the VPN whenever you are on it? You can change this in Settings, Networks.\" with title \"Waymark\" buttons {{\"Ignore\", \"Connect\"}} default button \"Connect\" giving up after {ASK_SECONDS}"
     );
     let text = run("/usr/bin/osascript", &["-e", &script])?;
     let returned = text.split("button returned:").nth(1)?;

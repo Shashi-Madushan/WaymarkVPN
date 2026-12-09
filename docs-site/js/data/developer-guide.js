@@ -1,5 +1,5 @@
 /**
- * Kage VPN Documentation — Developer Guide Pages
+ * Waymark VPN Documentation — Developer Guide Pages
  */
 window.DOCS_PAGES = window.DOCS_PAGES || {};
 
@@ -7,7 +7,7 @@ window.DOCS_PAGES["developer-guide/local-setup"] = {
   category: "Developer Guide",
   title: "Local Development Setup",
   featureBadge: "Environment",
-  lead: "Set up your <span class='os-mac'>macOS</span><span class='os-win'>Windows</span> development workstation to compile, run, debug, and package Kage VPN from source code.",
+  lead: "Set up your <span class='os-mac'>macOS</span><span class='os-win'>Windows</span> development workstation to compile, run, debug, and package Waymark VPN from source code.",
   toc: [
     { id: "prerequisites", label: "Prerequisites & Toolchain" },
     { id: "clone-repo", label: "Cloning & Installing Dependencies" },
@@ -18,7 +18,7 @@ window.DOCS_PAGES["developer-guide/local-setup"] = {
     <div class="docs-prose">
       <h2 id="prerequisites">Prerequisites & Toolchain</h2>
       <p>
-        Building Kage VPN requires <span class="os-mac">macOS (Intel or Apple Silicon)</span><span class="os-win">Windows 10 or 11 (x64)</span> with the following developer dependencies:
+        Building Waymark VPN requires <span class="os-mac">macOS (Intel or Apple Silicon)</span><span class="os-win">Windows 10 or 11 (x64)</span> with the following developer dependencies:
       </p>
       <ul>
         <li class="os-mac"><strong>Xcode Command Line Tools:</strong> <code>xcode-select --install</code></li>
@@ -35,11 +35,11 @@ window.DOCS_PAGES["developer-guide/local-setup"] = {
     <div class="code-block-container">
       <div class="code-header">
         <span class="code-lang-label">bash</span>
-        <button class="btn-copy-code" data-code="git clone https://github.com/Shashi-Madushan/KageVPN.git&#10;cd KageVPN&#10;npm install">Copy</button>
+        <button class="btn-copy-code" data-code="git clone https://github.com/Shashi-Madushan/WaymarkVPN.git&#10;cd WaymarkVPN&#10;npm install">Copy</button>
       </div>
       <pre><code># Clone repository
-git clone https://github.com/Shashi-Madushan/KageVPN.git
-cd KageVPN
+git clone https://github.com/Shashi-Madushan/WaymarkVPN.git
+cd WaymarkVPN
 
 # Install frontend JavaScript & Vite dependencies
 npm install</code></pre>
@@ -89,7 +89,7 @@ npm install</code></pre>
 
     <div class="docs-prose">
       <p class="os-mac">The app is placed in <code>src-tauri/target/release/bundle/macos/</code>. Releases are built as one universal app (Apple Silicon and Intel) by <code>npm run release</code>; see <a href="#/developer-guide/releasing">Releasing &amp; Signing</a>.</p>
-      <p class="os-win">The installer is <code>src-tauri\\target\\release\\bundle\\nsis\\Kage_&lt;version&gt;_x64-setup.exe</code>. The full test checklist for Windows is in <code>docs/WINDOWS.md</code>.</p>
+      <p class="os-win">The installer is <code>src-tauri\\target\\release\\bundle\\nsis\\Waymark_&lt;version&gt;_x64-setup.exe</code>. The full test checklist for Windows is in <code>docs/WINDOWS.md</code>.</p>
       <h3>Checking Windows code from a Mac</h3>
       <p>The Windows files compile on a Mac with the GNU toolchain, which catches type and <code>cfg</code> mistakes without a Windows PC (nothing runs): <code>brew install mingw-w64</code>, <code>rustup target add x86_64-pc-windows-gnu</code>, then <code>npm run check:windows</code>.</p>
     </div>
@@ -100,7 +100,7 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
   category: "Developer Guide",
   title: "Svelte 5 Frontend Architecture",
   featureBadge: "Svelte 5 Runes",
-  lead: "Understand the reactive architecture powering Kage's GUI, utilizing modern Svelte 5 runes ($state, $derived, $effect) and modular components.",
+  lead: "Understand the reactive architecture powering Waymark's GUI, utilizing modern Svelte 5 runes ($state, $derived, $effect) and modular components.",
   toc: [
     { id: "runes-paradigm", label: "Svelte 5 Runes Paradigm" },
     { id: "component-hierarchy", label: "Component Hierarchy" },
@@ -110,7 +110,7 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
     <div class="docs-prose">
       <h2 id="runes-paradigm">Svelte 5 Runes Paradigm</h2>
       <p>
-        Kage VPN is built on Svelte 5, taking full advantage of fine-grained signal reactivity via runes:
+        Waymark VPN is built on Svelte 5, taking full advantage of fine-grained signal reactivity via runes:
       </p>
       <ul>
         <li><code>$state()</code>: Manages mutable component state (e.g., active server, connection status, selected tab).</li>
@@ -130,24 +130,29 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
           </thead>
           <tbody>
             <tr>
-              <td><code>Navbar</code> / <code>TabBar</code></td>
-              <td><code>src/lib/components/</code></td>
-              <td>Top navigation switching between Servers, Routing, Connections, Diagnostics, Settings.</td>
+              <td><code>Sidebar</code></td>
+              <td><code>src/lib/components/Sidebar.svelte</code></td>
+              <td>Left navigation rail switching between Home, Servers, Data usage, Routing, Diagnostics, App controls, Connections, Engine, Logs, and Settings.</td>
             </tr>
             <tr>
-              <td><code>ServerCard</code></td>
-              <td><code>src/lib/components/</code></td>
-              <td>Displays server protocol tag, ping status badge, menu dropdown, and quick connect.</td>
+              <td><code>HomePage</code></td>
+              <td><code>src/lib/components/HomePage.svelte</code></td>
+              <td>Main dashboard with mascot connect control, live traffic graph, usage ring, and connection health.</td>
             </tr>
             <tr>
-              <td><code>TrafficChart</code></td>
-              <td><code>src/lib/components/</code></td>
-              <td>Realtime SVG/Canvas bandwidth visualizer reading 1 Hz Clash API ring buffer events.</td>
+              <td><code>ProfilesPage</code></td>
+              <td><code>src/lib/components/ProfilesPage.svelte</code></td>
+              <td>Server list grouped by region, latency sparklines, QR/subscription import, and editor dialogs.</td>
+            </tr>
+            <tr>
+              <td><code>DownloadsMenu</code></td>
+              <td><code>src/lib/components/DownloadsMenu.svelte</code></td>
+              <td>Title-bar downloads popover tracking engine and app update progress, cancel, and retry.</td>
             </tr>
             <tr>
               <td><code>PrivacyToggle</code></td>
-              <td><code>src/lib/components/</code></td>
-              <td>Masks/unmasks server addresses and sensitive IPs in diagnostics and logs view.</td>
+              <td><code>src/lib/components/PrivacyToggle.svelte</code></td>
+              <td>Masks/unmasks server addresses and sensitive IPs across Home and the tray popover.</td>
             </tr>
           </tbody>
         </table>
@@ -181,8 +186,8 @@ window.DOCS_PAGES["developer-guide/rust-backend"] = {
         <li><code>main.rs</code>: Tauri application builder, plugin registration, and window management.</li>
         <li><code>app_config.rs</code>: Central configuration constants, update public keys, and default paths.</li>
         <li><code>profile/</code>: Pluggable protocol registry and <code>ProtocolDef</code> trait implementations.</li>
-        <li><code>core/</code>: Process lifecycle management, ping tester, and Clash API client.</li>
-        <li><code>helper/</code>: Integration with <code>helper.sh</code> and root privilege handshakes.</li>
+        <li><code>core/</code>: Engine download, verification, and version management.</li>
+        <li><code>runner/</code> &amp; <code>runner_windows/</code>: macOS root helper / supervisor and Windows Job Object / helper service integration.</li>
         <li><code>health.rs</code>: Tunnel verification, the background health monitor, failure classification and connect preflight.</li>
         <li><code>crashlog.rs</code>: The <code>crashes.log</code> record of unexpected stops, shown in the app by the Crash log dialog.</li>
         <li><code>error.rs</code>: <code>AppError</code> and <code>ErrorInfo</code> (title, detail, suggested action) shown in the UI banner.</li>
@@ -197,12 +202,12 @@ window.DOCS_PAGES["developer-guide/rust-backend"] = {
     <div class="code-block-container">
       <div class="code-header">
         <span class="code-lang-label">rust</span>
-        <button class="btn-copy-code" data-code="pub const APP_ID: &str = &quot;com.apzur.kage&quot;;&#10;pub const APP_UPDATE_PUBKEY: &str = &quot;...&quot;;&#10;pub const DEFAULT_SOCKS_PORT: u16 = 2080;">Copy</button>
+        <button class="btn-copy-code" data-code="pub const APP_NAME: &str = &quot;Waymark&quot;;&#10;pub const APP_SLUG: &str = &quot;waymark-vpn&quot;;&#10;pub const BRAND_NAME: &str = &quot;Apzur&quot;;&#10;pub const APP_UPDATE_PUBKEY: Option<&str> = Some(&quot;...&quot;);">Copy</button>
       </div>
-      <pre><code>pub const APP_ID: &amp;str = "com.apzur.kage";
-pub const APP_UPDATE_PUBKEY: &amp;str = "RWTw9f...";
-pub const DEFAULT_SOCKS_PORT: u16 = 2080;
-pub const DEFAULT_CLASH_PORT: u16 = 9090;</code></pre>
+      <pre><code>pub const APP_NAME: &amp;str = "Waymark";
+pub const APP_SLUG: &amp;str = "waymark-vpn";
+pub const BRAND_NAME: &amp;str = "Apzur";
+pub const APP_UPDATE_PUBKEY: Option&lt;&amp;str&gt; = Some("...");</code></pre>
     </div>
 
     <div class="docs-prose">
@@ -229,7 +234,7 @@ window.DOCS_PAGES["developer-guide/adding-protocols"] = {
     <div class="docs-prose">
       <h2 id="trait-overview">The ProtocolDef Trait</h2>
       <p>
-        Each protocol in Kage is an isolated module in <code>src-tauri/src/profile/</code> implementing the <code>ProtocolDef</code> trait. The editor UI, subscription parser, validation, duplicate detection, and config generator are all generated dynamically from this trait!
+        Each protocol in Waymark is an isolated module in <code>src-tauri/src/profile/</code> implementing the <code>ProtocolDef</code> trait. The editor UI, subscription parser, validation, duplicate detection, and config generator are all generated dynamically from this trait!
       </p>
     </div>
 
@@ -286,7 +291,7 @@ window.DOCS_PAGES["developer-guide/releasing"] = {
     <div class="docs-prose">
       <h2 id="signing-keys">Private Signing Key Setup</h2>
       <p>
-        Kage VPN builds enforce end-to-end cryptographic verification: installed copies refuse any auto-update that is not signed by the designated Minisign private key matching <code>APP_UPDATE_PUBKEY</code> in <code>app_config.rs</code>.
+        Waymark VPN builds enforce end-to-end cryptographic verification: installed copies refuse any auto-update that is not signed by the designated Minisign private key matching <code>APP_UPDATE_PUBKEY</code> in <code>app_config.rs</code>.
       </p>
 
       <h2 id="release-script">The release.mjs Script</h2>
@@ -298,13 +303,13 @@ window.DOCS_PAGES["developer-guide/releasing"] = {
     <div class="code-block-container">
       <div class="code-header">
         <span class="code-lang-label">bash</span>
-        <button class="btn-copy-code" data-code="npm run release -- --version 0.2.0 --github shashimadushan/singbox-gui --notes &quot;Feature update&quot;">Copy</button>
+        <button class="btn-copy-code" data-code="npm run release -- --version 0.4.0 --github Shashi-Madushan/WaymarkVPN --notes &quot;Feature update&quot;">Copy</button>
       </div>
       <pre><code># 1. Build, sign and stage locally
-npm run release -- --version 0.2.0 --github shashimadushan/singbox-gui --notes "Feature update"
+npm run release -- --version 0.4.0 --github Shashi-Madushan/WaymarkVPN --notes "Feature update"
 
-# 2. Inspect release/0.2.0/, then publish
-npm run release -- --version 0.2.0 --github shashimadushan/singbox-gui --notes "Feature update" --skip-build --publish</code></pre>
+# 2. Inspect release/0.4.0/, then publish
+npm run release -- --version 0.4.0 --github Shashi-Madushan/WaymarkVPN --notes "Feature update" --skip-build --publish</code></pre>
     </div>
 
     <div class="docs-prose">
@@ -313,7 +318,7 @@ npm run release -- --version 0.2.0 --github shashimadushan/singbox-gui --notes "
         The script verifies that git working tree is clean, checks public key parity, signs the update file, writes <code>latest.json</code> manifest, and creates the GitHub release via <code>gh release create</code>.
       </p>
       <p class="os-mac">On a Mac it builds one universal app (<code>--target universal-apple-darwin</code>; run <code>rustup target add aarch64-apple-darwin x86_64-apple-darwin</code> once) and lists it in <code>latest.json</code> under both <code>darwin-aarch64</code> and <code>darwin-x86_64</code>.</p>
-      <p class="os-win">On Windows it builds the NSIS installer, signs it, stages <code>kage-vpn_&lt;version&gt;_windows-x86_64.setup.exe</code> and adds a <code>windows-x86_64</code> entry. There is no Keychain, so set <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code> first.</p>
+      <p class="os-win">On Windows it builds the NSIS installer, signs it, stages <code>waymark-vpn_&lt;version&gt;_windows-x86_64.setup.exe</code> and adds a <code>windows-x86_64</code> entry. There is no Keychain, so set <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code> first.</p>
       <p>Whichever OS releases a version second downloads the published <code>latest.json</code> first and keeps the other OS's entries, so one release serves Macs and PCs.</p>
     </div>
   `
@@ -359,7 +364,7 @@ window.DOCS_PAGES["developer-guide/testing"] = {
     <div class="docs-prose">
       <h2 id="conformance-suite">Protocol Conformance Suite</h2>
       <p>
-        The conformance suite in <code>tests/profile_conformance.rs</code> validates every registered protocol against <code>sing-box check</code>, ensuring zero syntactical bugs can reach users.
+        The conformance suite in <code>src-tauri/src/tests/profile_conformance.rs</code> validates every registered protocol against <code>sing-box check</code>, ensuring zero syntactical bugs can reach users.
       </p>
     </div>
   `

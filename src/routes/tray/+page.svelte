@@ -126,7 +126,7 @@
 
 <div class="popover" bind:this={popover}>
 	<header class="topbar">
-		<span class="brand">{app.info.name || 'Kage VPN'}</span>
+		<span class="brand">{app.info.name || 'Waymark VPN'}</span>
 		<button class="icon-btn close" onclick={() => api.hideTray()} aria-label="Close" title="Close (Esc)">
 			<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
 		</button>

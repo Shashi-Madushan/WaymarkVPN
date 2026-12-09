@@ -6,12 +6,12 @@ fn action(link: &str) -> Option<Action> {
 
 #[test]
 fn only_the_four_known_links_do_anything() {
-    assert_eq!(action("kagevpn://connect"), Some(Action::Connect));
-    assert_eq!(action("kagevpn://disconnect"), Some(Action::Disconnect));
-    assert_eq!(action("kagevpn://toggle"), Some(Action::Toggle));
-    assert_eq!(action("kagevpn://import?url=x"), Some(Action::Import));
-    assert_eq!(action("kagevpn://format"), None);
-    assert_eq!(action("kagevpn://"), None);
+    assert_eq!(action("waymarkvpn://connect"), Some(Action::Connect));
+    assert_eq!(action("waymarkvpn://disconnect"), Some(Action::Disconnect));
+    assert_eq!(action("waymarkvpn://toggle"), Some(Action::Toggle));
+    assert_eq!(action("waymarkvpn://import?url=x"), Some(Action::Import));
+    assert_eq!(action("waymarkvpn://format"), None);
+    assert_eq!(action("waymarkvpn://"), None);
     assert_eq!(action("https://connect"), None, "another scheme is not ours");
 }
 

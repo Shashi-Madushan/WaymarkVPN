@@ -4,8 +4,8 @@
 fn main() {
     #[cfg(windows)]
     if std::env::args().any(|a| a == "--service") {
-        let _ = kage_vpn_lib::run_service();
+        let _ = waymark_vpn_lib::run_service();
         return;
     }
-    kage_vpn_lib::run()
+    waymark_vpn_lib::run()
 }

@@ -1,5 +1,5 @@
 /**
- * Kage VPN Landing Page — editorial layout, synced light/dark theme toggle,
+ * Waymark VPN Landing Page — editorial layout, synced light/dark theme toggle,
  * interactive screen explorer, scroll reveals, terminal copy, and lightbox.
  */
 (function () {
@@ -11,9 +11,9 @@
     return;
   }
 
-  // Apply saved theme immediately (shared with docs.html via 'kage-docs-theme')
+  // Apply saved theme immediately (shared with docs.html via 'waymark-docs-theme')
   try {
-    var savedTheme = localStorage.getItem('kage-docs-theme');
+    var savedTheme = localStorage.getItem('waymark-docs-theme');
     if (savedTheme === 'light' || savedTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', savedTheme);
     }
@@ -24,7 +24,7 @@
     return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
 
-  var REPO_URL = 'https://github.com/Shashi-Madushan/KageVPN';
+  var REPO_URL = 'https://github.com/Shashi-Madushan/WaymarkVPN';
   var RELEASES_URL = REPO_URL + '/releases/latest';
   var ALL_RELEASES_URL = REPO_URL + '/releases';
   var ISSUES_URL = REPO_URL + '/issues';
@@ -57,37 +57,55 @@
     {
       label: 'Servers',
       src: 'assets/images/servers.png',
-      alt: 'Kage VPN Servers list grouped by region with latency sparklines',
+      darkSrc: 'assets/images/servers-dark.png',
+      w: 2752,
+      h: 1792,
+      alt: 'Waymark VPN Servers list grouped by region with latency sparklines',
       caption: 'Grouped by region with live latency sparklines, QR & subscription import, and automatic fastest-server failover.'
     },
     {
       label: 'App controls',
       src: 'assets/images/apps.png',
-      alt: 'Kage VPN App controls with VPN, Direct, and Block switches',
+      darkSrc: 'assets/images/apps-dark.png',
+      w: 2752,
+      h: 1992,
+      alt: 'Waymark VPN App controls with VPN, Direct, and Block switches',
       caption: 'Pick VPN, Direct, or Block for every installed Mac app—covering helper processes automatically—with per-app data caps.'
     },
     {
       label: 'Routing',
       src: 'assets/images/routing.png',
-      alt: 'Kage VPN Routing rules in plain words',
+      darkSrc: 'assets/images/routing-dark.png',
+      w: 2752,
+      h: 1992,
+      alt: 'Waymark VPN Routing rules in plain words',
       caption: 'Global, Rules, or Idle mode with plain-language domain, IP, and app rules, ready-made country lists, and FakeIP.'
     },
     {
       label: 'Diagnostics',
       src: 'assets/images/diagnostics.png',
-      alt: 'Kage VPN Diagnostics with IP leak check and Cloudflare speed gauge',
+      darkSrc: 'assets/images/diagnostics-dark.png',
+      w: 2752,
+      h: 1992,
+      alt: 'Waymark VPN Diagnostics with IP leak check and Cloudflare speed gauge',
       caption: 'Compare tunnel IP, system route, and DNS resolver side by side, then test throughput through the tunnel with a live gauge.'
     },
     {
       label: 'Live apps',
       src: 'assets/images/connections-apps.png',
-      alt: 'Kage VPN live connections grouped by app',
+      darkSrc: 'assets/images/connections-apps-dark.png',
+      w: 2752,
+      h: 1792,
+      alt: 'Waymark VPN live connections grouped by app',
       caption: 'See which apps are sending and receiving right now, with live speeds and a one-click Route button.'
     },
     {
       label: 'Data usage',
       src: 'assets/images/usage.png',
-      alt: 'Kage VPN monthly data usage trend and breakdown',
+      darkSrc: 'assets/images/usage-dark.png',
+      w: 2752,
+      h: 2552,
+      alt: 'Waymark VPN monthly data usage trend and breakdown',
       caption: 'Plain-language monthly totals, daily trends, and a "Where did it go?" breakdown by app, site, and server.'
     }
   ];
@@ -147,7 +165,10 @@
     return '<div class="more-item"><h3>' + item[0] + '</h3><p>' + item[1] + '</p></div>';
   }).join('');
 
-  var heroSrc = isDark() ? 'assets/images/home-dark.png' : 'assets/images/home.png';
+  var darkNow = isDark();
+  var heroSrc = darkNow ? 'assets/images/home-dark.png' : 'assets/images/home.png';
+  var initialScreenSrc = darkNow ? SCREENS[0].darkSrc : SCREENS[0].src;
+  var popoverSrc = darkNow ? 'assets/images/menu-bar-popover-dark.png' : 'assets/images/menu-bar-popover.png';
 
   var root = document.getElementById('app');
   if (root) {
@@ -155,8 +176,8 @@
       '<header class="site-nav">',
       '  <div class="container nav-inner">',
       '    <a href="#top" class="nav-brand">',
-      '      <img src="assets/app-icon.png" width="26" height="26" alt="Kage VPN icon">',
-      '      <span>Kage VPN</span>',
+      '      <img src="assets/app-icon.png" width="26" height="26" alt="Waymark VPN icon">',
+      '      <span>Waymark VPN</span>',
       '    </a>',
       '    <nav class="nav-links" id="nav-links" aria-label="Primary">',
       '      <a href="#features">Features</a>',
@@ -189,8 +210,9 @@
       '    </div>',
       '    <div class="hero-stage-wrap">',
       '      <div class="container">',
-      '        <div class="hero-window-shell">',
-      '          <img id="hero-shot" src="' + heroSrc + '" data-light="assets/images/home.png" data-dark="assets/images/home-dark.png" alt="Kage VPN Home screen, connected" data-zoomable>',
+      '        <div class="hero-window-shell shot-frame is-loading">',
+      '          <div class="shot-skeleton" aria-hidden="true"></div>',
+      '          <img id="hero-shot" src="' + heroSrc + '" data-light="assets/images/home.png" data-dark="assets/images/home-dark.png" alt="Waymark VPN Home screen, connected" data-zoomable>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -218,12 +240,13 @@
       '  <!-- Centered Full-Width Interactive Screen Explorer -->',
       '  <section class="surface-cream showcase-section" id="features">',
       '    <div class="container reveal">',
-      '      <div class="section-eyebrow">Inside Kage</div>',
+      '      <div class="section-eyebrow">Inside Waymark</div>',
       '      <h2 class="section-heading">One window for <span class="serif-italic">every packet.</span></h2>',
       '      <p class="section-lead">Switch servers, route individual apps, test for leaks, and watch live traffic without ever touching a JSON config file.</p>',
       '      <div class="editorial-tabs" id="screen-tabs" role="tablist" aria-label="Application screens">' + tabsHtml + '</div>',
-      '      <div class="showcase-stage">',
-      '        <img id="screen-stage-img" src="' + SCREENS[0].src + '" alt="' + SCREENS[0].alt + '" loading="lazy" data-zoomable>',
+      '      <div class="showcase-stage shot-frame is-loading" style="aspect-ratio: ' + SCREENS[0].w + ' / ' + SCREENS[0].h + ';">',
+      '        <div class="shot-skeleton" aria-hidden="true"></div>',
+      '        <img id="screen-stage-img" src="' + initialScreenSrc + '" data-light="' + SCREENS[0].src + '" data-dark="' + SCREENS[0].darkSrc + '" alt="' + SCREENS[0].alt + '" loading="lazy" data-zoomable>',
       '      </div>',
       '      <p class="showcase-caption" id="screen-stage-caption">' + SCREENS[0].caption + '</p>',
       '    </div>',
@@ -237,7 +260,10 @@
       '          <div class="section-eyebrow">Menu Bar</div>',
       '          <h2 class="section-heading">Always a click <span class="serif-italic">away.</span></h2>',
       '          <p class="section-lead">Live download &amp; upload speed in the menu bar, instant server switching without dropping, and remaining plan balance at a glance.</p>',
-      '          <img class="popover-shot" src="assets/images/menu-bar-popover.png" alt="Kage VPN menu-bar popover" loading="lazy" data-zoomable>',
+      '          <div class="popover-shot-frame shot-frame is-loading">',
+      '            <div class="shot-skeleton" aria-hidden="true"></div>',
+      '            <img class="popover-shot" src="' + popoverSrc + '" data-light="assets/images/menu-bar-popover.png" data-dark="assets/images/menu-bar-popover-dark.png" alt="Waymark VPN menu-bar popover" loading="lazy" data-zoomable>',
+      '          </div>',
       '        </div>',
       '        <div>',
       '          <div class="section-eyebrow">Protocols &amp; Import</div>',
@@ -256,11 +282,12 @@
       '        <div>',
       '          <div class="section-eyebrow">Your Privacy</div>',
       '          <h2 class="section-heading">Yours before you <span class="serif-italic">connect a thing.</span></h2>',
-      '          <p class="section-lead">There’s no account, no analytics, and no telemetry. Kage VPN only talks to the servers you bring, the official sing-box releases, and the diagnostics you trigger yourself.</p>',
+      '          <p class="section-lead">There’s no account, no analytics, and no telemetry. Waymark VPN only talks to the servers you bring, the official sing-box releases, and the diagnostics you trigger yourself.</p>',
       '          <div class="privacy-checklist">' + privacyHtml + '</div>',
       '        </div>',
-      '        <div class="privacy-stage">',
-      '          <img src="assets/images/home-dark.png" alt="Kage VPN in dark mode with blurred IP and server addresses" loading="lazy" data-zoomable>',
+      '        <div class="privacy-stage shot-frame is-loading">',
+      '          <div class="shot-skeleton" aria-hidden="true"></div>',
+      '          <img src="assets/images/home-dark.png" alt="Waymark VPN in dark mode with blurred IP and server addresses" loading="lazy" data-zoomable>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -305,7 +332,7 @@
       '            <span class="terminal-title">Terminal</span>',
       '            <button type="button" class="terminal-copy" id="terminal-copy-btn">Copy</button>',
       '          </div>',
-      '          <pre class="terminal-body"><code><span class="t-comment"># Node.js 20+, Rust (stable), and Xcode CLT</span>\n<span class="t-cmd">git clone</span> ' + REPO_URL + '.git\n<span class="t-cmd">cd</span> KageVPN\n<span class="t-cmd">npm install</span>\n<span class="t-cmd">npm run</span> tauri dev\n<span class="t-ok">✓ ready — Kage VPN running with hot reload</span></code></pre>',
+      '          <pre class="terminal-body"><code><span class="t-comment"># Node.js 20+, Rust (stable), and Xcode CLT</span>\n<span class="t-cmd">git clone</span> ' + REPO_URL + '.git\n<span class="t-cmd">cd</span> WaymarkVPN\n<span class="t-cmd">npm install</span>\n<span class="t-cmd">npm run</span> tauri dev\n<span class="t-ok">✓ ready — Waymark VPN running with hot reload</span></code></pre>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -321,11 +348,11 @@
       '          <p class="section-lead">Something else? Browse the <a class="inline-link" href="docs.html">full documentation</a> or <a class="inline-link" href="' + ISSUES_URL + '" target="_blank" rel="noopener noreferrer">ask on GitHub</a>.</p>',
       '        </div>',
       '        <div class="faq-list">',
-      '          <details class="faq-item" open><summary>Is it really free?</summary><div class="faq-answer"><p>Yes. Kage VPN is free and open source under the MIT license, with no paid tier, no ads, and no account required.</p></div></details>',
-      '          <details class="faq-item"><summary>Does Kage VPN include VPN servers?</summary><div class="faq-answer"><p>No. Kage VPN is a client for people who already have a server or provider subscription (VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, SSH, or WireGuard) and want a polished desktop app instead of hand-editing JSON configs.</p></div></details>',
-      '          <details class="faq-item"><summary>Why does macOS stop it the first time?</summary><div class="faq-answer"><p>Kage VPN is not notarized with Apple yet. On first launch, click <strong>Done</strong> on the Gatekeeper dialog, open <strong>System Settings → Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>. See the <a class="inline-link" href="docs.html#/getting-started/gatekeeper">macOS Gatekeeper guide</a> for full steps.</p></div></details>',
-      '          <details class="faq-item"><summary>Does it work on Windows?</summary><div class="faq-answer"><p>A Windows preview is in progress with Proxy Only mode, Windows system proxy integration, the engine manager, and per-app icons. Full System (TUN) mode and the kill switch come next. See the <a class="inline-link" href="docs.html#/getting-started/windows-install">Windows install guide</a>.</p></div></details>',
-      '          <details class="faq-item"><summary>Where does my data live?</summary><div class="faq-answer"><p>Everything is stored locally in <code>~/Library/Application Support/com.apzur.kage</code> with owner-only permissions and atomic writes. Export a single-file backup anytime from <strong>Settings → Backup</strong>.</p></div></details>',
+      '          <details class="faq-item" open><summary>Is it really free?</summary><div class="faq-answer"><p>Yes. Waymark VPN is free and open source under the MIT license, with no paid tier, no ads, and no account required.</p></div></details>',
+      '          <details class="faq-item"><summary>Does Waymark VPN include VPN servers?</summary><div class="faq-answer"><p>No. Waymark VPN is a client for people who already have a server or provider subscription (VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, SSH, or WireGuard) and want a polished desktop app instead of hand-editing JSON configs.</p></div></details>',
+      '          <details class="faq-item"><summary>Why does macOS stop it the first time?</summary><div class="faq-answer"><p>Waymark VPN is not notarized with Apple yet. On first launch, click <strong>Done</strong> on the Gatekeeper dialog, open <strong>System Settings → Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>. See the <a class="inline-link" href="docs.html#/getting-started/gatekeeper">macOS Gatekeeper guide</a> for full steps.</p></div></details>',
+      '          <details class="faq-item"><summary>Does it work on Windows?</summary><div class="faq-answer"><p>A Windows preview is available with Proxy Only mode, Full System (TUN) mode via a one-time helper service, Windows system proxy integration, the engine manager, and per-app icons. The WFP kill switch comes next. See the <a class="inline-link" href="docs.html#/getting-started/windows-install">Windows install guide</a>.</p></div></details>',
+      '          <details class="faq-item"><summary>Where does my data live?</summary><div class="faq-answer"><p>Everything is stored locally in <code>~/Library/Application Support/com.apzur.waymark</code> (or <code>%APPDATA%\\com.apzur.waymark</code> on Windows) with owner-only permissions and atomic writes. Export a single-file backup anytime from <strong>Settings → Backup</strong>.</p></div></details>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -341,14 +368,14 @@
       '        <a class="btn-pill btn-pill-ghost" href="docs.html">Explore Documentation</a>',
       '      </div>',
       '      <div class="steps-strip">',
-      '        <div class="step-card"><span class="step-num">1</span><div><h4>Install</h4><p>Open the DMG and drag Kage VPN into your Applications folder.</p></div></div>',
-      '        <div class="step-card"><span class="step-num">2</span><div><h4>Open it once</h4><p>Allow it in System Settings → Privacy &amp; Security, then let Kage fetch the verified sing-box engine.</p></div></div>',
-      '        <div class="step-card"><span class="step-num">3</span><div><h4>Connect</h4><p>Paste a server link, drop a QR code, or add a subscription—then click the Kage mascot.</p></div></div>',
+      '        <div class="step-card"><span class="step-num">1</span><div><h4>Install</h4><p>Open the DMG and drag Waymark into your Applications folder.</p></div></div>',
+      '        <div class="step-card"><span class="step-num">2</span><div><h4>Open it once</h4><p>Allow it in System Settings → Privacy &amp; Security, then let Waymark fetch the verified sing-box engine.</p></div></div>',
+      '        <div class="step-card"><span class="step-num">3</span><div><h4>Connect</h4><p>Paste a server link, drop a QR code, or add a subscription—then click the Waymark mascot.</p></div></div>',
       '      </div>',
       '    </div>',
       '    <footer class="landing-footer">',
       '      <div class="container footer-inner">',
-      '        <span class="footer-brand">Kage by ' + APZUR_WORDMARK + ' · Free software under the MIT license</span>',
+      '        <span class="footer-brand">Waymark by ' + APZUR_WORDMARK + ' · Free software under the MIT license</span>',
       '        <div class="footer-links">',
       '          <a href="docs.html">Docs</a>',
       '          <a href="docs.html#/changelog/changelog">Changelog</a>',
@@ -364,11 +391,35 @@
     ].join('\n');
   }
 
-  // ---- Theme toggle (synced with docs.html via kage-docs-theme) ----
+  // ---- Image loading skeletons & theme-aware image switching ----
+  function setFrameImage(frame, img, nextSrc) {
+    if (!img || !nextSrc) return;
+    if (img.getAttribute('src') === nextSrc && img.complete && img.naturalWidth > 0) {
+      if (frame) frame.classList.remove('is-loading');
+      return;
+    }
+    if (frame) frame.classList.add('is-loading');
+    img.src = nextSrc;
+    if (img.complete && img.naturalWidth > 0 && frame) {
+      frame.classList.remove('is-loading');
+    }
+  }
+
+  document.querySelectorAll('.shot-frame').forEach(function (frame) {
+    var img = frame.querySelector('img');
+    if (!img) return;
+    var done = function () { frame.classList.remove('is-loading'); };
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+    if (img.complete && img.naturalWidth > 0) done();
+  });
+
+  // ---- Theme toggle (synced with docs.html via waymark-docs-theme) ----
   function syncThemeImages() {
     var dark = isDark();
     document.querySelectorAll('img[data-dark]').forEach(function (img) {
-      img.src = dark ? img.getAttribute('data-dark') : img.getAttribute('data-light');
+      var next = dark ? img.getAttribute('data-dark') : img.getAttribute('data-light');
+      setFrameImage(img.closest('.shot-frame'), img, next);
     });
   }
   var themeBtn = document.getElementById('theme-btn');
@@ -376,9 +427,17 @@
     themeBtn.addEventListener('click', function () {
       var next = isDark() ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('kage-docs-theme', next); } catch (e) {}
+      try { localStorage.setItem('waymark-docs-theme', next); } catch (e) {}
       syncThemeImages();
     });
+  }
+  if (window.matchMedia) {
+    var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (darkMq.addEventListener) {
+      darkMq.addEventListener('change', function () {
+        if (!document.documentElement.getAttribute('data-theme')) syncThemeImages();
+      });
+    }
   }
 
   // ---- Seamless navbar scroll state ----
@@ -410,6 +469,7 @@
   // ---- Centered Interactive Screen Explorer ----
   var screenTabs = document.getElementById('screen-tabs');
   var stageImg = document.getElementById('screen-stage-img');
+  var stageFrame = stageImg ? stageImg.closest('.shot-frame') : null;
   var stageCaption = document.getElementById('screen-stage-caption');
   if (screenTabs && stageImg && stageCaption) {
     screenTabs.addEventListener('click', function (e) {
@@ -422,13 +482,12 @@
         b.classList.toggle('active', active);
         b.setAttribute('aria-pressed', String(active));
       });
-      stageImg.style.opacity = '0.25';
-      setTimeout(function () {
-        stageImg.src = sc.src;
-        stageImg.alt = sc.alt;
-        stageCaption.textContent = sc.caption;
-        stageImg.style.opacity = '1';
-      }, 120);
+      if (stageFrame) stageFrame.style.aspectRatio = sc.w + ' / ' + sc.h;
+      stageImg.setAttribute('data-light', sc.src);
+      stageImg.setAttribute('data-dark', sc.darkSrc);
+      stageImg.alt = sc.alt;
+      stageCaption.textContent = sc.caption;
+      setFrameImage(stageFrame, stageImg, isDark() ? sc.darkSrc : sc.src);
     });
   }
 
@@ -437,7 +496,7 @@
   if (copyBtn) {
     var cmdText = [
       'git clone ' + REPO_URL + '.git',
-      'cd KageVPN',
+      'cd WaymarkVPN',
       'npm install',
       'npm run tauri dev'
     ].join('\n');
