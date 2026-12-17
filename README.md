@@ -9,6 +9,7 @@ Import your VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, SSH or
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20(preview)-lightgrey)
 ![Built with](https://img.shields.io/badge/built%20with-Tauri%202%20%2B%20Svelte-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Downloads](https://img.shields.io/github/downloads/Shashi-Madushan/WaymarkVPN/total)](https://github.com/Shashi-Madushan/WaymarkVPN/releases)
 [![Latest release](https://img.shields.io/github/v/release/Shashi-Madushan/WaymarkVPN)](https://github.com/Shashi-Madushan/WaymarkVPN/releases/latest)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://shashi-madushan.github.io/WaymarkVPN/)
 

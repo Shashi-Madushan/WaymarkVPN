@@ -24,6 +24,7 @@
     "build:windows": "node scripts/build.mjs windows",
     "build:all": "node scripts/build.mjs all",
     "release": "node scripts/release.mjs",
+    "stats": "node scripts/stats.mjs",
     "test:scripts": "node --test scripts/tests/*.test.mjs",
     "check:windows": "cd src-tauri && cargo clippy --target x86_64-pc-windows-gnu --all-targets -- -D warnings",
     "screenshots": "UPDATE_FIXTURES=1 cargo test --manifest-path src-tauri/Cargo.toml demo_protocols_fixture -q && node scripts/screenshots/capture.mjs"
