@@ -9,6 +9,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
   title: "Changelog",
   lead: "What changed in Waymark, newest first, grouped by date. A heading names the release a date's changes shipped in; the newest entry may list changes not released yet.",
   toc: [
+    { id: "dec-17", label: "17 Dec 2026 (0.5.0)" },
     { id: "dec-9", label: "9 Dec 2026" },
     { id: "dec-8", label: "8 Dec 2026 (0.4.0)" },
     { id: "nov-2", label: "2 Nov 2026" },
@@ -30,6 +31,14 @@ window.DOCS_PAGES["changelog/changelog"] = {
   ],
   contentHtml: `
     <div class="docs-prose">
+      <h2 id="dec-17">17 December 2026: version 0.5.0</h2>
+      <ul>
+        <li><strong>New:</strong> <strong>Check servers</strong> in Add server tests each server before you save it and gives a plain reason for any that fail or cannot be read.</li>
+        <li><strong>New:</strong> <code>waymarkvpn://</code> links work from Shortcuts, Control Center, Raycast and the terminal (see <a href="#/user-guide/shortcuts-automation">Shortcuts &amp; Automation</a>).</li>
+        <li><strong>Improved:</strong> The menu-bar popover loses its blue dotted background, and its loading placeholder matches the real layout.</li>
+        <li><strong>Improved:</strong> Diagnostics is redesigned and the popover can run a speed test.</li>
+      </ul>
+
       <h2 id="dec-9">9 December 2026</h2>
       <ul>
         <li><strong>Changed:</strong> The app is now called <strong>Waymark</strong> (Waymark VPN), with updated identifiers (<code>com.apzur.waymark</code>), URL scheme (<code>waymarkvpn://</code>), and repository (<code>Shashi-Madushan/WaymarkVPN</code>). Legacy data folders migrate automatically on launch.</li>

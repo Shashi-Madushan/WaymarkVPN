@@ -1,6 +1,6 @@
 [package]
 name = "waymark-vpn"
-version = "0.4.0"
+version = "0.5.0"
 description = "Minimal sing-box VPN manager"
 repository = "https://github.com/Shashi-Madushan/WaymarkVPN"
 homepage = "https://shashi-madushan.github.io/WaymarkVPN/"

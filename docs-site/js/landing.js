@@ -205,7 +205,7 @@
       '          <a class="btn-pill btn-pill-primary" href="' + RELEASES_URL + '" target="_blank" rel="noopener noreferrer">' + APPLE_SVG + ' Download for Mac</a>',
       '          <a class="btn-pill btn-pill-ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + GITHUB_SVG + ' View on GitHub</a>',
       '        </div>',
-      '        <p class="hero-meta"><a href="docs.html#/changelog/changelog">What’s new in 0.4.0</a> &nbsp;·&nbsp; Universal Mac (Apple Silicon &amp; Intel) &nbsp;·&nbsp; <a href="docs.html#/getting-started/windows-install">Windows preview</a> &nbsp;·&nbsp; MIT</p>',
+      '        <p class="hero-meta"><a href="docs.html#/changelog/changelog">What’s new in 0.5.0</a> &nbsp;·&nbsp; Universal Mac (Apple Silicon &amp; Intel) &nbsp;·&nbsp; <a href="docs.html#/getting-started/windows-install">Windows preview</a> &nbsp;·&nbsp; MIT</p>',
       '      </div>',
       '    </div>',
       '    <div class="hero-stage-wrap">',

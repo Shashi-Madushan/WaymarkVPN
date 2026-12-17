@@ -6,6 +6,18 @@ export type Release = { version: string; date: string; headline: string; notes: 
 
 export const releaseNotes: Release[] = [
 	{
+		version: '0.5.0',
+		date: '2026-12-17',
+		headline: 'Waymark, a cleaner popover and checking servers first',
+		notes: [
+			{ kind: 'new', title: 'Check servers before adding them', text: 'Add server now lists what it found and tests each one, with a plain reason when a server does not answer or a link cannot be read.', page: 'profiles' },
+			{ kind: 'new', title: 'Shortcuts and automation', text: 'Connect, disconnect or toggle from Shortcuts, Control Center, Raycast or a terminal with waymarkvpn:// links. Turning the VPN off always asks first.' },
+			{ kind: 'improved', title: 'Now called Waymark', text: 'The app has a new name and identity. Your servers and settings move over automatically.' },
+			{ kind: 'improved', title: 'Cleaner menu bar popover', text: 'The blue dotted background is gone and the loading placeholder now matches the real layout.', page: 'home' },
+			{ kind: 'improved', title: 'Redesigned Diagnostics and a tray speed test', text: 'Run a speed test from the menu bar popover.' }
+		]
+	},
+	{
 		version: '0.4.0',
 		date: '2026-12-08',
 		headline: 'A new Home, QR codes and Intel Macs',
