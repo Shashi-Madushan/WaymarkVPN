@@ -167,11 +167,12 @@
 
 	{#if !app.loaded}
 		<div class="skeleton" aria-hidden="true">
-			<Skeleton height="114px" radius="12px" />
-			<Skeleton height="36px" radius="10px" />
+			<!-- Same order and heights as the loaded layout: hero, server picker, connection, traffic, mode -->
+			<Skeleton height="115px" radius="12px" />
+			<Skeleton height="29px" radius="8px" />
 			<Skeleton height="36px" radius="12px" />
-			<Skeleton height="128px" radius="12px" />
-			<Skeleton height="34px" radius="10px" />
+			<Skeleton height="129px" radius="12px" />
+			<Skeleton height="31px" radius="10px" />
 		</div>
 	{:else}
 		<!-- Hero Card matching HomePage (clean neutral surface + dotted world map) -->
@@ -422,7 +423,7 @@
 		flex-direction: column;
 		gap: 8px;
 		padding: 9px 10px 6px;
-		background: var(--sidebar-tint), color-mix(in srgb, var(--dialog-bg) 94%, transparent);
+		background: color-mix(in srgb, var(--dialog-bg) 94%, transparent);
 		backdrop-filter: blur(24px);
 		-webkit-backdrop-filter: blur(24px);
 		border: 1px solid var(--hairline);
