@@ -8,6 +8,7 @@
 	import { formatBytes, profileFlag } from '$lib/format';
 	import { usage } from '$lib/usage.svelte';
 	import BarChart from './BarChart.svelte';
+	import DonutChart, { type DonutSlice } from './DonutChart.svelte';
 	import HeaderActions from './HeaderActions.svelte';
 	import Segmented from './Segmented.svelte';
 	import Skeleton from './Skeleton.svelte';
@@ -162,6 +163,25 @@
 		{ value: 'profile' as const, label: 'Servers', rows: usage.topProfiles, empty: 'No data yet.' }
 	]);
 	const current = $derived(tabs.find((t) => t.value === tab)!);
+
+	/** The biggest rows for the chart; the rest are gathered as Other. */
+	const SLICES = 5;
+	let hovered = $state<string | null>(null);
+	const slices = $derived.by((): DonutSlice[] => {
+		const rows = [...current.rows].filter((r) => rowTotal(r) > 0).sort((a, b) => rowTotal(b) - rowTotal(a));
+		const top = rows.slice(0, SLICES).map((r) => {
+			const info = describe(tab, r);
+			return { key: r.key, label: info.title, bytes: rowTotal(r), flag: info.flag };
+		});
+		const rest = sumOf(rows.slice(SLICES));
+		return rest > 0 ? [...top, { key: '\u0000other', label: 'Other', bytes: rest, other: true }] : top;
+	});
+	const sliceTotal = $derived(slices.reduce((n, s) => n + s.bytes, 0));
+	const captionFor = { app: 'by app', domain: 'by website', profile: 'by server' } as const;
+	const pickSlice = (slice: DonutSlice) => {
+		const row = current.rows.find((r) => r.key === slice.key);
+		if (row) pick(tab, row);
+	};
 </script>
 
 <HeaderActions>
@@ -265,11 +285,13 @@
 		</div>
 		{#if current.rows.length}
 			{@const max = maxOf(current.rows)}
+			<div class="split">
+			<div class="listing">
 			<ul class="list">
 				{#each current.rows as row (row.key)}
 					{@const info = describe(tab, row)}
 					<li>
-						<button class="item" onclick={() => pick(tab, row)} title="Show only {info.title}">
+						<button class="item" class:lit={hovered === row.key} onclick={() => pick(tab, row)} onpointerenter={() => (hovered = row.key)} onpointerleave={() => (hovered = null)} title="Show only {info.title}">
 							<span class="name">
 								{#if info.flag}<span class="flag" aria-hidden="true">{info.flag}</span>{/if}
 								<span class="text">{info.title}</span>
@@ -283,6 +305,11 @@
 				{/each}
 			</ul>
 			<small>Click one to see only its usage.</small>
+			</div>
+			<aside class="chart" aria-label="Share of usage">
+				<DonutChart {slices} center={formatBytes(sliceTotal)} caption={captionFor[tab]} bind:active={hovered} onselect={pickSlice} />
+			</aside>
+			</div>
 		{:else}
 			<p class="empty small">{current.empty}</p>
 		{/if}
@@ -579,8 +606,37 @@
 		font: inherit;
 		text-align: left;
 	}
-	.item:hover {
+	.item:hover,
+	.item.lit {
 		background: var(--hairline);
+	}
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 280px;
+		gap: 24px;
+		align-items: start;
+	}
+	.listing {
+		display: grid;
+		gap: 10px;
+		min-width: 0;
+	}
+	.chart {
+		position: sticky;
+		top: 12px;
+		padding: 6px 0 0 24px;
+		border-left: 1px solid var(--hairline);
+	}
+	@media (max-width: 820px) {
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.chart {
+			position: static;
+			padding: 16px 0 0;
+			border-left: 0;
+			border-top: 1px solid var(--hairline);
+		}
 	}
 	.name {
 		grid-area: name;
