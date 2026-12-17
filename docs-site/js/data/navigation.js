@@ -71,6 +71,12 @@ window.DOCS_NAVIGATION = [
         description: "VPN, Direct or Block for each installed app, and daily, weekly or monthly data caps."
       },
       {
+        slug: "user-guide/shortcuts-automation",
+        title: "Shortcuts & Automation",
+        badge: "Automation",
+        description: "Connect, disconnect or toggle from Shortcuts, Control Center, Raycast or a terminal with waymarkvpn:// links."
+      },
+      {
         slug: "user-guide/kill-switch",
         title: "Kill Switch & Connection Health",
         badge: "Safety",

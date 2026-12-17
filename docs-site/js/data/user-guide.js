@@ -588,3 +588,73 @@ window.DOCS_PAGES["user-guide/data-usage"] = {
     </div>
   `
 };
+
+window.DOCS_PAGES["user-guide/shortcuts-automation"] = {
+  category: "User Guide",
+  title: "Shortcuts & Automation",
+  featureBadge: "Automation",
+  lead: "Turn the VPN on or off from the macOS Shortcuts app, Control Center, Raycast, a script or a web page, using <code>waymarkvpn://</code> links.",
+  toc: [
+    { id: "links", label: "The Links" },
+    { id: "safety", label: "What Asks First" },
+    { id: "shortcuts-app", label: "Shortcuts App", os: "macos" },
+    { id: "control-center", label: "Control Center", os: "macos" },
+    { id: "raycast-terminal", label: "Raycast & Terminal" },
+    { id: "windows-links", label: "On Windows", os: "windows" },
+    { id: "limits", label: "Limits" }
+  ],
+  contentHtml: `
+    <div class="docs-prose">
+      <h2 id="links">The Links</h2>
+      <p>Waymark answers four links. They work whether the app is open or only running in the menu bar.</p>
+      <div class="docs-table-wrapper">
+      <table class="docs-table">
+        <thead><tr><th>Link</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>waymarkvpn://connect</code></td><td>Connects to the selected server, in the mode you last used.</td></tr>
+          <tr><td><code>waymarkvpn://disconnect</code></td><td>Turns the VPN off, after you confirm.</td></tr>
+          <tr><td><code>waymarkvpn://toggle</code></td><td>Connects when off; turns off, after you confirm, when on.</td></tr>
+          <tr><td><code>waymarkvpn://import?url=&hellip;</code></td><td>Opens Waymark with the Add server box filled in, so you can check it first. Nothing is added until you press Add. The value must be URL-encoded.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h2 id="safety">What Asks First</h2>
+      <p>
+        Links can come from a web page or a script, so turning protection <em>off</em> is never silent. <strong>Disconnect</strong> and <strong>Toggle</strong> show a dialog (&ldquo;A link asked Waymark to turn the VPN off&rdquo;) whose default answer is <em>Keep VPN on</em>; if you do not answer within 30 seconds it counts as no. Connecting does not ask, because it only adds protection.
+      </p>
+      <p>The same kind of link is ignored for 5 seconds after it last ran, so a loop or a double tap cannot flip the VPN back and forth.</p>
+
+      <h2 id="shortcuts-app">Shortcuts App</h2>
+      <ol>
+        <li>Open <strong>Shortcuts</strong> and press <strong>+</strong> to make a new shortcut.</li>
+        <li>Add the action <strong>Open URLs</strong> and type <code>waymarkvpn://connect</code> as the address.</li>
+        <li>Name it <em>VPN On</em>. Make a second one with <code>waymarkvpn://toggle</code> named <em>VPN Toggle</em>.</li>
+        <li>Run it from the Shortcuts menu-bar item, Spotlight, Siri (&ldquo;Hey Siri, VPN On&rdquo;) or a keyboard shortcut set in the shortcut's details.</li>
+      </ol>
+      <p>Shortcuts can also run them for you: use <strong>Automation</strong> to run <em>VPN On</em> when you open a certain app, arrive somewhere or join a Wi-Fi network. For the Wi-Fi case, Waymark's own <strong>Connect or disconnect by network</strong> setting does not need Location permission, so prefer it.</p>
+
+      <h2 id="control-center">Control Center</h2>
+      <p>
+        On macOS 15 (Sequoia) and later, Control Center can hold a Shortcuts control. Choose <strong>Edit Controls</strong> at the bottom of Control Center, press <strong>Add a Control</strong>, pick <strong>Shortcuts</strong> and choose your <em>VPN Toggle</em> shortcut. It becomes a button there.
+      </p>
+      <p>This is a button that runs a link, not a live switch: it does not show whether the VPN is on. Check the menu-bar icon or the Waymark popover for the state.</p>
+
+      <h2 id="raycast-terminal">Raycast &amp; Terminal</h2>
+      <p>Any tool that can open a URL works. In Terminal:</p>
+      <pre><code>open "waymarkvpn://connect"
+open "waymarkvpn://toggle"</code></pre>
+      <p>In Raycast, make a <strong>Quicklink</strong> whose link is <code>waymarkvpn://toggle</code> and give it a hotkey or alias. Alfred's <em>Open URL</em> action works the same way.</p>
+
+      <h2 id="windows-links">On Windows</h2>
+      <p>The same links work on Windows. Press <kbd>Win</kbd>+<kbd>R</kbd> and enter the link, or use <code>start waymarkvpn://connect</code> in a terminal or a shortcut.</p>
+
+      <h2 id="limits">Limits</h2>
+      <ul>
+        <li>There is no widget and no live Control Center switch. Those need a signed app with an Apple Developer ID.</li>
+        <li>Links choose nothing about the server or mode; they use what is selected in the app. To change them, use the popover.</li>
+        <li>There is no status link: scripts cannot ask whether the VPN is on.</li>
+      </ul>
+    </div>
+  `
+};

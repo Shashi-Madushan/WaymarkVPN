@@ -93,6 +93,7 @@ Then open the app normally. You only need to do this once per downloaded version
 - **Hide addresses.** Server addresses and IP addresses are blurred until you click the eye icon (next to the IP address, in the app and in the menu-bar popover), so screen shares and screenshots do not give them away. The choice is remembered.
 - **Optional global shortcut** (⌥⌘V, off by default) to connect or disconnect from anywhere.
 - **Launch at login** and **connect on launch**.
+- **Automation links.** `waymarkvpn://connect`, `disconnect` and `toggle` work from Shortcuts (and so Control Center and Siri), Raycast or a terminal. Turning the VPN off always asks first. See the [Shortcuts guide](https://shashi-madushan.github.io/WaymarkVPN/docs.html#/user-guide/shortcuts-automation).
 
 ### Servers
 
