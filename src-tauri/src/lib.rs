@@ -226,6 +226,8 @@ pub fn run() {
             commands::connect,
             commands::disconnect,
             commands::ping_profile,
+            commands::preview_import,
+            commands::probe_server,
             commands::test_connection,
             commands::exit_ip,
             commands::rename_profile,

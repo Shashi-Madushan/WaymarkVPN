@@ -320,6 +320,21 @@ export interface ImportSummary {
 	notes: string[];
 }
 
+export interface PreviewServer {
+	name: string;
+	protocol: string;
+	server: string;
+	port: number;
+	/** False for UDP protocols, where a TCP check says nothing. */
+	checkable: boolean;
+}
+
+export interface ImportPreview {
+	servers: PreviewServer[];
+	/** Why each unreadable link was skipped. */
+	errors: string[];
+}
+
 export interface RefreshSummary {
 	added: number;
 	removed: number;
@@ -462,6 +477,8 @@ export const api = {
 	connect: () => invoke<void>('connect'),
 	disconnect: () => invoke<void>('disconnect'),
 	pingProfile: (id: string) => invoke<number>('ping_profile', { id }),
+	previewImport: (text: string, fileName?: string) => invoke<ImportPreview>('preview_import', { text, fileName: fileName ?? null }),
+	probeServer: (server: string, port: number) => invoke<number>('probe_server', { server, port }),
 	testConnection: () => invoke<number>('test_connection'),
 	exitIp: () => invoke<string>('exit_ip'),
 	renameProfile: (id: string, name: string) => invoke<void>('rename_profile', { id, name }),

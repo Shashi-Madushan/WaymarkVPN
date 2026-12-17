@@ -104,11 +104,65 @@ pub fn snapshot(app: AppHandle, state: State<AppState>) -> Snapshot {
 pub fn import_text(state: State<AppState>, text: String, file_name: Option<String>) -> Result<ImportSummary> {
     let parsed = parse_all_named(&text, file_name.as_deref());
     if parsed.profiles.is_empty() {
-        let reason = parsed.errors.into_iter().next().unwrap_or_else(|| "no supported server links were found".into());
+        let reason = parsed.errors.into_iter().next().unwrap_or_else(|| "no server links were found. Paste a vless://, vmess://, trojan://, ss://, hysteria2://, tuic:// or wireguard:// link, a Clash or sing-box file, or a subscription address".into());
         return Err(AppError::Invalid(reason));
     }
     let (added, duplicates) = state.store.lock().unwrap().import_unique(parsed.profiles)?;
     Ok(ImportSummary { added, duplicates, failed: parsed.errors, notes: parsed.notes })
+}
+
+/// One server found in pasted text, shown before anything is saved.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewServer {
+    pub name: String,
+    pub protocol: String,
+    pub server: String,
+    pub port: u16,
+    /// QUIC and WireGuard servers speak UDP, so a TCP check says nothing about them.
+    pub checkable: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportPreview {
+    pub servers: Vec<PreviewServer>,
+    /// Why each link that could not be read was skipped.
+    pub errors: Vec<String>,
+}
+
+/// Reads pasted text the way `import_text` does, without saving anything.
+#[tauri::command]
+pub fn preview_import(text: String, file_name: Option<String>) -> ImportPreview {
+    let parsed = parse_all_named(&text, file_name.as_deref());
+    let servers = parsed
+        .profiles
+        .iter()
+        .map(|p| {
+            let def = crate::profile::def(p.protocol);
+            PreviewServer { name: p.name.clone(), protocol: def.label().to_string(), server: p.server.clone(), port: p.port, checkable: !def.over_udp() }
+        })
+        .collect();
+    ImportPreview { servers, errors: parsed.errors }
+}
+
+/// Checks that a server answers, with a plain reason when it does not.
+#[tauri::command]
+pub async fn probe_server(server: String, port: u16) -> std::result::Result<u64, String> {
+    match net::tcp_latency(&server, port).await {
+        Ok(ms) => Ok(ms),
+        Err(AppError::Launch(_)) => Err("No answer within a few seconds. The server may be down or blocked.".into()),
+        Err(error) => {
+            let text = error.to_string().to_lowercase();
+            Err(if text.contains("refused") {
+                "The server refused the connection. Check the port.".into()
+            } else if text.contains("lookup") || text.contains("resolve") || text.contains("name or service") || text.contains("no address") {
+                "The address could not be found. Check the host name.".into()
+            } else {
+                "Could not reach the server.".into()
+            })
+        }
+    }
 }
 
 /// A blank server of one protocol, with that protocol's defaults.

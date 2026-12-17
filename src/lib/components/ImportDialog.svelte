@@ -4,6 +4,7 @@
 	import { app } from '$lib/app.svelte';
 	import { importMessage, isWireGuardFile } from '$lib/format';
 	import { decodeImage, decodeRgba, isImageFile, webAddress } from '$lib/qr';
+	import { api, type ImportPreview } from '$lib/api';
 	import Dialog from './Dialog.svelte';
 
 	let {
@@ -33,6 +34,50 @@
 	const ready = $derived(found > 0 || isConfig);
 	const address = $derived(found === 0 && !isConfig ? webAddress(text) : null);
 	let reading = $state(false);
+
+	type Probe = { state: 'checking' } | { state: 'ok'; ms: number } | { state: 'fail'; reason: string } | { state: 'skip' };
+	let preview = $state<ImportPreview | null>(null);
+	let probes = $state<Probe[]>([]);
+	let checking = $state(false);
+	let checkedText = '';
+
+	// The check belongs to the text it was run on.
+	$effect(() => {
+		if (text !== checkedText) {
+			preview = null;
+			probes = [];
+		}
+	});
+
+	async function check() {
+		checking = true;
+		error = null;
+		const mine = text;
+		checkedText = mine;
+		try {
+			const result = await api.previewImport(mine, dropped?.text === mine ? dropped.name : undefined);
+			if (checkedText !== mine) return;
+			preview = result;
+			probes = result.servers.map((s) => (s.checkable ? { state: 'checking' } : { state: 'skip' }));
+			const queue = result.servers.map((s, i) => [s, i] as const).filter(([s]) => s.checkable);
+			await Promise.all(
+				Array.from({ length: Math.min(8, queue.length) }, async () => {
+					for (let next = queue.shift(); next; next = queue.shift()) {
+						const [server, i] = next;
+						const outcome = await api.probeServer(server.server, server.port).then(
+							(ms): Probe => ({ state: 'ok', ms }),
+							(reason): Probe => ({ state: 'fail', reason: String(reason) })
+						);
+						if (checkedText === mine) probes[i] = outcome;
+					}
+				})
+			);
+		} catch (err) {
+			error = String(err);
+		} finally {
+			checking = false;
+		}
+	}
 
 	$effect(() => {
 		if (open) {
@@ -150,8 +195,32 @@
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 
+	{#if preview}
+		<div class="check" aria-live="polite">
+			{#each preview.servers as server, i (i)}
+				<div class="row">
+					<span class="dot {probes[i]?.state}" aria-hidden="true"></span>
+					<span class="name" title="{server.protocol} · {server.server}:{server.port}">{server.name}</span>
+					<span class="result">
+						{#if probes[i]?.state === 'checking'}Checking…
+						{:else if probes[i]?.state === 'ok'}Reachable · {probes[i].ms} ms
+						{:else if probes[i]?.state === 'fail'}{probes[i].reason}
+						{:else}Can't pre-check {server.protocol} (UDP){/if}
+					</span>
+				</div>
+			{/each}
+			{#each preview.errors as reason}
+				<div class="row"><span class="dot fail" aria-hidden="true"></span><span class="result bad">Skipped: {reason}</span></div>
+			{/each}
+			{#if !preview.servers.length && !preview.errors.length}<p class="result">No servers were found in this text.</p>{/if}
+		</div>
+	{/if}
+
 	{#snippet footer()}
 		<button class="btn" onclick={() => (open = false)}>Cancel</button>
+		{#if ready && !address}
+			<button class="btn" disabled={checking || busy} onclick={check}>{checking ? 'Checking…' : 'Check servers'}</button>
+		{/if}
 		{#if address && onsubscription}
 			<button class="btn primary" onclick={() => ((open = false), onsubscription(address))}>Add as subscription</button>
 		{:else}
@@ -206,6 +275,48 @@
 	.links {
 		display: flex;
 		gap: 14px;
+	}
+	.check {
+		display: grid;
+		gap: 4px;
+		max-height: 150px;
+		overflow: auto;
+		padding: 8px 10px;
+		border-radius: 8px;
+		background: var(--surface);
+		font-size: 12px;
+	}
+	.row {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+	}
+	.name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.result {
+		color: var(--fg-muted);
+		font-size: 11.5px;
+	}
+	.result.bad {
+		color: var(--danger);
+	}
+	.dot {
+		flex: none;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--fg-muted);
+	}
+	.dot.ok {
+		background: var(--ok);
+	}
+	.dot.fail {
+		background: var(--danger);
 	}
 	.error {
 		margin: 0;
