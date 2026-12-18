@@ -18,6 +18,7 @@ mod diagnostics_bundle;
 mod downloads;
 mod error;
 mod feedback;
+mod features;
 mod fsutil;
 mod health;
 mod logs;
@@ -136,6 +137,7 @@ pub fn run() {
             network_watch::spawn(app.handle().clone());
             reliability::spawn_block_watch(app.handle().clone());
             sampler::spawn(app.handle().clone());
+            features::spawn_saver(app.handle().clone());
             register_deep_links(app.handle());
 
             if !std::env::args().any(|arg| arg == HIDDEN_FLAG) {
@@ -153,6 +155,20 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            features::adblock::commands::adblock_get,
+            features::adblock::commands::adblock_set,
+            features::adblock::commands::adblock_update_lists,
+            features::adblock::commands::adblock_stats,
+            features::adblock::commands::adblock_clear_stats,
+            features::warp::commands::warp_get,
+            features::warp::commands::warp_set_enabled,
+            features::warp::commands::warp_register,
+            features::warp::commands::warp_forget,
+            features::gateway::commands::gateway_get,
+            features::gateway::commands::gateway_set,
+            features::gateway::commands::gateway_new_password,
+            features::multiwan::commands::multiwan_get,
+            features::multiwan::commands::multiwan_set,
             platform::platform,
             app_update::app_update_check,
             app_update::app_update_install,

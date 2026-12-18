@@ -1,0 +1,98 @@
+import { invoke } from '@tauri-apps/api/core';
+
+/** What the ad blocker stopped, split by the layer that stopped it. */
+export interface BlockCounts {
+	dns: number;
+	connection: number;
+}
+export interface BlockDay extends BlockCounts {
+	date: string;
+}
+export interface BlockedRecent {
+	at: number;
+	domain: string;
+	layer: 'dns' | 'connection';
+}
+export interface AdblockStats {
+	today: BlockCounts;
+	week: BlockCounts;
+	month: BlockCounts;
+	total: BlockCounts;
+	days: BlockDay[];
+	top: { domain: string; count: number }[];
+	recent: BlockedRecent[];
+}
+export interface AdblockSettings {
+	enabled: boolean;
+	level: 'standard' | 'strict';
+	dnsLayer: boolean;
+	connectionLayer: boolean;
+	customBlock: string[];
+	allow: string[];
+}
+export interface AdblockList {
+	name: string;
+	label: string;
+	present: boolean;
+	bytes: number;
+	modified: number | null;
+}
+export interface AdblockView {
+	settings: AdblockSettings;
+	lists: AdblockList[];
+	active: boolean;
+}
+
+export interface WarpView {
+	enabled: boolean;
+	registered: boolean;
+	address: string | null;
+	active: boolean;
+}
+
+export interface LanAddress {
+	label: string;
+	ip: string;
+}
+export interface GatewayView {
+	enabled: boolean;
+	port: number;
+	username: string;
+	password: string;
+	addresses: LanAddress[];
+	active: boolean;
+}
+
+export interface Adapter {
+	interface: string;
+	name: string;
+	address: string | null;
+	active: boolean;
+}
+export interface MultiWanSettings {
+	enabled: boolean;
+	links: { interface: string; enabled: boolean }[];
+}
+export interface MultiWanView {
+	supported: boolean;
+	settings: MultiWanSettings;
+	adapters: Adapter[];
+	active: boolean;
+}
+
+export const featuresApi = {
+	adblockGet: () => invoke<AdblockView>('adblock_get'),
+	adblockSet: (settings: AdblockSettings) => invoke<AdblockView>('adblock_set', { settings }),
+	adblockUpdateLists: () => invoke<AdblockView>('adblock_update_lists'),
+	adblockStats: () => invoke<AdblockStats>('adblock_stats'),
+	adblockClearStats: () => invoke<void>('adblock_clear_stats'),
+	warpGet: () => invoke<WarpView>('warp_get'),
+	warpSetEnabled: (enabled: boolean) => invoke<WarpView>('warp_set_enabled', { enabled }),
+	warpRegister: () => invoke<WarpView>('warp_register'),
+	warpForget: () => invoke<WarpView>('warp_forget'),
+	gatewayGet: () => invoke<GatewayView>('gateway_get'),
+	gatewaySet: (enabled: boolean, port: number) => invoke<GatewayView>('gateway_set', { enabled, port }),
+	gatewayNewPassword: () => invoke<GatewayView>('gateway_new_password'),
+	multiwanGet: () => invoke<MultiWanView>('multiwan_get'),
+	multiwanSet: (settings: MultiWanSettings) => invoke<MultiWanView>('multiwan_set', { settings })
+};

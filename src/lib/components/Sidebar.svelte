@@ -25,6 +25,8 @@
 			title: 'Protection',
 			items: [
 				{ page: 'routing', label: 'Routing', icon: 'routing' },
+				{ page: 'adblock', label: 'Ad blocker', icon: 'shield' },
+				{ page: 'network', label: 'Network', icon: 'globe' },
 				{ page: 'diagnostics', label: 'Diagnostics', icon: 'diagnostics' }
 			]
 		},

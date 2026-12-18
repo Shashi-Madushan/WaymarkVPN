@@ -30,7 +30,18 @@ const mock = `
   const platform = win
     ? { os: 'windows', tun: false, killSwitch: false, rootService: false, systemProxy: true, appNap: false, speedInTray: false }
     : { os: 'macos', tun: true, killSwitch: true, rootService: true, systemProxy: true, appNap: true, speedInTray: true };
-  const rows = { app_info: info, platform, snapshot: snap, exit_ip: '203.0.113.42' };
+  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.now() - (29 - i) * 864e5); return { date: d.toISOString().slice(0, 10), dns: Math.round(40 + 60 * Math.sin(i / 4) ** 2 + (i * 7) % 23), connection: Math.round(12 + 18 * Math.cos(i / 5) ** 2) }; });
+  const sum = (n) => days.slice(-n).reduce((a, d) => ({ dns: a.dns + d.dns, connection: a.connection + d.connection }), { dns: 0, connection: 0 });
+  const adblockStats = { today: sum(1), week: sum(7), month: sum(30), total: { dns: 18420, connection: 4210 }, days,
+    top: [['googleads.g.doubleclick.net', 842], ['app-measurement.com', 611], ['graph.facebook.com', 402], ['ads.mopub.com', 310], ['adservice.google.com', 288], ['pixel.adsafeprotected.com', 190]].map(([domain, count]) => ({ domain, count })),
+    recent: [['googleads.g.doubleclick.net', 'dns'], ['ads.mopub.com', 'connection'], ['app-measurement.com', 'dns'], ['adservice.google.com', 'dns']].map(([domain, layer], i) => ({ at: now - i * 7, domain, layer })) };
+  const adblockView = { settings: { enabled: true, level: 'standard', dnsLayer: true, connectionLayer: true, customBlock: ['ads.example.com'], allow: ['shop.example.com'] }, active: true,
+    lists: [{ name: 'category-ads-all', label: 'Advertising', present: true, bytes: 412000, modified: now - 86400 }] };
+  const rows = { app_info: info, platform, snapshot: snap, exit_ip: '203.0.113.42', adblock_get: adblockView, adblock_set: adblockView, adblock_stats: adblockStats,
+    warp_get: { enabled: true, registered: true, address: '172.16.0.2', active: true },
+    gateway_get: { enabled: true, port: 2088, username: 'phone', password: 'a1b2c3d4e5f6', addresses: [{ label: 'Local network', ip: '192.168.1.20' }, { label: 'Hotspot (Internet Sharing)', ip: '192.168.2.1' }], active: true },
+    multiwan_get: { supported: true, active: false, settings: { enabled: true, links: [{ interface: 'en0', enabled: true }, { interface: 'en7', enabled: true }] },
+      adapters: [{ interface: 'en0', name: 'Wi-Fi', address: '192.168.1.20', active: true }, { interface: 'en7', name: 'iPhone USB', address: '172.20.10.2', active: true }, { interface: 'en5', name: 'Ethernet', address: null, active: false }] } };
   let n = 0;
   window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
   window.__TAURI_INTERNALS__ = {

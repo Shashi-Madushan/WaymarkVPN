@@ -27,6 +27,8 @@
 	import RoutingPage from '$lib/components/RoutingPage.svelte';
 	import SettingsView from '$lib/components/SettingsView.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
+	import AdblockPage from '$lib/components/adblock/AdblockPage.svelte';
+	import NetworkPage from '$lib/components/network/NetworkPage.svelte';
 	import AppsPage from '$lib/components/AppsPage.svelte';
 	import { pageForKey, type Page } from '$lib/pages';
 	import WhatsNewPage from '$lib/components/WhatsNewPage.svelte';
@@ -44,7 +46,9 @@
 		core: 'Engine',
 		logs: 'Logs',
 		settings: 'Settings',
-		whatsnew: "What's new"
+		whatsnew: "What's new",
+		adblock: 'Ad blocker',
+		network: 'Network'
 	};
 
 	const subtitles: Record<Page, string> = {
@@ -58,7 +62,9 @@
 		core: 'The sing-box engine that powers the tunnel',
 		logs: 'Technical output for troubleshooting',
 		settings: 'Startup, reliability, data limit and shortcuts',
-		whatsnew: 'Recent changes and new features'
+		whatsnew: 'Recent changes and new features',
+		adblock: 'Block ads and trackers, and see what was stopped',
+		network: 'WARP, phone gateway and multiple network links'
 	};
 
 	let page = $state<Page>('home');
@@ -143,6 +149,10 @@
 				<UsagePage onnavigate={(p) => (page = p)} />
 			{:else if page === 'routing'}
 				<RoutingPage onnavigate={(p) => (page = p)} />
+			{:else if page === 'adblock'}
+				<AdblockPage />
+			{:else if page === 'network'}
+				<NetworkPage />
 			{:else if page === 'apps'}
 				<AppsPage />
 			{:else if page === 'connections'}
