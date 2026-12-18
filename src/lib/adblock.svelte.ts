@@ -1,10 +1,12 @@
 import { app } from './app.svelte';
-import { featuresApi, type AdblockSettings, type AdblockStats, type AdblockView } from './features';
+import { featuresApi, type AdblockSettings, type AdblockStats, type AdblockSuggestion, type AdblockView } from './features';
 
 class AdblockStore {
 	view = $state<AdblockView | null>(null);
 	stats = $state<AdblockStats | null>(null);
 	busy = $state(false);
+	suggestions = $state<AdblockSuggestion[] | null>(null);
+	finding = $state(false);
 
 	async load() {
 		try {
@@ -43,6 +45,18 @@ class AdblockStore {
 			app.notify(String(e));
 		} finally {
 			this.busy = false;
+		}
+	}
+
+	/** Reads the page of recommended lists named in the settings. */
+	async findLists() {
+		this.finding = true;
+		try {
+			this.suggestions = await featuresApi.adblockSuggestions();
+		} catch (e) {
+			app.notify(String(e));
+		} finally {
+			this.finding = false;
 		}
 	}
 

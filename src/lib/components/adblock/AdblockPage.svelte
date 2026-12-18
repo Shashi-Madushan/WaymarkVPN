@@ -7,6 +7,7 @@
 	import AdblockInfo from './AdblockInfo.svelte';
 	import AdblockLists from './AdblockLists.svelte';
 	import AdblockNames from './AdblockNames.svelte';
+	import AdblockSources from './AdblockSources.svelte';
 	import AdblockTiles from './AdblockTiles.svelte';
 
 	onMount(() => {
@@ -23,6 +24,7 @@
 		<AdblockChart days={adblock.stats.days} />
 		<AdblockActivity stats={adblock.stats} />
 		<AdblockNames />
+		<AdblockSources view={adblock.view} />
 		<AdblockLists view={adblock.view} />
 		<AdblockInfo />
 	</div>

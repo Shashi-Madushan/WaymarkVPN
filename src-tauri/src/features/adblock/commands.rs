@@ -1,17 +1,33 @@
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
-use super::lists::{self, ListInfo};
+use super::gravity::{self, Built, Suggestion};
 use super::settings::{self, AdblockSettings};
 use super::stats::Summary;
 use crate::error::Result;
 use crate::state::AppState;
 
+/// One list with what is known about it.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SourceInfo {
+    pub name: String,
+    pub url: String,
+    pub enabled: bool,
+    /// How many names it gave the last time, if it was read.
+    pub names: Option<u64>,
+    /// When it was last downloaded, in seconds since 1970.
+    pub updated: Option<u64>,
+    pub failed: bool,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct View {
     pub settings: AdblockSettings,
-    pub lists: Vec<ListInfo>,
+    pub sources: Vec<SourceInfo>,
+    /// What the last build made from the lists that are on.
+    pub gravity: Built,
     /// The tunnel that is running right now has the blocker in it.
     pub active: bool,
 }
@@ -19,7 +35,30 @@ pub struct View {
 fn view(state: &AppState) -> View {
     let adblock = &state.features.adblock;
     let settings = adblock.settings();
-    View { lists: lists::status(&state.paths.rule_sets_dir(), &settings), active: adblock.active(), settings }
+    let layout = super::Adblock::layout(&state.paths);
+    let built = layout.built();
+    let sources = settings
+        .sources
+        .iter()
+        .map(|s| SourceInfo {
+            name: s.name.clone(),
+            url: s.url.clone(),
+            enabled: s.enabled,
+            names: built.per_list.get(&s.url).copied(),
+            updated: layout.updated(&s.url),
+            failed: built.failed.contains(&s.url),
+        })
+        .collect();
+    View { sources, gravity: built, active: adblock.active(), settings }
+}
+
+/// The engine that compiles the lists.
+fn engine_binary(state: &AppState) -> Result<std::path::PathBuf> {
+    let (spec, core_settings) = {
+        let store = state.store.lock().unwrap();
+        (store.active_core(), store.core_settings())
+    };
+    Ok(crate::core::resolve(&state.paths, spec, &core_settings)?.0)
 }
 
 #[tauri::command]
@@ -33,10 +72,13 @@ pub fn adblock_set(app: AppHandle, state: State<AppState>, settings: AdblockSett
     let adblock = &state.features.adblock;
     adblock.set_settings(settings.clone())?;
     if settings.enabled {
-        let dir = state.paths.rule_sets_dir();
         let proxy = crate::session::tunnel_proxy(&app);
+        let engine = engine_binary(&state).ok();
+        let layout = super::Adblock::layout(&state.paths);
         tauri::async_runtime::spawn(async move {
-            lists::ensure(&dir, &settings, proxy, false).await;
+            if let Some(binary) = engine {
+                let _ = gravity::build(&layout, &binary, &settings, proxy.as_deref(), false).await;
+            }
         });
     }
     Ok(view(&state))
@@ -45,11 +87,19 @@ pub fn adblock_set(app: AppHandle, state: State<AppState>, settings: AdblockSett
 #[tauri::command]
 pub async fn adblock_update_lists(app: AppHandle, state: State<'_, AppState>) -> Result<View> {
     let settings = state.features.adblock.settings();
-    let failed = lists::ensure(&state.paths.rule_sets_dir(), &settings, crate::session::tunnel_proxy(&app), true).await;
+    let proxy = crate::session::tunnel_proxy(&app);
+    let (_, failed) = gravity::build(&super::Adblock::layout(&state.paths), &engine_binary(&state)?, &settings, proxy.as_deref(), true).await?;
     if !failed.is_empty() {
-        return Err(crate::error::AppError::Invalid(format!("could not download: {}. Check your connection and try again.", failed.join(", "))));
+        return Err(crate::error::AppError::Invalid(format!("could not download: {}. Check the address and your connection, then try again.", failed.join(", "))));
     }
     Ok(view(&state))
+}
+
+/// Lists other people recommend, read from the address in the settings.
+#[tauri::command]
+pub async fn adblock_suggestions(app: AppHandle, state: State<'_, AppState>) -> Result<Vec<Suggestion>> {
+    let address = state.features.adblock.settings().suggestions_url;
+    gravity::suggestions(&address, crate::session::tunnel_proxy(&app).as_deref()).await
 }
 
 #[tauri::command]

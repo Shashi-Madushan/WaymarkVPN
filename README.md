@@ -117,6 +117,16 @@ Then open the app normally. You only need to do this once per downloaded version
 - **Ready-made lists** picked by name (countries, ad networks, Google, Netflix, Telegram and dozens more) instead of codes, kept up to date for you. Choose where they come from (SagerNet, MetaCubeX, v2rayN, Loyalsoldier, runetfreedom, or your own address), and download, update or delete them from the app. Downloads go through the VPN first when connected, so a network that blocks GitHub does not matter.
 - **Live connections** with an **Apps** view (which app is sending and receiving data right now, with live speeds, and a **Route** button to always send it through the VPN, directly or not at all) and a table of every open connection, its app, destination, route and traffic, with the option to close any of them.
 
+### Ad blocker and network sharing
+
+- **Ad blocker with two layers.** The first layer answers the name lookup of an ad or tracker with an empty address (or "does not exist"), the way a Pi-hole does. The second layer cuts connections to blocked names that skipped the lookup, such as apps with their own DNS. Both layers count what they stop, with today, 7 day, 30 day and all-time totals, a per-day chart, the most blocked names and a live list of what was just blocked.
+- **Lists you manage.** The blocker downloads the lists you choose, merges them, removes duplicates and compiles them into one rule file for sing-box. It starts with three well-known lists, and you can switch any of them off, remove them, add your own by address, or press **Find lists** to read a page of recommended ones (the address of that page is also yours to change). You pick how often they refresh (1, 3 or 7 days). It reads hosts files, plain name lists and the plain `||name^` rules in AdGuard and uBlock Origin lists.
+- **Your own rules.** Block a site, block by pattern (a regular expression, like Pi-hole's regex filters), or never block a site that breaks. Nothing in the list can override your "never block" names.
+- **Cloudflare WARP chain.** Register a WARP identity in one click, and your traffic leaves your VPN server through Cloudflare, so sites see a Cloudflare address instead of your server's. The key stays on your Mac.
+- **Phone gateway.** Share the VPN with a phone or another computer on your network through a password-protected proxy on `0.0.0.0:2088`. Instructions for iPhone and Android are shown in the app.
+- **Transparent hotspot (experimental, macOS).** Phones that join your Mac's Internet Sharing hotspot go through the VPN with no proxy settings at all. Needs Full System mode; uses a firewall rule of its own that the kill switch never touches.
+- **Multiple network links (macOS).** Connect over Wi-Fi, Ethernet and a phone shared by USB at the same time. Each new connection uses whichever link is fastest, and traffic moves to the others when one drops. It does not add the speeds together for a single download.
+
 ### Apps
 
 - **App controls.** A page listing the apps installed on your Mac, each with its icon and *VPN*, *Direct* and *Block* buttons (split tunneling without typing executable names). Apps without a choice follow your routing default, and blocked apps are gathered at the top with an Unblock button. The app itself and its engine cannot be blocked.
@@ -160,7 +170,8 @@ All screenshots use made-up demo data: example hosts and documentation-range IP 
 | <img src="docs/images/apps.png" alt="App controls" width="430"><br>**App controls**: VPN, Direct or Block for each app | <img src="docs/images/app-cap-editor.png" alt="Data cap editor" width="430"><br>**Data caps**: a daily, weekly or monthly limit per app |
 | <img src="docs/images/home-cap-offer.png" alt="Home with a data cap offer" width="430"><br>**Block now**: offered when an app reaches its cap | <img src="docs/images/connections-apps.png" alt="Connections, Apps view" width="430"><br>**Connections, Apps**: live speeds and a Route button |
 | <img src="docs/images/routing-lists.png" alt="Ready-made lists" width="430"><br>**Ready-made lists**: countries and services by name | <img src="docs/images/settings-usage.png" alt="Data limit and usage privacy settings" width="430"><br>**Data limit and privacy**: what is recorded and kept |
-| <img src="docs/images/tour-apps.png" alt="Setup guide, per-app step" width="430"><br>**Setup guide**: now covers rules, apps and data caps | <img src="docs/images/downloads.png" alt="Downloads list" width="430"><br>**Downloads**: live progress, cancel and retry |
+| <img src="docs/images/adblock.png" alt="Ad blocker" width="430"><br>**Ad blocker**: counts, chart and what was just blocked | <img src="docs/images/adblock-lists.png" alt="Ad blocker block lists" width="430"><br>**Block lists**: add, remove, find and refresh your own |
+| <img src="docs/images/network.png" alt="Network: WARP, phone gateway and multiple links" width="430"><br>**Network**: WARP, phone gateway and multiple links | <img src="docs/images/tour-apps.png" alt="Setup guide, per-app step" width="430"><br>**Setup guide**: now covers rules, apps and data caps | <img src="docs/images/downloads.png" alt="Downloads list" width="430"><br>**Downloads**: live progress, cancel and retry |
 
 <div align="center">
 <img src="docs/images/menu-bar-popover.png" alt="Menu bar popover" width="240"><br>
@@ -210,6 +221,7 @@ npm run screenshots        # needs Chrome, Brave or Edge; writes docs/images
 | `src-tauri/src/downloads.rs` | Shared download manager used by the engine and app updater |
 | `src-tauri/src/app_update.rs` | Signed app updates |
 | `src-tauri/src/feedback.rs` | Feedback reports and redaction |
+| `src-tauri/src/features/` | Ad blocker, WARP, phone gateway and multiple links: one folder each, injected into the finished sing-box config |
 | `src-tauri/src/profile/` | One module per protocol (link parsing, validation, sing-box outbound) behind a registry in `mod.rs` |
 | `src-tauri/src/config.rs`, `session.rs`, `runner/`, `runner_windows/` | sing-box config generation and process control (macOS &amp; Windows) |
 | `src-tauri/src/tests/` | Rust unit tests |
@@ -217,6 +229,20 @@ npm run screenshots        # needs Chrome, Brave or Edge; writes docs/images
 | `docs/` | Design notes, the release guide and screenshots |
 
 To rename the app or point it at your own release and feedback servers, edit `src-tauri/src/app_config.rs`. For shipping a new version, see [docs/RELEASING.md](docs/RELEASING.md).
+
+## Credits and what we build on
+
+Waymark VPN is a front end. The hard work is done by these open-source projects, and the block lists below belong to their maintainers. Waymark does not bundle any list: it downloads them from the addresses shown in the app, which you can change.
+
+| Project | What it does here |
+|---|---|
+| [sing-box](https://sing-box.sagernet.org) | The engine: tunnel, routing, DNS rules, rule-set compiler and every protocol |
+| [Tauri](https://tauri.app) and [Svelte](https://svelte.dev) | The app shell and interface |
+| [Pi-hole](https://pi-hole.net) | The idea behind the ad blocker: subscribe to lists, merge them ("gravity"), answer blocked names with an empty address, keep your own allow and regex lists |
+| [uBlock Origin](https://github.com/gorhill/uBlock) and [AdGuard](https://adguard.com) | The list syntax we read (`\|\|name^`). Their page-level rules (hiding page parts, "only third-party") need a browser and are skipped |
+| [StevenBlack/hosts](https://github.com/StevenBlack/hosts), [Peter Lowe's list](https://pgl.yoyo.org/adservers/), [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter) | The three starter block lists |
+| [The Firebog](https://firebog.net) | The default page behind **Find lists**; HaGeZi, EasyList and many more are reachable from it |
+| [Cloudflare WARP](https://developers.cloudflare.com/warp-client/) | The WireGuard network behind the WARP chain. Registration uses Cloudflare's public client API, so check Cloudflare's terms before relying on it |
 
 ## Roadmap
 

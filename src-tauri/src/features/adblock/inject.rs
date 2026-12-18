@@ -18,10 +18,6 @@ pub struct Plan {
     pub connection_port: u16,
 }
 
-pub fn list_tag(name: &str) -> String {
-    format!("adblock-{name}")
-}
-
 /// One rule that matches when all `parts` do.
 fn all_of(mut parts: Vec<Value>) -> Value {
     if parts.len() == 1 {
@@ -38,6 +34,9 @@ fn matchers(plan: &Plan) -> Vec<Value> {
     }
     if !plan.settings.custom_block.is_empty() {
         found.push(json!({ "domain_suffix": plan.settings.custom_block }));
+    }
+    if !plan.settings.regex.is_empty() {
+        found.push(json!({ "domain_regex": plan.settings.regex }));
     }
     found
 }

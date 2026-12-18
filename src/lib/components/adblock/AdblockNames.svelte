@@ -2,13 +2,14 @@
 	import { adblock } from '$lib/adblock.svelte';
 	import type { AdblockSettings } from '$lib/features';
 
-	type Key = 'customBlock' | 'allow';
+	type Key = 'customBlock' | 'allow' | 'regex';
 	const groups: { key: Key; title: string; note: string; placeholder: string; empty: string }[] = [
 		{ key: 'customBlock', title: 'Blocked by you', note: 'Websites you added. They and everything under them are blocked.', placeholder: 'ads.example.com', empty: 'You have not added any.' },
+		{ key: 'regex', title: 'Patterns', note: 'Block every name that matches a pattern, like Pi-hole\'s regex filters. Example: ^ads[0-9]*\\.example\\.com$', placeholder: '^ads[0-9]*\\.example\\.com$', empty: 'No patterns.' },
 		{ key: 'allow', title: 'Never block', note: 'Websites that always load, even if a list blocks them. Use this when a site breaks.', placeholder: 'shop.example.com', empty: 'No exceptions.' }
 	];
 
-	let drafts = $state<Record<Key, string>>({ customBlock: '', allow: '' });
+	let drafts = $state<Record<Key, string>>({ customBlock: '', allow: '', regex: '' });
 
 	const names = (key: Key): string[] => adblock.view?.settings[key] ?? [];
 

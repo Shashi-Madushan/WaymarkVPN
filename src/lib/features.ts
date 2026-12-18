@@ -22,24 +22,43 @@ export interface AdblockStats {
 	top: { domain: string; count: number }[];
 	recent: BlockedRecent[];
 }
+export interface AdblockSource {
+	name: string;
+	url: string;
+	enabled: boolean;
+}
 export interface AdblockSettings {
 	enabled: boolean;
-	level: 'standard' | 'strict';
+	blockMode: 'null' | 'nxdomain';
+	sources: AdblockSource[];
+	suggestionsUrl: string;
+	refreshDays: number;
+	regex: string[];
 	dnsLayer: boolean;
 	connectionLayer: boolean;
 	customBlock: string[];
 	allow: string[];
 }
-export interface AdblockList {
+/** A list with what is known about it. */
+export interface AdblockSourceInfo extends AdblockSource {
+	names: number | null;
+	updated: number | null;
+	failed: boolean;
+}
+export interface AdblockBuilt {
+	names: number;
+	builtAt: number;
+	perList: Record<string, number>;
+	failed: string[];
+}
+export interface AdblockSuggestion {
 	name: string;
-	label: string;
-	present: boolean;
-	bytes: number;
-	modified: number | null;
+	url: string;
 }
 export interface AdblockView {
 	settings: AdblockSettings;
-	lists: AdblockList[];
+	sources: AdblockSourceInfo[];
+	gravity: AdblockBuilt;
 	active: boolean;
 }
 
@@ -90,6 +109,7 @@ export const featuresApi = {
 	adblockGet: () => invoke<AdblockView>('adblock_get'),
 	adblockSet: (settings: AdblockSettings) => invoke<AdblockView>('adblock_set', { settings }),
 	adblockUpdateLists: () => invoke<AdblockView>('adblock_update_lists'),
+	adblockSuggestions: () => invoke<AdblockSuggestion[]>('adblock_suggestions'),
 	adblockStats: () => invoke<AdblockStats>('adblock_stats'),
 	adblockClearStats: () => invoke<void>('adblock_clear_stats'),
 	warpGet: () => invoke<WarpView>('warp_get'),

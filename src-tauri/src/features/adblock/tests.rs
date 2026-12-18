@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use serde_json::json;
 
 use super::inject::{self, Plan};
-use super::settings::{normalize_domain, validate, AdblockSettings, Level};
+use super::settings::{normalize_domain, validate, AdblockSettings};
 use super::sink::{answer, parse_question};
 use super::stats::{Layer, Stats};
 
@@ -40,22 +40,16 @@ fn validation_dedupes_and_rejects() {
 }
 
 #[test]
-fn strict_adds_lists() {
-    let strict = AdblockSettings { level: Level::Strict, ..Default::default() };
-    assert!(strict.lists().len() > AdblockSettings::default().lists().len());
-}
-
-#[test]
 fn dns_sink_answers_empty_address() {
     let packet = query("ads.example.com", 1);
     let question = parse_question(&packet).unwrap();
     assert_eq!(question.name, "ads.example.com");
-    let reply = answer(&packet, &question);
+    let reply = answer(&packet, &question, Default::default());
     assert_eq!(&reply[..2], &[0x12, 0x34]);
     assert_eq!(&reply[6..8], &[0, 1], "one answer");
     assert_eq!(&reply[reply.len() - 4..], &[0, 0, 0, 0]);
     let other = query("ads.example.com", 65);
-    let reply = answer(&other, &parse_question(&other).unwrap());
+    let reply = answer(&other, &parse_question(&other).unwrap(), Default::default());
     assert_eq!(&reply[6..8], &[0, 0], "no answer for other kinds");
 }
 
@@ -140,7 +134,7 @@ fn real_sing_box_blocks_and_counts() {
     let dir = std::env::temp_dir().join(format!("adblock-e2e-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let stats = Arc::new(Stats::open(dir.join("stats.json")));
-    let sinks = tauri::async_runtime::block_on(super::sink::Sinks::start(stats.clone())).unwrap();
+    let sinks = tauri::async_runtime::block_on(super::sink::Sinks::start(stats.clone(), Default::default())).unwrap();
     let (mixed, dns_in) = (free_port(), free_port());
     let settings = AdblockSettings { enabled: true, custom_block: vec!["blocked.test".into()], allow: vec!["fine.blocked.test".into()], ..Default::default() };
     let mut config = json!({
@@ -181,5 +175,63 @@ fn real_sing_box_blocks_and_counts() {
     assert_eq!(summary.today.dns, 1, "one blocked lookup");
     assert!(summary.today.connection >= 1, "one blocked connection");
     assert_eq!(summary.top[0].domain, "ads.blocked.test");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Downloads the real starter lists with the app's own downloader and blocks with them. Needs the internet: run with `--ignored`.
+#[test]
+#[ignore]
+fn real_lists_download_and_block_ads_but_not_normal_sites() {
+    use std::io::Write;
+    use std::net::UdpSocket;
+    use std::process::{Command, Stdio};
+    use std::sync::Arc;
+
+    let Ok(binary) = crate::core::locate(&crate::app_config::SING_BOX) else { return };
+    let dir = std::env::temp_dir().join(format!("adblock-real-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let settings = AdblockSettings { enabled: true, ..Default::default() };
+    let layout = super::gravity::Layout { cache: dir.join("cache"), rule_sets: dir.join("rule-sets") };
+    let (built, failed) = tauri::async_runtime::block_on(super::gravity::build(&layout, &binary, &settings, None, false)).unwrap();
+    assert!(failed.is_empty(), "downloads failed: {failed:?}");
+    assert!(built.unwrap().names > 100_000);
+
+    let stats = Arc::new(Stats::open(dir.join("stats.json")));
+    let sinks = tauri::async_runtime::block_on(super::sink::Sinks::start(stats.clone(), Default::default())).unwrap();
+    let (mixed, dns_in) = (free_port(), free_port());
+    let mut config = json!({
+        "log": { "level": "warn" },
+        "dns": { "servers": [{ "type": "local", "tag": "local" }], "final": "local" },
+        "inbounds": [
+            { "type": "mixed", "tag": "m", "listen": "127.0.0.1", "listen_port": mixed },
+            { "type": "direct", "tag": "d", "listen": "127.0.0.1", "listen_port": dns_in, "network": "udp" },
+        ],
+        "outbounds": [{ "type": "direct", "tag": "direct" }],
+        "route": { "rules": [{ "action": "sniff" }, { "protocol": "dns", "action": "hijack-dns" }], "final": "direct", "default_domain_resolver": "local" },
+    });
+    inject::apply(&mut config, &Plan { settings, lists: vec![(super::gravity::TAG.into(), layout.compiled())], dns_port: sinks.dns_port, connection_port: sinks.connection_port });
+    let path = dir.join("config.json");
+    std::fs::File::create(&path).unwrap().write_all(&serde_json::to_vec(&config).unwrap()).unwrap();
+    crate::singbox::check(&binary, &path).unwrap();
+    let mut engine = Command::new(&binary).args(["run", "-c"]).arg(&path).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(2500));
+
+    let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    socket.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
+    let lookup = |name: &str| -> Vec<u8> {
+        socket.send_to(&query(name, 1), ("127.0.0.1", dns_in)).unwrap();
+        let mut reply = [0u8; 512];
+        let len = socket.recv(&mut reply).unwrap_or(0);
+        reply[..len].to_vec()
+    };
+    let blocked = ["ads.mopub.com", "googleads.g.doubleclick.net", "app-measurement.com", "criteo.com", "taboola.com", "pixel.adsafeprotected.com"];
+    let empty = |reply: &[u8]| reply.len() > 4 && reply[reply.len() - 4..] == [0, 0, 0, 0];
+    let missed: Vec<_> = blocked.iter().filter(|name| !empty(&lookup(name))).collect();
+    let wrongly: Vec<_> = ["example.com", "github.com", "wikipedia.org"].into_iter().filter(|name| empty(&lookup(name))).collect();
+    let _ = engine.kill();
+    let _ = engine.wait();
+    assert!(missed.is_empty(), "ads that got through: {missed:?}");
+    assert!(wrongly.is_empty(), "normal sites that were blocked: {wrongly:?}");
+    assert_eq!(stats.summary().today.dns, blocked.len() as u64);
     let _ = std::fs::remove_dir_all(dir);
 }

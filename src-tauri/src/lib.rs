@@ -158,6 +158,7 @@ pub fn run() {
             features::adblock::commands::adblock_get,
             features::adblock::commands::adblock_set,
             features::adblock::commands::adblock_update_lists,
+            features::adblock::commands::adblock_suggestions,
             features::adblock::commands::adblock_stats,
             features::adblock::commands::adblock_clear_stats,
             features::warp::commands::warp_get,

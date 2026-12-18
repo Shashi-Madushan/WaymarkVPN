@@ -193,6 +193,19 @@ try {
 			await page.getByRole('button', { name: /^Downloads/ }).click();
 		}
 	});
+	// The ad blocker: counts, activity, names and the lists it downloads.
+	await shotPair('adblock.png', { size: [1280, 1500], act: nav('Ad blocker') });
+	await shotPair('adblock-lists.png', {
+		size: [1280, 900],
+		act: async (page) => {
+			await nav('Ad blocker')(page);
+			await page.getByRole('button', { name: 'Find lists' }).click();
+			await page.getByText('Block lists', { exact: true }).scrollIntoViewIfNeeded();
+			await page.waitForTimeout(500);
+		}
+	});
+	// WARP, the phone gateway with the transparent hotspot, and Multi-link.
+	await shotPair('network.png', { size: [1280, 1130], act: nav('Network') });
 	// First launch with no servers: the welcome tour opens by itself.
 	await shotPair('welcome.png', { connected: false, withServers: false, tourSeen: false, size: [1280, 860] });
 	// The setup guide's per-app step: Settings, Run setup again, then Continue to the feature explorer and pick Apps & Caps.

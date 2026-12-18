@@ -4,13 +4,16 @@
 //! servers (`sink`) receive what the rules block, so `stats` can count every block.
 
 pub mod commands;
+mod gravity;
 mod inject;
-mod lists;
+mod parse;
 mod settings;
 mod sink;
 mod stats;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_gravity;
 
 use std::sync::{Arc, Mutex};
 
@@ -48,25 +51,35 @@ impl Adblock {
     }
 
     /// Fetches the lists, starts the sinks and writes the blocker into `config`. Failures leave the config as it was.
-    pub async fn apply(&self, paths: &AppPaths, config: &mut Value, proxy: Option<String>) {
+    pub async fn apply(&self, paths: &AppPaths, config: &mut Value, binary: &std::path::Path, proxy: Option<String>) {
         self.stop();
         let settings = self.settings();
         if !settings.enabled {
             return;
         }
-        let dir = paths.rule_sets_dir();
-        let failed = lists::ensure(&dir, &settings, proxy, false).await;
-        if !failed.is_empty() {
-            crate::applog::warn(format!("ad blocker: could not download {}", failed.join(", ")));
+        let layout = Self::layout(paths);
+        let mut available = Vec::new();
+        match gravity::build(&layout, binary, &settings, proxy.as_deref(), false).await {
+            Ok((Some(_), failed)) => {
+                if !failed.is_empty() {
+                    crate::applog::warn(format!("ad blocker: could not download {}", failed.join(", ")));
+                }
+                available.push((gravity::TAG.to_string(), layout.compiled()));
+            }
+            Ok((None, _)) => {}
+            Err(error) => crate::applog::warn(format!("ad blocker: block lists skipped ({error})")),
         }
-        let available = lists::available(&dir, &settings);
-        let sinks = match Sinks::start(self.stats.clone()).await {
+        let sinks = match Sinks::start(self.stats.clone(), settings.block_mode).await {
             Ok(sinks) => sinks,
             Err(error) => return crate::applog::warn(format!("ad blocker: could not start ({error})")),
         };
         let plan = inject::Plan { settings, lists: available, dns_port: sinks.dns_port, connection_port: sinks.connection_port };
         inject::apply(config, &plan);
         *self.sinks.lock().unwrap_or_else(|p| p.into_inner()) = Some(sinks);
+    }
+
+    pub fn layout(paths: &AppPaths) -> gravity::Layout {
+        gravity::Layout { cache: paths.data_dir().join("adblock-lists"), rule_sets: paths.rule_sets_dir() }
     }
 
     pub fn stop(&self) {

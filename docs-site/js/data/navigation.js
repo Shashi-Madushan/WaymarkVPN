@@ -71,6 +71,18 @@ window.DOCS_NAVIGATION = [
         description: "VPN, Direct or Block for each installed app, and daily, weekly or monthly data caps."
       },
       {
+        slug: "user-guide/ad-blocker",
+        title: "Ad Blocker",
+        badge: "Protection",
+        description: "Two-layer ad and tracker blocking with lists you choose, your own rules and counts of what was stopped."
+      },
+      {
+        slug: "user-guide/network-sharing",
+        title: "WARP, Phone Gateway & Links",
+        badge: "Network",
+        description: "Chain through Cloudflare WARP, share the VPN with phones, and use several network connections at once."
+      },
+      {
         slug: "user-guide/shortcuts-automation",
         title: "Shortcuts & Automation",
         badge: "Automation",

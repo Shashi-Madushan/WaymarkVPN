@@ -9,6 +9,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
   title: "Changelog",
   lead: "What changed in Waymark, newest first, grouped by date. A heading names the release a date's changes shipped in; the newest entry may list changes not released yet.",
   toc: [
+    { id: "dec-18", label: "18 Dec 2026" },
     { id: "dec-17", label: "17 Dec 2026 (0.5.0)" },
     { id: "dec-9", label: "9 Dec 2026" },
     { id: "dec-8", label: "8 Dec 2026 (0.4.0)" },
@@ -31,6 +32,13 @@ window.DOCS_PAGES["changelog/changelog"] = {
   ],
   contentHtml: `
     <div class="docs-prose">
+      <h2 id="dec-18">18 December 2026</h2>
+      <ul>
+        <li><strong>New:</strong> <strong>Ad blocker</strong> with two layers (name lookups and connections), counts by day, week and month, and your own block, pattern and never-block rules. See <a href="#/user-guide/ad-blocker">Ad Blocker</a>.</li>
+        <li><strong>New:</strong> block lists you manage: add your own by address, remove or switch off any list, find recommended ones, and choose how often they refresh. Nothing is built in.</li>
+        <li><strong>New:</strong> <strong>Cloudflare WARP chain</strong>, <strong>Phone gateway</strong>, an experimental <strong>Transparent hotspot</strong> and <strong>Multiple network links</strong> on the new Network page. See <a href="#/user-guide/network-sharing">WARP, Phone Gateway &amp; Links</a>.</li>
+      </ul>
+
       <h2 id="dec-17">17 December 2026: version 0.5.0</h2>
       <ul>
         <li><strong>New:</strong> <strong>Check servers</strong> in Add server tests each server before you save it and gives a plain reason for any that fail or cannot be read.</li>

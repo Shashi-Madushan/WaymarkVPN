@@ -11,6 +11,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tauri::async_runtime::JoinHandle;
 
+use super::settings::BlockMode;
 use super::stats::{Layer, Stats};
 
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
@@ -23,14 +24,14 @@ pub struct Sinks {
 }
 
 impl Sinks {
-    pub async fn start(stats: Arc<Stats>) -> std::io::Result<Self> {
+    pub async fn start(stats: Arc<Stats>, mode: BlockMode) -> std::io::Result<Self> {
         let loopback = Ipv4Addr::LOCALHOST;
         let udp = UdpSocket::bind((loopback, 0)).await?;
         let tcp = TcpListener::bind((loopback, 0)).await?;
         let (dns_port, connection_port) = (udp.local_addr()?.port(), tcp.local_addr()?.port());
         let dns_stats = stats.clone();
         let tasks = vec![
-            tauri::async_runtime::spawn(serve_dns(udp, dns_stats)),
+            tauri::async_runtime::spawn(serve_dns(udp, dns_stats, mode)),
             tauri::async_runtime::spawn(serve_connections(tcp, stats)),
         ];
         Ok(Self { dns_port, connection_port, tasks })
@@ -43,14 +44,14 @@ impl Drop for Sinks {
     }
 }
 
-async fn serve_dns(socket: UdpSocket, stats: Arc<Stats>) {
+async fn serve_dns(socket: UdpSocket, stats: Arc<Stats>, mode: BlockMode) {
     let mut buffer = [0u8; 1500];
     while let Ok((len, from)) = socket.recv_from(&mut buffer).await {
         let Some(question) = parse_question(&buffer[..len]) else { continue };
         if question.kind == KIND_A || question.kind == KIND_AAAA {
             stats.record(Layer::Dns, &question.name);
         }
-        let _ = socket.send_to(&answer(&buffer[..len], &question), from).await;
+        let _ = socket.send_to(&answer(&buffer[..len], &question, mode), from).await;
     }
 }
 
@@ -90,16 +91,18 @@ pub fn parse_question(packet: &[u8]) -> Option<Question> {
     Some(Question { name, kind, end: at + 4 })
 }
 
-/// A reply with the empty address for A and AAAA, and no answer for other kinds.
-pub fn answer(query: &[u8], question: &Question) -> Vec<u8> {
+/// A reply with the empty address for A and AAAA (or "no such name"), and no answer for other kinds.
+pub fn answer(query: &[u8], question: &Question, mode: BlockMode) -> Vec<u8> {
     let rdata: Option<Vec<u8>> = match question.kind {
+        _ if mode == BlockMode::Nxdomain => None,
         KIND_A => Some(Ipv4Addr::UNSPECIFIED.octets().to_vec()),
         KIND_AAAA => Some(Ipv6Addr::UNSPECIFIED.octets().to_vec()),
         _ => None,
     };
     let mut reply = Vec::with_capacity(question.end + 28);
     reply.extend_from_slice(&query[..2]);
-    reply.extend_from_slice(&[0x81, 0x80, 0, 1, 0, u8::from(rdata.is_some()), 0, 0, 0, 0]);
+    let rcode = if mode == BlockMode::Nxdomain { 3 } else { 0 };
+    reply.extend_from_slice(&[0x81, 0x80 | rcode, 0, 1, 0, u8::from(rdata.is_some()), 0, 0, 0, 0]);
     reply.extend_from_slice(&query[12..question.end]);
     if let Some(rdata) = rdata {
         reply.extend_from_slice(&[0xC0, 0x0C]);
