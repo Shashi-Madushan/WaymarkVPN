@@ -10,11 +10,13 @@ pub struct GatewaySettings {
     pub port: u16,
     /// The login phones use. Made once, so a phone does not need setting up again.
     pub password: String,
+    /// macOS: phones on the Mac's Internet Sharing network use the tunnel with no proxy settings.
+    pub transparent: bool,
 }
 
 impl Default for GatewaySettings {
     fn default() -> Self {
-        Self { enabled: false, port: DEFAULT_PORT, password: String::new() }
+        Self { enabled: false, port: DEFAULT_PORT, password: String::new(), transparent: false }
     }
 }
 

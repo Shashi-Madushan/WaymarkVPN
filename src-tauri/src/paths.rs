@@ -137,6 +137,11 @@ impl AppPaths {
         self.data_dir.join("helper.start")
     }
 
+    /// Written by the app to ask the root helper for the transparent hotspot; see `features::gateway`.
+    pub fn hotspot_file(&self) -> PathBuf {
+        self.data_dir.join("hotspot")
+    }
+
     pub fn helper_quit_file(&self) -> PathBuf {
         self.data_dir.join("helper.quit")
     }

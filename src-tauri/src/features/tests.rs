@@ -33,7 +33,7 @@ fn every_feature_together_passes_singbox_check() {
             account: Some(super::warp::Account { private_key: key.into(), peer_public_key: key.into(), address_v4: "172.16.0.2".into(), address_v6: "2606:4700:110::2".into(), reserved: [1, 2, 3], endpoint: "162.159.192.1".into(), port: 2408 }),
         };
         let wan = MultiWanSettings { enabled: true, links: vec![super::multiwan::Link { interface: "en0".into(), enabled: true }, super::multiwan::Link { interface: "en1".into(), enabled: true }] };
-        let gateway = GatewaySettings { enabled: true, port: 2088, password: "pw".into() };
+        let gateway = GatewaySettings { enabled: true, port: 2088, password: "pw".into(), ..Default::default() };
         assert!(super::multiwan::apply_with(&mut config, &wan));
         assert!(super::warp::apply_with(&mut config, &warp));
         assert!(super::gateway::apply_with(&mut config, &gateway));

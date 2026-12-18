@@ -52,6 +52,7 @@ export interface WarpView {
 
 export interface LanAddress {
 	label: string;
+	interface: string;
 	ip: string;
 }
 export interface GatewayView {
@@ -60,6 +61,11 @@ export interface GatewayView {
 	username: string;
 	password: string;
 	addresses: LanAddress[];
+	/** Phones on the Internet Sharing network use the tunnel with no proxy settings (macOS). */
+	transparent: boolean;
+	transparentSupported: boolean;
+	/** The address of the Internet Sharing network, when it is on. */
+	sharingNetwork: string | null;
 	active: boolean;
 }
 
@@ -92,6 +98,7 @@ export const featuresApi = {
 	warpForget: () => invoke<WarpView>('warp_forget'),
 	gatewayGet: () => invoke<GatewayView>('gateway_get'),
 	gatewaySet: (enabled: boolean, port: number) => invoke<GatewayView>('gateway_set', { enabled, port }),
+	gatewaySetTransparent: (enabled: boolean) => invoke<GatewayView>('gateway_set_transparent', { enabled }),
 	gatewayNewPassword: () => invoke<GatewayView>('gateway_new_password'),
 	multiwanGet: () => invoke<MultiWanView>('multiwan_get'),
 	multiwanSet: (settings: MultiWanSettings) => invoke<MultiWanView>('multiwan_set', { settings })

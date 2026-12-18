@@ -395,7 +395,7 @@ async fn launch(app: &AppHandle, mode: Mode, secret: &str) -> Result<u32> {
         secret,
         proxy_password: proxy_password.as_deref(),
     })?;
-    state.features.apply(paths, &mut config).await;
+    state.features.apply(paths, &mut config, mode).await;
     crate::fsutil::write_private_atomic(&paths.config_file(), &serde_json::to_vec_pretty(&config)?)?;
     crate::singbox::check(&binary, &paths.config_file())?;
 

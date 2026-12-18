@@ -33,6 +33,16 @@
 		}
 	}
 
+	async function setTransparent(enabled: boolean): Promise<boolean> {
+		try {
+			view = await featuresApi.gatewaySetTransparent(enabled);
+			return true;
+		} catch (e) {
+			app.notify(String(e));
+			return false;
+		}
+	}
+
 	const copy = (text: string) => writeText(text).then(() => app.notify('Copied.', 'info'));
 	const pending = $derived(!!view && app.connected && view.enabled !== view.active);
 	const status = $derived(!view ? '' : !view.enabled ? 'Off' : pending ? 'Reconnect to apply' : app.connected ? 'Sharing' : 'On');
@@ -47,6 +57,28 @@
 	{#if view}
 		{@const v = view}
 		<div class="body">
+			{#if view.transparentSupported}
+				<div class="transparent">
+					<label>
+						<span>
+							<strong>Transparent hotspot <em>Experimental</em></strong>
+							<small>Phones that join this Mac's Internet Sharing hotspot use the VPN with no proxy settings at all. Works in Full System mode, right away.</small>
+						</span>
+						<input type="checkbox" role="switch" aria-label="Transparent hotspot" checked={v.transparent} onchange={(e) => saveToggle(e, setTransparent)} />
+					</label>
+					{#if v.transparent}
+						<p class="note">
+							{#if !v.sharingNetwork}
+								Waiting for Internet Sharing. Open System Settings › General › Sharing, turn on Internet Sharing, share from Ethernet or a USB connection, and share to Wi-Fi.
+							{:else if !app.connected || app.status.mode !== 'tun'}
+								Internet Sharing is on ({v.sharingNetwork}). Connect in Full System mode and phones on the hotspot will use the VPN.
+							{:else}
+								Phones on the hotspot ({v.sharingNetwork}) now go through the VPN. Check it from a phone with the Diagnostics page or any IP-check site.
+							{/if}
+						</p>
+					{/if}
+				</div>
+			{/if}
 			{#if view.enabled}
 				<div class="grid">
 					{#each view.addresses as address (address.ip)}
@@ -75,7 +107,7 @@
 				<input id="gw-port" class="input num" type="number" min="1024" max="65535" bind:value={port} onchange={() => save(view!.enabled)} />
 				{#if view.enabled}<button class="btn" onclick={newPassword}>New password</button>{/if}
 			</div>
-			<p class="note">Only devices that know the login can connect, and only on your local network. A fully automatic hotspot that needs no phone setup is not available on macOS, so each phone needs the proxy entered once. Applies at your next connect.</p>
+			<p class="note">The proxy above works on any network, including Wi-Fi you are both on. Only devices that know the login can connect. Applies at your next connect.</p>
 		</div>
 	{/if}
 </section>
@@ -117,6 +149,36 @@
 		padding-left: 18px;
 		color: var(--fg-muted);
 		font-size: var(--text-sm);
+	}
+	.transparent {
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-sm);
+	}
+	.transparent label {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		padding: 10px 12px;
+	}
+	.transparent label span {
+		display: grid;
+	}
+	.transparent small {
+		color: var(--fg-muted);
+	}
+	.transparent em {
+		margin-left: 6px;
+		padding: 1px 7px;
+		border-radius: 99px;
+		background: color-mix(in srgb, var(--warn) 20%, transparent);
+		color: var(--warn);
+		font-size: var(--text-xs);
+		font-style: normal;
+		font-weight: 500;
+	}
+	.transparent .note {
+		padding: 0 12px 10px;
 	}
 	.note {
 		margin: 0;

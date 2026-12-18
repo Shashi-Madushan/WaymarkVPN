@@ -5,7 +5,13 @@ use serde::Serialize;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Address {
     pub label: String,
+    pub interface: String,
     pub ip: String,
+}
+
+/// Whether this is the network Internet Sharing makes for the phones it serves.
+pub fn is_sharing(address: &Address) -> bool {
+    address.interface.starts_with("bridge")
 }
 
 fn is_private(ip: &str) -> bool {
@@ -24,7 +30,7 @@ pub fn parse_ifconfig(text: &str) -> Vec<Address> {
             if is_private(ip) && !interface.starts_with("utun") {
                 // A computer that shares its connection gives it a "bridge" network of its own.
                 let label = if interface.starts_with("bridge") { "Hotspot (Internet Sharing)" } else { "Local network" };
-                found.push(Address { label: label.into(), ip: ip.into() });
+                found.push(Address { label: label.into(), interface: interface.into(), ip: ip.into() });
             }
         }
     }
@@ -41,5 +47,5 @@ pub fn list() -> Vec<Address> {
 #[cfg(windows)]
 pub fn list() -> Vec<Address> {
     let local = std::net::UdpSocket::bind("0.0.0.0:0").and_then(|s| s.connect("192.0.2.1:9").map(|_| s)).and_then(|s| s.local_addr());
-    local.ok().map(|a| a.ip().to_string()).filter(|ip| is_private(ip)).map(|ip| vec![Address { label: "Local network".into(), ip }]).unwrap_or_default()
+    local.ok().map(|a| a.ip().to_string()).filter(|ip| is_private(ip)).map(|ip| vec![Address { label: "Local network".into(), interface: String::new(), ip }]).unwrap_or_default()
 }

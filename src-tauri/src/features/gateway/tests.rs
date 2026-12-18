@@ -7,7 +7,7 @@ use super::settings::{new_password, GatewaySettings};
 #[test]
 fn adds_a_protected_lan_inbound() {
     let mut config = json!({ "inbounds": [{ "tag": "mixed-in" }] });
-    let settings = GatewaySettings { enabled: true, port: 2088, password: "secret".into() };
+    let settings = GatewaySettings { enabled: true, port: 2088, password: "secret".into(), ..Default::default() };
     assert!(inject::apply(&mut config, &settings));
     assert_eq!(config["inbounds"][1]["listen"], "0.0.0.0");
     assert_eq!(config["inbounds"][1]["users"][0]["password"], "secret");
@@ -29,4 +29,19 @@ fn finds_lan_and_hotspot_addresses() {
     let ips: Vec<&str> = found.iter().map(|a| a.ip.as_str()).collect();
     assert_eq!(ips, ["192.168.1.20", "192.168.2.1"]);
     assert_eq!(found[1].label, "Hotspot (Internet Sharing)");
+}
+
+#[test]
+fn the_hotspot_needs_macos_tun_and_the_setting() {
+    use super::hotspot::wanted;
+    assert!(!wanted(false, true));
+    assert!(!wanted(true, false), "a proxy-only run cannot carry the phones' traffic");
+    assert_eq!(wanted(true, true), cfg!(target_os = "macos"));
+}
+
+#[test]
+fn the_sharing_network_is_the_bridge() {
+    let found = parse_ifconfig("bridge100: flags=1\n\tinet 192.168.2.1 netmask 0xff\nen0: flags=1\n\tinet 192.168.1.5 netmask 0xff\n");
+    assert!(super::addresses::is_sharing(&found[0]));
+    assert!(!super::addresses::is_sharing(&found[1]));
 }

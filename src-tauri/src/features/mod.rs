@@ -53,16 +53,18 @@ impl Features {
 
     /// Adds every enabled feature to a config that is about to be written.
     /// The links come first (they rebuild the `proxy` group), then WARP (which dials through it).
-    pub async fn apply(&self, paths: &AppPaths, config: &mut Value) {
+    pub async fn apply(&self, paths: &AppPaths, config: &mut Value, mode: crate::config::Mode) {
         self.multiwan_on.store(self.multiwan.apply(config), Ordering::SeqCst);
         self.warp_on.store(self.warp.apply(config), Ordering::SeqCst);
         self.gateway_on.store(self.gateway.apply(config), Ordering::SeqCst);
+        self.gateway.sync_hotspot(mode == crate::config::Mode::Tun);
         self.adblock.apply(paths, config, None).await;
     }
 
     /// Called when the tunnel goes down.
     pub fn stop(&self) {
         self.adblock.stop();
+        self.gateway.sync_hotspot(false);
         for flag in [&self.warp_on, &self.gateway_on, &self.multiwan_on] {
             flag.store(false, Ordering::SeqCst);
         }

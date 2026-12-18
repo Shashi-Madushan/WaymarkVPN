@@ -39,7 +39,7 @@ const mock = `
     lists: [{ name: 'category-ads-all', label: 'Advertising', present: true, bytes: 412000, modified: now - 86400 }] };
   const rows = { app_info: info, platform, snapshot: snap, exit_ip: '203.0.113.42', adblock_get: adblockView, adblock_set: adblockView, adblock_stats: adblockStats,
     warp_get: { enabled: true, registered: true, address: '172.16.0.2', active: true },
-    gateway_get: { enabled: true, port: 2088, username: 'phone', password: 'a1b2c3d4e5f6', addresses: [{ label: 'Local network', ip: '192.168.1.20' }, { label: 'Hotspot (Internet Sharing)', ip: '192.168.2.1' }], active: true },
+    gateway_get: { enabled: true, port: 2088, username: 'phone', password: 'a1b2c3d4e5f6', addresses: [{ label: 'Local network', interface: 'en0', ip: '192.168.1.20' }, { label: 'Hotspot (Internet Sharing)', interface: 'bridge100', ip: '192.168.2.1' }], transparent: true, transparentSupported: true, sharingNetwork: '192.168.2.1', active: true },
     multiwan_get: { supported: true, active: false, settings: { enabled: true, links: [{ interface: 'en0', enabled: true }, { interface: 'en7', enabled: true }] },
       adapters: [{ interface: 'en0', name: 'Wi-Fi', address: '192.168.1.20', active: true }, { interface: 'en7', name: 'iPhone USB', address: '172.20.10.2', active: true }, { interface: 'en5', name: 'Ethernet', address: null, active: false }] } };
   let n = 0;

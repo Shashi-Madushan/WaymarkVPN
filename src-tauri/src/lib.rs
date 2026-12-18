@@ -167,6 +167,7 @@ pub fn run() {
             features::gateway::commands::gateway_get,
             features::gateway::commands::gateway_set,
             features::gateway::commands::gateway_new_password,
+            features::gateway::commands::gateway_set_transparent,
             features::multiwan::commands::multiwan_get,
             features::multiwan::commands::multiwan_set,
             platform::platform,
