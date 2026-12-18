@@ -9,34 +9,38 @@ fn find_outbound<'a>(config: &'a Value, tag: &str) -> Option<&'a Value> {
     config["outbounds"].as_array()?.iter().find(|o| o["tag"] == tag)
 }
 
-/// The server the proxy group is set to use: its default, or its first member.
-fn current_server(config: &Value) -> Option<String> {
-    let group = find_outbound(config, "proxy")?;
-    let from_default = group["default"].as_str();
-    from_default.or_else(|| group["outbounds"].as_array()?.first()?.as_str()).map(str::to_string)
-}
+const GROUP_TYPES: [&str; 5] = ["selector", "urltest", "direct", "block", "wireguard"];
 
-/// Replaces the `proxy` group with one copy of the current server per chosen link. Returns whether it did.
+/// Gives each server in the `proxy` group one copy per chosen link, and puts a group named like the server
+/// in its place that uses whichever copy is fastest. The `proxy` group itself is left alone, so choosing a
+/// server and the automatic fastest-server mode work as before. Returns whether it changed anything.
 pub fn apply(config: &mut Value, settings: &MultiWanSettings) -> bool {
     let links: Vec<&str> = settings.chosen().into_iter().filter(|l| valid_interface(l)).collect();
     if !settings.enabled || links.is_empty() {
         return false;
     }
-    let Some(tag) = current_server(config) else { return false };
-    let Some(server) = find_outbound(config, &tag).filter(|o| o["type"] != "wireguard").cloned() else { return false };
-    let copies: Vec<Value> = links
-        .iter()
-        .map(|link| {
-            let mut copy = server.clone();
-            copy["tag"] = json!(format!("{tag}@{link}"));
-            copy["bind_interface"] = json!(link);
-            copy
-        })
-        .collect();
-    let tags: Vec<Value> = copies.iter().map(|c| c["tag"].clone()).collect();
-    let Some(outbounds) = config["outbounds"].as_array_mut() else { return false };
-    outbounds.retain(|o| o["tag"] != "proxy");
-    outbounds.extend(copies);
-    outbounds.push(json!({ "type": "urltest", "tag": "proxy", "outbounds": tags, "url": CONNECTION_PROBE, "interval": "1m", "tolerance": 50 }));
-    true
+    let members: Vec<String> = find_outbound(config, "proxy")
+        .and_then(|g| g["outbounds"].as_array())
+        .map(|a| a.iter().filter_map(|t| t.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    let mut replaced = false;
+    for tag in members {
+        let Some(server) = find_outbound(config, &tag).filter(|o| !GROUP_TYPES.contains(&o["type"].as_str().unwrap_or(""))).cloned() else { continue };
+        let copies: Vec<Value> = links
+            .iter()
+            .map(|link| {
+                let mut copy = server.clone();
+                copy["tag"] = json!(format!("{tag}@{link}"));
+                copy["bind_interface"] = json!(link);
+                copy
+            })
+            .collect();
+        let tags: Vec<Value> = copies.iter().map(|c| c["tag"].clone()).collect();
+        let Some(outbounds) = config["outbounds"].as_array_mut() else { return replaced };
+        outbounds.retain(|o| o["tag"] != tag.as_str());
+        outbounds.extend(copies);
+        outbounds.push(json!({ "type": "urltest", "tag": tag, "outbounds": tags, "url": CONNECTION_PROBE, "interval": "1m", "tolerance": 50 }));
+        replaced = true;
+    }
+    replaced
 }

@@ -58,13 +58,16 @@ impl Features {
         self.warp_on.store(self.warp.apply(config), Ordering::SeqCst);
         self.gateway_on.store(self.gateway.apply(config), Ordering::SeqCst);
         self.gateway.sync_hotspot(mode == crate::config::Mode::Tun);
-        self.adblock.apply(paths, config, binary, None).await;
+        let tun = mode == crate::config::Mode::Tun;
+        self.adblock.apply(paths, config, binary, None, tun).await;
+        self.adblock.sync_dns(tun);
     }
 
     /// Called when the tunnel goes down.
     pub fn stop(&self) {
         self.adblock.stop();
         self.gateway.sync_hotspot(false);
+        self.adblock.sync_dns(false);
         for flag in [&self.warp_on, &self.gateway_on, &self.multiwan_on] {
             flag.store(false, Ordering::SeqCst);
         }

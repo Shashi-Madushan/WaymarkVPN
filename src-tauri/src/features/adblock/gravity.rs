@@ -60,6 +60,16 @@ fn short_hash(text: &str) -> String {
     Sha256::digest(text.as_bytes()).iter().take(8).map(|b| format!("{b:02x}")).collect()
 }
 
+/// A fingerprint of every name, so any change to the merged set is compiled again.
+pub(super) fn names_key(names: &[String]) -> String {
+    let mut hasher = Sha256::new();
+    for name in names {
+        hasher.update(name.as_bytes());
+        hasher.update(b"\n");
+    }
+    hasher.finalize().iter().take(8).map(|b| format!("{b:02x}")).collect()
+}
+
 /// The addresses of the lists that are switched on.
 pub fn selected(settings: &AdblockSettings) -> Vec<String> {
     settings.sources.iter().filter(|s| s.enabled).map(|s| s.url.clone()).collect()
@@ -80,10 +90,24 @@ async fn download(url: &str, proxy: Option<&str>) -> Result<String> {
     String::from_utf8(bytes).map_err(|_| AppError::Invalid("that list is not text".into()))
 }
 
+/// How `build` gets each list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fetch {
+    /// Saved copies only, however old: never waits on the network (used while connecting).
+    Saved,
+    /// Saved copies that are recent, a new download for the rest.
+    Due,
+    /// A new download for every list.
+    All,
+}
+
 /// The text of one list: the saved copy if it is recent, otherwise a new download (an old copy is kept if that fails).
-async fn text_of(layout: &Layout, url: &str, days: u32, proxy: Option<&str>, force: bool) -> Result<String> {
+async fn text_of(layout: &Layout, url: &str, days: u32, proxy: Option<&str>, fetch: Fetch) -> Result<String> {
     let file = layout.list_file(url);
-    if !force && fresh(&file, days) {
+    if fetch == Fetch::Saved {
+        return std::fs::read_to_string(&file).map_err(|_| AppError::Invalid("not downloaded yet".into()));
+    }
+    if fetch == Fetch::Due && fresh(&file, days) {
         if let Ok(text) = std::fs::read_to_string(&file) {
             return Ok(text);
         }
@@ -112,7 +136,7 @@ fn compile(binary: &Path, names: &[String], out: &Path) -> Result<()> {
 
 /// Gathers the chosen lists and makes the compiled rule-set. Returns what it made, or `None` when no list is chosen.
 /// Lists that fail to download are skipped (and named in the second part), so one bad address does not stop the rest.
-pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, proxy: Option<&str>, force: bool) -> Result<(Option<Built>, Vec<String>)> {
+pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, proxy: Option<&str>, fetch: Fetch) -> Result<(Option<Built>, Vec<String>)> {
     let lists = selected(settings);
     if lists.is_empty() {
         let _ = std::fs::remove_file(layout.compiled());
@@ -120,7 +144,7 @@ pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, p
     }
     let (mut block, mut allow, mut per_list, mut failed) = (HashSet::new(), HashSet::new(), HashMap::new(), Vec::new());
     for url in &lists {
-        match text_of(layout, url, settings.refresh_days, proxy, force).await {
+        match text_of(layout, url, settings.refresh_days, proxy, fetch).await {
             Ok(text) => {
                 let parsed = parse(&text);
                 per_list.insert(url.clone(), parsed.block.len() as u64);
@@ -139,7 +163,7 @@ pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, p
     if names.len() > MAX_NAMES {
         return Err(AppError::Invalid("the chosen lists are too large together; remove one".into()));
     }
-    let key = short_hash(&format!("{}\n{}", names.len(), names.iter().step_by(97).map(String::as_str).collect::<Vec<_>>().join(",")));
+    let key = names_key(&names);
     let mut built = layout.built();
     if built.key == key && layout.compiled().is_file() {
         built.per_list = per_list;

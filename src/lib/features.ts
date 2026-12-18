@@ -34,6 +34,7 @@ export interface AdblockSettings {
 	suggestionsUrl: string;
 	refreshDays: number;
 	regex: string[];
+	captureDns: boolean;
 	dnsLayer: boolean;
 	connectionLayer: boolean;
 	customBlock: string[];
@@ -60,6 +61,7 @@ export interface AdblockView {
 	sources: AdblockSourceInfo[];
 	gravity: AdblockBuilt;
 	active: boolean;
+	captureSupported: boolean;
 }
 
 export interface WarpView {

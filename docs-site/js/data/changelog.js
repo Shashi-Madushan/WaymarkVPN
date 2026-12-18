@@ -35,6 +35,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
       <h2 id="dec-18">18 December 2026</h2>
       <ul>
         <li><strong>New:</strong> <strong>Ad blocker</strong> with two layers (name lookups and connections), counts by day, week and month, and your own block, pattern and never-block rules. See <a href="#/user-guide/ad-blocker">Ad Blocker</a>.</li>
+        <li><strong>Fixed:</strong> the ad blocker's name-lookup layer now sees lookups from Macs that use their router for DNS, by pointing DNS at the tunnel while connected and restoring it afterwards.</li>
         <li><strong>New:</strong> block lists you manage: add your own by address, remove or switch off any list, find recommended ones, and choose how often they refresh. Nothing is built in.</li>
         <li><strong>New:</strong> <strong>Cloudflare WARP chain</strong>, <strong>Phone gateway</strong>, an experimental <strong>Transparent hotspot</strong> and <strong>Multiple network links</strong> on the new Network page. See <a href="#/user-guide/network-sharing">WARP, Phone Gateway &amp; Links</a>.</li>
       </ul>

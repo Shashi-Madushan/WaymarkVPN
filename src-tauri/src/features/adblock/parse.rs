@@ -51,13 +51,14 @@ pub fn parse(text: &str) -> Parsed {
         } else if line.starts_with("||") {
             parsed.block.extend(adblock_rule(line));
         } else {
-            let mut words = line.split('#').next().unwrap_or("").split_whitespace();
-            let name = match (words.next(), words.next(), words.next()) {
-                (Some(address), Some(name), None) if HOSTS_ADDRESSES.contains(&address) => name_of(name),
-                (Some(name), None, None) => name_of(name),
-                _ => None,
+            let words: Vec<&str> = line.split('#').next().unwrap_or("").split_whitespace().collect();
+            // A hosts line may list several names after the address: `0.0.0.0 a.com b.com`.
+            let names: &[&str] = match words.as_slice() {
+                [address, names @ ..] if HOSTS_ADDRESSES.contains(address) => names,
+                [_] => &words,
+                _ => &[],
             };
-            parsed.block.extend(name.filter(|n| n != "localhost.localdomain"));
+            parsed.block.extend(names.iter().filter_map(|n| name_of(n)).filter(|n| n != "localhost.localdomain"));
         }
     }
     parsed

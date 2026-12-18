@@ -192,7 +192,7 @@ fn real_lists_download_and_block_ads_but_not_normal_sites() {
     std::fs::create_dir_all(&dir).unwrap();
     let settings = AdblockSettings { enabled: true, ..Default::default() };
     let layout = super::gravity::Layout { cache: dir.join("cache"), rule_sets: dir.join("rule-sets") };
-    let (built, failed) = tauri::async_runtime::block_on(super::gravity::build(&layout, &binary, &settings, None, false)).unwrap();
+    let (built, failed) = tauri::async_runtime::block_on(super::gravity::build(&layout, &binary, &settings, None, super::gravity::Fetch::Due)).unwrap();
     assert!(failed.is_empty(), "downloads failed: {failed:?}");
     assert!(built.unwrap().names > 100_000);
 

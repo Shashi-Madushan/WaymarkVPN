@@ -24,10 +24,14 @@ fn proxy_group_dials_through_each_link() {
     let copy = outbounds.iter().find(|o| o["tag"] == "node-1@en5").unwrap();
     assert_eq!(copy["bind_interface"], "en5");
     assert_eq!(copy["server"], "a.example.com");
-    let group = outbounds.iter().find(|o| o["tag"] == "proxy").unwrap();
+    // The server's own name now leads to a group over its copies; the `proxy` group is untouched.
+    let group = outbounds.iter().find(|o| o["tag"] == "node-1").unwrap();
     assert_eq!(group["type"], "urltest");
     assert_eq!(group["outbounds"], json!(["node-1@en0", "node-1@en5"]));
-    assert_eq!(outbounds.iter().filter(|o| o["tag"] == "proxy").count(), 1);
+    let proxy = outbounds.iter().find(|o| o["tag"] == "proxy").unwrap();
+    assert_eq!(proxy["type"], "selector");
+    assert_eq!(proxy["outbounds"], json!(["node-1"]));
+    assert_eq!(outbounds.iter().filter(|o| o["tag"] == "node-1").count(), 1);
 }
 
 #[test]

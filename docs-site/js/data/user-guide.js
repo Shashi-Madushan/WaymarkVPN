@@ -688,6 +688,9 @@ window.DOCS_PAGES["user-guide/ad-blocker"] = {
         <li><strong>Layer 2, connections.</strong> Some apps skip the lookup (their own DNS, a saved address). The blocker cuts those connections too when the name is known from the connection itself.</li>
       </ul>
       <p>
+        <strong>Send this Mac's lookups through the tunnel</strong> (macOS, Full System mode) is on by default. A Mac that uses its router for DNS reaches the router directly, so the tunnel never sees those lookups and layer 1 has nothing to block. While connected, the app points your network services' DNS at the tunnel and puts your own settings back when you disconnect or quit, and after a crash the next start restores them. It needs the background service, which asks for your administrator password once after an update. The engine's own lookups (such as your server's name) keep using your Mac's original DNS so the tunnel never waits on itself, and the helper asks the tunnel's DNS a question before switching: if it does not answer yet, your settings are left alone and it tries again every few seconds. Turn it off if you use your own local DNS tool.
+      </p>
+      <p>
         It works for every app, because it sits in the tunnel rather than in a browser. It adds its own rules each time you connect, so a change to lists or rules applies at your next connect.
       </p>
 
@@ -720,7 +723,7 @@ window.DOCS_PAGES["user-guide/ad-blocker"] = {
 
       <h2 id="limits">What It Cannot Do</h2>
       <p>
-        uBlock Origin lives inside the browser, where it sees each page's full address and can hide parts of a page. A VPN sees only the name of a secure site. So this blocker stops ad and tracker <em>servers</em> but cannot hide a banner that comes from the same server as the page (YouTube ads, for example), and it ignores browser-list rules that say "only third-party" or "only on this page", because applying them to a whole name would break sites. Use it together with a browser blocker for the best result. It does not cover encrypted DNS an app sends over its own secure connection.
+        uBlock Origin lives inside the browser, where it sees each page's full address and can hide parts of a page. A VPN sees only the name of a secure site. So this blocker stops ad and tracker <em>servers</em> but cannot hide a banner that comes from the same server as the page (YouTube ads, for example), and it ignores browser-list rules that say "only third-party" or "only on this page", because applying them to a whole name would break sites. Use it together with a browser blocker for the best result. A browser's own secure-DNS setting sends lookups over its own encrypted connection that layer 1 cannot read; only layer 2 can act on those.
       </p>
 
       <h2 id="credits">What It Builds On</h2>

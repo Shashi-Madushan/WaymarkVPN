@@ -58,6 +58,8 @@ pub struct AdblockSettings {
     pub refresh_days: u32,
     /// Patterns for names to block, for example `^ads[0-9]*\.`.
     pub regex: Vec<String>,
+    /// Point this Mac's DNS at the tunnel while connected (Full System mode on macOS), so the lookups reach layer 1.
+    pub capture_dns: bool,
     /// Layer 1: answer lookups of blocked names with an empty address.
     pub dns_layer: bool,
     /// Layer 2: cut connections to blocked names that skipped the lookup (own DNS, cached or fixed addresses).
@@ -77,6 +79,7 @@ impl Default for AdblockSettings {
             suggestions_url: DEFAULT_SUGGESTIONS.into(),
             refresh_days: 3,
             regex: Vec::new(),
+            capture_dns: true,
             dns_layer: true,
             connection_layer: true,
             custom_block: Vec::new(),

@@ -186,8 +186,8 @@ function install(opts) {
 		listSource("Peter Lowe's Ad Servers", 'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext', 3585),
 		listSource('AdGuard DNS filter', 'https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt', 206228)
 	];
-	const adblockView = { settings: { enabled: true, blockMode: 'null', sources: blockSources.map(({ name, url, enabled }) => ({ name, url, enabled })), suggestionsUrl: 'https://v.firebog.net/hosts/lists.php?type=tick', refreshDays: 3, regex: ['^ads?[0-9]*\\.example\\.com$'], dnsLayer: true, connectionLayer: true, customBlock: ['ads.example.com'], allow: ['shop.example.com'] }, active: opts.connected,
-		sources: blockSources, gravity: { names: 287412, builtAt: now - 7200, perList: {}, failed: [] } };
+	const adblockView = { settings: { enabled: true, blockMode: 'null', sources: blockSources.map(({ name, url, enabled }) => ({ name, url, enabled })), suggestionsUrl: 'https://v.firebog.net/hosts/lists.php?type=tick', refreshDays: 3, regex: ['^ads?[0-9]*\\.example\\.com$'], captureDns: true, dnsLayer: true, connectionLayer: true, customBlock: ['ads.example.com'], allow: ['shop.example.com'] }, active: opts.connected,
+		sources: blockSources, gravity: { names: 287412, builtAt: now - 7200, perList: {}, failed: [] }, captureSupported: true };
 	const handlers = {
 		adblock_get: () => adblockView,
 		adblock_set: () => adblockView,

@@ -3,6 +3,7 @@
 //! The blocker adds rules to the sing-box config at connect time (`inject`), and two small local
 //! servers (`sink`) receive what the rules block, so `stats` can count every block.
 
+mod capture;
 pub mod commands;
 mod gravity;
 mod inject;
@@ -29,6 +30,9 @@ pub struct Adblock {
     settings: JsonFile<AdblockSettings>,
     stats: Arc<Stats>,
     sinks: Mutex<Option<Sinks>>,
+    capture: capture::Capture,
+    /// The engine's own lookups were pinned to the Mac's real DNS in the running config, so pointing the Mac at the tunnel is safe.
+    pinned: std::sync::atomic::AtomicBool,
 }
 
 impl Adblock {
@@ -38,6 +42,8 @@ impl Adblock {
             settings: JsonFile::open(dir.join("adblock.json")),
             stats: Arc::new(Stats::open(dir.join("adblock-stats.json"))),
             sinks: Mutex::new(None),
+            capture: capture::Capture::new(paths.dns_file()),
+            pinned: std::sync::atomic::AtomicBool::new(false),
         }
     }
 
@@ -50,8 +56,8 @@ impl Adblock {
         self.sinks.lock().unwrap_or_else(|p| p.into_inner()).is_some()
     }
 
-    /// Fetches the lists, starts the sinks and writes the blocker into `config`. Failures leave the config as it was.
-    pub async fn apply(&self, paths: &AppPaths, config: &mut Value, binary: &std::path::Path, proxy: Option<String>) {
+    /// Compiles the lists already saved (it never waits on the network), starts the sinks and writes the blocker into `config`. Failures leave the config as it was.
+    pub async fn apply(&self, paths: &AppPaths, config: &mut Value, binary: &std::path::Path, proxy: Option<String>, tun: bool) {
         self.stop();
         let settings = self.settings();
         if !settings.enabled {
@@ -59,7 +65,7 @@ impl Adblock {
         }
         let layout = Self::layout(paths);
         let mut available = Vec::new();
-        match gravity::build(&layout, binary, &settings, proxy.as_deref(), false).await {
+        match gravity::build(&layout, binary, &settings, proxy.as_deref(), gravity::Fetch::Saved).await {
             Ok((Some(_), failed)) => {
                 if !failed.is_empty() {
                     crate::applog::warn(format!("ad blocker: could not download {}", failed.join(", ")));
@@ -67,7 +73,13 @@ impl Adblock {
                 available.push((gravity::TAG.to_string(), layout.compiled()));
             }
             Ok((None, _)) => {}
-            Err(error) => crate::applog::warn(format!("ad blocker: block lists skipped ({error})")),
+            Err(error) => {
+                crate::applog::warn(format!("ad blocker: block lists skipped ({error})"));
+                // An earlier build still blocks; the refresh after connecting will make a new one.
+                if layout.compiled().is_file() {
+                    available.push((gravity::TAG.to_string(), layout.compiled()));
+                }
+            }
         }
         let sinks = match Sinks::start(self.stats.clone(), settings.block_mode).await {
             Ok(sinks) => sinks,
@@ -75,7 +87,20 @@ impl Adblock {
         };
         let plan = inject::Plan { settings, lists: available, dns_port: sinks.dns_port, connection_port: sinks.connection_port };
         inject::apply(config, &plan);
+        if capture::wanted(&plan.settings, tun) {
+            match capture::system_resolver() {
+                Some(resolver) if capture::pin_local(config, &resolver) => self.pinned.store(true, std::sync::atomic::Ordering::SeqCst),
+                _ => crate::applog::warn("ad blocker: could not find this Mac's DNS server, so lookups are not sent through the tunnel"),
+            }
+        }
         *self.sinks.lock().unwrap_or_else(|p| p.into_inner()) = Some(sinks);
+    }
+
+    /// Asks the root helper to point this Mac's lookups at the tunnel (or to put them back).
+    /// Only when the engine's own lookups were pinned first: otherwise the tunnel would wait on itself.
+    pub fn sync_dns(&self, tun_run: bool) {
+        let pinned = self.pinned.load(std::sync::atomic::Ordering::SeqCst);
+        self.capture.set(pinned && capture::wanted(&self.settings(), tun_run));
     }
 
     pub fn layout(paths: &AppPaths) -> gravity::Layout {
@@ -83,6 +108,7 @@ impl Adblock {
     }
 
     pub fn stop(&self) {
+        self.pinned.store(false, std::sync::atomic::Ordering::SeqCst);
         self.sinks.lock().unwrap_or_else(|p| p.into_inner()).take();
         self.stats.save();
     }
