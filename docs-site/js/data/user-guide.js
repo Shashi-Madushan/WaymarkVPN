@@ -691,7 +691,10 @@ window.DOCS_PAGES["user-guide/ad-blocker"] = {
         <strong>Send this Mac's lookups through the tunnel</strong> (macOS, Full System mode) is on by default. A Mac that uses its router for DNS reaches the router directly, so the tunnel never sees those lookups and layer 1 has nothing to block. While connected, the app points your network services' DNS at the tunnel and puts your own settings back when you disconnect or quit, and after a crash the next start restores them. It needs the background service, which asks for your administrator password once after an update. The engine's own lookups (such as your server's name) keep using your Mac's original DNS so the tunnel never waits on itself, and the helper asks the tunnel's DNS a question before switching: if it does not answer yet, your settings are left alone and it tries again every few seconds. Turn it off if you use your own local DNS tool.
       </p>
       <p>
-        It works for every app, because it sits in the tunnel rather than in a browser. It adds its own rules each time you connect, so a change to lists or rules applies at your next connect.
+        It works for every app, because it sits in the tunnel rather than in a browser. It adds its own rules each time you connect, so a change to your own rules or switches applies at your next connect. Downloaded lists are the exception: when one is updated while you are connected, it takes effect within seconds.
+      </p>
+      <p>
+        <strong>Keep browsers from going around it</strong> (on by default) answers "does not exist" to the name Firefox checks before it turns on its own secure DNS and to the names iCloud Private Relay starts from, as Pi-hole does. While you are connected, Private Relay therefore shows as unavailable. Turn this off if you want Private Relay. It does not override a secure-DNS provider you chose yourself in a browser; layer 2 still acts on those connections.
       </p>
 
       <h2 id="counts">The Numbers</h2>
@@ -718,7 +721,7 @@ window.DOCS_PAGES["user-guide/ad-blocker"] = {
       <ul>
         <li><strong>Blocked by you:</strong> a site and everything under it, for example <code>ads.example.com</code>.</li>
         <li><strong>Patterns:</strong> block every name that matches a regular expression, like Pi-hole's regex filters. Example: <code>^ads[0-9]*\.example\.com$</code>. A pattern that is not valid is refused when you add it.</li>
-        <li><strong>Never block:</strong> sites that always load, even if a list blocks them. This wins over every list and pattern.</li>
+        <li><strong>Never block:</strong> sites that always load, even if a list blocks them. This wins over every list and pattern. It starts with <code>t.co</code>, which one of the starter lists blocks: every link on X goes through it.</li>
       </ul>
 
       <h2 id="limits">What It Cannot Do</h2>

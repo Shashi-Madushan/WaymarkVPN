@@ -57,11 +57,27 @@ fn with_action(mut rule: Value, fields: Value) -> Value {
     rule
 }
 
-pub fn dns_rules(plan: &Plan) -> Vec<Value> {
-    matchers(plan)
+/// Names that systems ask for to find out whether they may send lookups around the network's own DNS. Saying no
+/// keeps them with the blocker; Pi-hole does the same. They are Firefox's check before it turns on its own
+/// secure DNS, iCloud Private Relay's entry points, and the upgrade of this connection's DNS to an encrypted one.
+const BYPASS_NAMES: [&str; 3] = ["use-application-dns.net", "mask.icloud.com", "mask-h2.icloud.com"];
+const BYPASS_UPGRADE: &str = "resolver.arpa";
+
+fn bypass_rules(plan: &Plan) -> Vec<Value> {
+    if !plan.settings.block_bypass {
+        return Vec::new();
+    }
+    [(json!({ "domain": BYPASS_NAMES }), "NXDOMAIN"), (json!({ "domain_suffix": [BYPASS_UPGRADE] }), "NOERROR")]
         .into_iter()
-        .map(|m| with_action(with_exceptions(m, None, &plan.settings.allow), json!({ "action": "route", "server": DNS_TAG })))
+        .map(|(names, answer)| with_action(with_exceptions(names, None, &plan.settings.allow), json!({ "action": "predefined", "rcode": answer })))
         .collect()
+}
+
+pub fn dns_rules(plan: &Plan) -> Vec<Value> {
+    let blocked = matchers(plan)
+        .into_iter()
+        .map(|m| with_action(with_exceptions(m, None, &plan.settings.allow), json!({ "action": "route", "server": DNS_TAG })));
+    bypass_rules(plan).into_iter().chain(blocked).collect()
 }
 
 pub fn route_rules(plan: &Plan) -> Vec<Value> {

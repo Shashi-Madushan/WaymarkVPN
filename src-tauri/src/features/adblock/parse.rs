@@ -9,8 +9,10 @@ use std::collections::HashSet;
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Parsed {
     pub block: HashSet<String>,
-    /// Names the list itself makes exceptions for (`@@||name^`).
+    /// Names the list itself makes exceptions for, with everything under them (`@@||name^`).
     pub allow: HashSet<String>,
+    /// Exceptions for exactly one name (`@@|name^`).
+    pub allow_exact: HashSet<String>,
 }
 
 /// A usable website name: letters, digits, `-` and `_` in dot-separated labels, with a real top-level name.
@@ -30,7 +32,12 @@ fn name_of(text: &str) -> Option<String> {
 
 /// The name in a `||name^` rule that has no options, path or wildcard in it.
 fn adblock_rule(rule: &str) -> Option<String> {
-    let name = rule.strip_prefix("||")?.strip_suffix('^')?;
+    whole_name(rule.strip_prefix("||")?)
+}
+
+/// `name^` or `name^|`: AdGuard's DNS lists end most exceptions with the second form. For a name they mean the same.
+fn whole_name(rule: &str) -> Option<String> {
+    let name = rule.strip_suffix('|').unwrap_or(rule).strip_suffix('^')?;
     if name.contains(['/', '$', '*', '|', ':', '^']) {
         return None;
     }
@@ -47,7 +54,10 @@ pub fn parse(text: &str) -> Parsed {
             continue;
         }
         if let Some(rule) = line.strip_prefix("@@") {
-            parsed.allow.extend(adblock_rule(rule));
+            match rule.strip_prefix('|').filter(|rest| !rest.starts_with('|')) {
+                Some(exact) => parsed.allow_exact.extend(whole_name(exact)),
+                None => parsed.allow.extend(adblock_rule(rule)),
+            }
         } else if line.starts_with("||") {
             parsed.block.extend(adblock_rule(line));
         } else {
@@ -64,20 +74,23 @@ pub fn parse(text: &str) -> Parsed {
     parsed
 }
 
+/// Whether `name` or any name above it is in `set`.
+pub fn covered_by(name: &str, set: &HashSet<String>) -> bool {
+    let mut rest = Some(name);
+    while let Some(at) = rest {
+        if set.contains(at) {
+            return true;
+        }
+        rest = at.split_once('.').map(|(_, parent)| parent);
+    }
+    false
+}
+
 /// Drops names a shorter name in the set already covers, because blocking `example.com` blocks everything under it.
 pub fn without_covered(names: HashSet<String>) -> Vec<String> {
     let mut kept: Vec<String> = names
         .iter()
-        .filter(|name| {
-            let mut rest = name.as_str();
-            while let Some((_, parent)) = rest.split_once('.') {
-                if names.contains(parent) {
-                    return false;
-                }
-                rest = parent;
-            }
-            true
-        })
+        .filter(|name| !name.split_once('.').is_some_and(|(_, parent)| covered_by(parent, &names)))
         .cloned()
         .collect();
     kept.sort_unstable();

@@ -19,6 +19,10 @@
 		</label>
 	{/if}
 	<label>
+		<span><strong>Keep browsers from going around it</strong><small>Tells Firefox not to switch to its own secure DNS by itself and turns off iCloud Private Relay while connected, because both hide lookups from the blocker. Applies at your next connect.</small></span>
+		<input type="checkbox" checked={view.settings.blockBypass} onchange={(e) => saveToggle(e, (on) => adblock.save({ blockBypass: on }))} />
+	</label>
+	<label>
 		<span><strong>Layer 2: connections</strong><small>Cuts connections to blocked names that skipped the lookup, such as apps with their own DNS.</small></span>
 		<input type="checkbox" checked={view.settings.connectionLayer} onchange={(e) => saveToggle(e, (on) => adblock.save({ connectionLayer: on }))} />
 	</label>

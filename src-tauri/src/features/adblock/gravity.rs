@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::parse::{self, parse, without_covered};
+use super::parse::{self, covered_by, parse, without_covered};
 use super::settings::AdblockSettings;
 use crate::error::{AppError, Result};
 
@@ -61,7 +61,7 @@ fn short_hash(text: &str) -> String {
 }
 
 /// A fingerprint of every name, so any change to the merged set is compiled again.
-pub(super) fn names_key(names: &[String]) -> String {
+pub(super) fn names_key<'a>(names: impl IntoIterator<Item = &'a String>) -> String {
     let mut hasher = Sha256::new();
     for name in names {
         hasher.update(name.as_bytes());
@@ -122,15 +122,71 @@ async fn text_of(layout: &Layout, url: &str, days: u32, proxy: Option<&str>, fet
     }
 }
 
-fn compile(binary: &Path, names: &[String], out: &Path) -> Result<()> {
-    let source = out.with_extension("json");
-    let json = serde_json::json!({ "version": 3, "rules": [{ "domain_suffix": names }] });
+/// What goes into the compiled file.
+#[derive(Default)]
+struct Merged {
+    names: Vec<String>,
+    /// Exceptions under a blocked name. Without them `@@||shop.example.com^` would be lost when `example.com` is blocked.
+    allow: Vec<String>,
+    allow_exact: Vec<String>,
+}
+
+impl Merged {
+    fn new(mut block: HashSet<String>, allow: HashSet<String>, allow_exact: HashSet<String>) -> Self {
+        block.retain(|name| !covered_by(name, &allow) && !allow_exact.contains(name));
+        let needed = |set: HashSet<String>| {
+            let mut kept: Vec<String> = set.into_iter().filter(|name| covered_by(name, &block)).collect();
+            kept.sort_unstable();
+            kept
+        };
+        let (allow, allow_exact) = (needed(allow), needed(allow_exact));
+        Self { names: without_covered(block), allow, allow_exact }
+    }
+
+    fn key(&self) -> String {
+        let mark = String::from("!");
+        names_key(self.names.iter().chain([&mark]).chain(&self.allow).chain([&mark]).chain(&self.allow_exact))
+    }
+
+    fn rule(&self) -> serde_json::Value {
+        let block = serde_json::json!({ "domain_suffix": self.names });
+        if self.allow.is_empty() && self.allow_exact.is_empty() {
+            return block;
+        }
+        let mut except = serde_json::json!({ "invert": true });
+        for (field, names) in [("domain_suffix", &self.allow), ("domain", &self.allow_exact)] {
+            if !names.is_empty() {
+                except[field] = serde_json::json!(names);
+            }
+        }
+        serde_json::json!({ "type": "logical", "mode": "and", "rules": [block, except] })
+    }
+}
+
+/// Makes a list that blocks nothing when there is none yet, so the engine has a file to watch: the real list then
+/// starts working as soon as it is downloaded, without a reconnect.
+pub fn ensure_compiled(layout: &Layout, binary: &Path) -> Result<()> {
+    if layout.compiled().is_file() {
+        return Ok(());
+    }
+    // Forget the last build, or an unchanged list would look as if it were already compiled.
+    let _ = std::fs::remove_file(layout.meta());
+    std::fs::create_dir_all(&layout.rule_sets)?;
+    compile(binary, &Merged { names: vec!["nothing-yet.invalid".into()], ..Default::default() }, &layout.compiled())
+}
+
+/// Compiles to a second file and moves it into place, so a running engine never reads a half-written list.
+fn compile(binary: &Path, merged: &Merged, target: &Path) -> Result<()> {
+    let source = target.with_extension("json");
+    let out = &target.with_extension("srs.new");
+    let json = serde_json::json!({ "version": 3, "rules": [merged.rule()] });
     crate::fsutil::write_private_atomic(&source, &serde_json::to_vec(&json)?)?;
     let output = std::process::Command::new(binary).args(["rule-set", "compile"]).arg(&source).arg("-o").arg(out).output()?;
     let _ = std::fs::remove_file(&source);
     if output.status.success() {
-        return Ok(());
+        return Ok(std::fs::rename(out, target)?);
     }
+    let _ = std::fs::remove_file(out);
     Err(AppError::Invalid(format!("the engine could not compile the block list: {}", String::from_utf8_lossy(&output.stderr).trim())))
 }
 
@@ -142,7 +198,8 @@ pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, p
         let _ = std::fs::remove_file(layout.compiled());
         return Ok((None, Vec::new()));
     }
-    let (mut block, mut allow, mut per_list, mut failed) = (HashSet::new(), HashSet::new(), HashMap::new(), Vec::new());
+    let (mut block, mut allow, mut allow_exact) = (HashSet::new(), HashSet::new(), HashSet::new());
+    let (mut per_list, mut failed) = (HashMap::new(), Vec::new());
     for url in &lists {
         match text_of(layout, url, settings.refresh_days, proxy, fetch).await {
             Ok(text) => {
@@ -150,6 +207,7 @@ pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, p
                 per_list.insert(url.clone(), parsed.block.len() as u64);
                 block.extend(parsed.block);
                 allow.extend(parsed.allow);
+                allow_exact.extend(parsed.allow_exact);
             }
             Err(_) => failed.push(url.clone()),
         }
@@ -158,12 +216,12 @@ pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, p
         return Err(AppError::Invalid("none of the block lists could be downloaded. Check your connection and try again.".into()));
     }
     allow.extend(settings.allow.iter().cloned());
-    block.retain(|name| !allow.contains(name));
-    let names = without_covered(block);
-    if names.len() > MAX_NAMES {
+    let merged = Merged::new(block, allow, allow_exact);
+    let count = merged.names.len();
+    if count > MAX_NAMES {
         return Err(AppError::Invalid("the chosen lists are too large together; remove one".into()));
     }
-    let key = names_key(&names);
+    let key = merged.key();
     let mut built = layout.built();
     if built.key == key && layout.compiled().is_file() {
         built.per_list = per_list;
@@ -173,10 +231,9 @@ pub async fn build(layout: &Layout, binary: &Path, settings: &AdblockSettings, p
     std::fs::create_dir_all(&layout.rule_sets)?;
     let binary = binary.to_path_buf();
     let out = layout.compiled();
-    let to_compile = names.clone();
-    tauri::async_runtime::spawn_blocking(move || compile(&binary, &to_compile, &out)).await.map_err(|e| AppError::Invalid(e.to_string()))??;
+    tauri::async_runtime::spawn_blocking(move || compile(&binary, &merged, &out)).await.map_err(|e| AppError::Invalid(e.to_string()))??;
     let built_at = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let built = Built { key, names: names.len() as u64, built_at, per_list, failed: failed.clone() };
+    let built = Built { key, names: count as u64, built_at, per_list, failed: failed.clone() };
     std::fs::create_dir_all(&layout.cache)?;
     crate::fsutil::write_private_atomic(&layout.meta(), &serde_json::to_vec(&built)?)?;
     Ok((Some(built), failed))

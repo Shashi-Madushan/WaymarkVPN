@@ -1,7 +1,7 @@
 //! Two tiny servers on this Mac that sing-box sends blocked traffic to, so every block can be counted.
 //!
 //! The DNS sink answers a blocked name with an empty address. The connection sink accepts the
-//! connection, notes which name it was for, and closes it, so the app fails at once and quietly.
+//! connection, reads which name it was for from its first bytes, and closes it, so the app fails at once and quietly.
 
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::Arc;
@@ -12,9 +12,12 @@ use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tauri::async_runtime::JoinHandle;
 
 use super::settings::BlockMode;
+use super::sniff;
 use super::stats::{Layer, Stats};
 
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
+/// How long to wait for the bytes that carry the name.
+const NAME_TIMEOUT: Duration = Duration::from_secs(1);
 const ANSWER_TTL: u32 = 60;
 
 pub struct Sinks {
@@ -157,9 +160,26 @@ async fn handle_socks(mut stream: TcpStream, stats: &Stats) -> std::io::Result<(
     let mut port = [0u8; 2];
     stream.read_exact(&mut port).await?;
     if request[1] == 1 {
-        stats.record(Layer::Connection, &target);
+        let reply = [5u8, 0, 0, 1, 0, 0, 0, 0, 0, 0];
+        stream.write_all(&reply).await?;
+        let name = first_name(&mut stream).await;
+        stats.record(Layer::Connection, name.as_deref().unwrap_or(&target));
     }
-    let reply = [5u8, 0, 0, 1, 0, 0, 0, 0, 0, 0];
-    stream.write_all(&reply).await?;
     stream.shutdown().await
+}
+
+/// The website name from what the app sends first. Nothing is ever sent back, so the ad still never loads.
+async fn first_name(stream: &mut TcpStream) -> Option<String> {
+    let mut data = Vec::new();
+    let read = async {
+        let mut chunk = [0u8; 4096];
+        while sniff::needs_more(&data) {
+            match stream.read(&mut chunk).await {
+                Ok(count) if count > 0 => data.extend_from_slice(&chunk[..count]),
+                _ => break,
+            }
+        }
+    };
+    let _ = tokio::time::timeout(NAME_TIMEOUT, read).await;
+    sniff::name(&data)
 }

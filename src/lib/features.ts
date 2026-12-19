@@ -35,6 +35,7 @@ export interface AdblockSettings {
 	refreshDays: number;
 	regex: string[];
 	captureDns: boolean;
+	blockBypass: boolean;
 	dnsLayer: boolean;
 	connectionLayer: boolean;
 	customBlock: string[];

@@ -36,6 +36,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
       <ul>
         <li><strong>New:</strong> <strong>Ad blocker</strong> with two layers (name lookups and connections), counts by day, week and month, and your own block, pattern and never-block rules. See <a href="#/user-guide/ad-blocker">Ad Blocker</a>.</li>
         <li><strong>Fixed:</strong> the ad blocker's name-lookup layer now sees lookups from Macs that use their router for DNS, by pointing DNS at the tunnel while connected and restoring it afterwards.</li>
+        <li><strong>Fixed:</strong> the ad blocker counts blocked connections by website name instead of by address, follows the exceptions in AdGuard lists, no longer blocks links on X (<code>t.co</code>), and starts using a list as soon as it is downloaded.</li>
         <li><strong>New:</strong> block lists you manage: add your own by address, remove or switch off any list, find recommended ones, and choose how often they refresh. Nothing is built in.</li>
         <li><strong>New:</strong> <strong>Cloudflare WARP chain</strong>, <strong>Phone gateway</strong>, an experimental <strong>Transparent hotspot</strong> and <strong>Multiple network links</strong> on the new Network page. See <a href="#/user-guide/network-sharing">WARP, Phone Gateway &amp; Links</a>.</li>
       </ul>

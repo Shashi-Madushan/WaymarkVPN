@@ -360,6 +360,10 @@ while alive "$parent" && [ ! -e "$quitf" ]; do
     [ ! -e "$stop" ] && note_context
   fi
 
+  # The tunnel is gone, so DNS goes back now: a kill-switch hold below can last until the next run, and the app
+  # reads the Mac's DNS server when it prepares that run.
+  dns_down
+
   # sing-box died on its own, or "down" was asked: with a kill switch, block traffic until the app
   # asks for a new run. "stop" always wins and releases.
   if [ "$ips" != "none" ] && [ ! -e "$stop" ] && [ ! -e "$quitf" ] && alive "$owner" && ! alive "$child"; then

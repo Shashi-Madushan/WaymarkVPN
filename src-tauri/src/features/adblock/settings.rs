@@ -60,6 +60,8 @@ pub struct AdblockSettings {
     pub regex: Vec<String>,
     /// Point this Mac's DNS at the tunnel while connected (Full System mode on macOS), so the lookups reach layer 1.
     pub capture_dns: bool,
+    /// Tell browsers and the system not to send their lookups around the blocker (Firefox's secure DNS, iCloud Private Relay).
+    pub block_bypass: bool,
     /// Layer 1: answer lookups of blocked names with an empty address.
     pub dns_layer: bool,
     /// Layer 2: cut connections to blocked names that skipped the lookup (own DNS, cached or fixed addresses).
@@ -68,6 +70,30 @@ pub struct AdblockSettings {
     pub custom_block: Vec<String>,
     /// Names that are never blocked.
     pub allow: Vec<String>,
+    /// Which starter entries these settings have already been given. Missing (0) in files from before it existed.
+    #[serde(default)]
+    pub starter: u32,
+}
+
+const STARTER: u32 = 1;
+
+/// Names the starter lists block that people need: `t.co` is in Peter Lowe's list, and every link on X goes through it.
+/// Ordinary entries of "Never block", so they can be removed.
+const STARTER_ALLOW: [&str; 1] = ["t.co"];
+
+impl AdblockSettings {
+    /// Adds starter entries that appeared after these settings were saved. Each is added once, so one the user removed stays removed.
+    pub fn with_starters(mut self) -> Self {
+        if self.starter < STARTER {
+            for name in STARTER_ALLOW {
+                if !self.allow.iter().any(|a| a == name) && !self.custom_block.iter().any(|b| b == name) {
+                    self.allow.push(name.into());
+                }
+            }
+            self.starter = STARTER;
+        }
+        self
+    }
 }
 
 impl Default for AdblockSettings {
@@ -80,10 +106,12 @@ impl Default for AdblockSettings {
             refresh_days: 3,
             regex: Vec::new(),
             capture_dns: true,
+            block_bypass: true,
             dns_layer: true,
             connection_layer: true,
             custom_block: Vec::new(),
-            allow: Vec::new(),
+            allow: STARTER_ALLOW.iter().map(|n| n.to_string()).collect(),
+            starter: STARTER,
         }
     }
 }
@@ -169,5 +197,6 @@ pub fn validate(mut settings: AdblockSettings) -> Result<AdblockSettings> {
         return Err(AppError::Invalid("the address to find lists at must start with https://".into()));
     }
     settings.refresh_days = settings.refresh_days.clamp(1, 30);
+    settings.starter = STARTER;
     Ok(settings)
 }

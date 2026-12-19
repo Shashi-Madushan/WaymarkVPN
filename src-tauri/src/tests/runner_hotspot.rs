@@ -43,6 +43,11 @@ fn stubs(dir: &Path, with_bridge: bool) -> (PathBuf, PathBuf) {
 }
 
 fn start_helper(dir: &Path, bin: &Path) -> Child {
+    start_helper_for(dir, bin, "none")
+}
+
+/// `kill_switch` is the server address the kill switch lets through, or `none` when it is off.
+fn start_helper_for(dir: &Path, bin: &Path, kill_switch: &str) -> Child {
     let core = dir.join("fake-core");
     executable(&core, "#!/bin/sh\nexec sleep 300\n");
     let script = dir.join("helper.sh");
@@ -54,7 +59,7 @@ fn start_helper(dir: &Path, bin: &Path) -> Child {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    fs::write(dir.join("helper.start"), "none").unwrap();
+    fs::write(dir.join("helper.start"), kill_switch).unwrap();
     wait_for("a run", || dir.join("child.pid").exists());
     helper
 }
@@ -187,6 +192,21 @@ fn lookups_come_back_when_the_run_ends() {
     wait_for("the change", || dns_state(&dir, "Wi-Fi") == "172.19.0.2");
     fs::write(dir.join("stop"), "").unwrap();
     wait_for("the old settings back", || dns_state(&dir, "USB LAN") == "192.168.8.1 1.1.1.1" && dns_state(&dir, "Wi-Fi") == "Empty");
+    finish(&dir, helper);
+}
+
+#[test]
+fn a_kill_switch_hold_gives_the_lookups_back_before_the_next_run() {
+    let dir = scratch("dns-hold");
+    let (bin, log) = stubs(&dir, false);
+    dns_stubs(&dir, &bin, &log);
+    let helper = start_helper_for(&dir, &bin, "203.0.113.1");
+    fs::write(dir.join("dns"), "tunnel\n").unwrap();
+    wait_for("the change", || dns_state(&dir, "Wi-Fi") == "172.19.0.2");
+    let engine = fs::read_to_string(dir.join("child.pid")).unwrap();
+    Command::new("kill").arg(engine.trim()).status().unwrap();
+    wait_for("the hold", || calls(&log).contains("block drop out all"));
+    wait_for("the old settings during the hold", || dns_state(&dir, "USB LAN") == "192.168.8.1 1.1.1.1");
     finish(&dir, helper);
 }
 

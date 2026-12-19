@@ -10,9 +10,12 @@ mod inject;
 mod parse;
 mod settings;
 mod sink;
+mod sniff;
 mod stats;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_blocking;
 #[cfg(test)]
 mod tests_gravity;
 
@@ -48,7 +51,7 @@ impl Adblock {
     }
 
     pub fn settings(&self) -> AdblockSettings {
-        self.settings.get()
+        self.settings.get().with_starters()
     }
 
     /// Whether the running tunnel has the blocker in it.
@@ -68,18 +71,16 @@ impl Adblock {
         match gravity::build(&layout, binary, &settings, proxy.as_deref(), gravity::Fetch::Saved).await {
             Ok((Some(_), failed)) => {
                 if !failed.is_empty() {
-                    crate::applog::warn(format!("ad blocker: could not download {}", failed.join(", ")));
+                    crate::applog::info(format!("ad blocker: no saved copy yet of {}", failed.join(", ")));
                 }
                 available.push((gravity::TAG.to_string(), layout.compiled()));
             }
             Ok((None, _)) => {}
-            Err(error) => {
-                crate::applog::warn(format!("ad blocker: block lists skipped ({error})"));
-                // An earlier build still blocks; the refresh after connecting will make a new one.
-                if layout.compiled().is_file() {
-                    available.push((gravity::TAG.to_string(), layout.compiled()));
-                }
-            }
+            // Not downloaded yet: an earlier build (or an empty list) stands in, and the refresh after connecting replaces it.
+            Err(_) => match gravity::ensure_compiled(&layout, binary) {
+                Ok(()) => available.push((gravity::TAG.to_string(), layout.compiled())),
+                Err(error) => crate::applog::warn(format!("ad blocker: block lists skipped ({error})")),
+            },
         }
         let sinks = match Sinks::start(self.stats.clone(), settings.block_mode).await {
             Ok(sinks) => sinks,

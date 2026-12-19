@@ -53,10 +53,28 @@ pub fn parse_resolvers(text: &str) -> Vec<String> {
     found
 }
 
-/// The DNS server this Mac uses right now, before the helper changes anything.
+fn output(program: &str, args: &[&str]) -> String {
+    let result = std::process::Command::new(program).args(args).output();
+    result.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+}
+
+/// The physical interfaces in `scutil --nwi` output, main one first.
+pub fn parse_interfaces(text: &str) -> Vec<String> {
+    let line = text.lines().find_map(|l| l.trim().strip_prefix("Network interfaces:")).unwrap_or("");
+    line.split_whitespace().filter(|name| name.starts_with("en")).map(str::to_string).collect()
+}
+
+/// The DNS server this Mac really uses. During a reconnect its DNS may still point at the tunnel; then the network
+/// itself is asked what it handed out, which no DNS setting hides.
 pub fn system_resolver() -> Option<String> {
-    let output = std::process::Command::new("/usr/sbin/scutil").arg("--dns").output().ok()?;
-    parse_resolvers(&String::from_utf8_lossy(&output.stdout)).into_iter().next()
+    let set = parse_resolvers(&output("/usr/sbin/scutil", &["--dns"])).into_iter().next();
+    set.or_else(|| {
+        let interfaces = parse_interfaces(&output("/usr/sbin/scutil", &["--nwi"]));
+        interfaces.iter().find_map(|name| {
+            let address = output("/usr/sbin/ipconfig", &["getoption", name, "domain_name_server"]);
+            parse_resolvers(&format!("nameserver[0] : {}", address.trim())).into_iter().next()
+        })
+    })
 }
 
 /// Makes the engine's own lookups (its server's name, rule lists' hosts) ask `resolver` directly. Without this they
