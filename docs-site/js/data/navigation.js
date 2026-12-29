@@ -176,7 +176,7 @@ window.DOCS_NAVIGATION = [
         slug: "developer-guide/svelte-frontend",
         title: "Svelte 5 Frontend",
         badge: "Frontend",
-        description: "Svelte 5 runes ($state, $derived, $effect), Tailwind CSS, and reactive stores."
+        description: "Svelte 5 runes ($state, $derived, $effect), shared CSS design tokens, and reactive stores."
       },
       {
         slug: "developer-guide/rust-backend",

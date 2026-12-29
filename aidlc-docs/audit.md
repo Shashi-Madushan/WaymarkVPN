@@ -682,3 +682,19 @@ keep the network exteion part for later"
 **Context**: CONSTRUCTION - Code Generation approved; a look at the built app is still pending
 
 ---
+
+## Round 6: docs and images
+**Timestamp**: 2026-12-29T04:18:40Z
+**User Input**: "update the docs and images also"
+**AI Response**: Retook the screenshots for the README and the docs site from demo data, and updated the README, docs site and changelog text to match the new design. Not committed.
+**Context**: CONSTRUCTION - Code Generation, documentation follow-up
+
+---
+
+## Round 6: approval to commit, merge and release
+**Timestamp**: 2026-12-29T04:24:12Z
+**User Input**: "commit pr and merge all to main and do a release for bothe mac and windows"
+**AI Response**: Prepared version 0.6.0 (version files, in-app release notes, changelog), committed, and followed docs/BRANCHING.md and docs/RELEASING.md: merge to dev, pull request from dev to main, then a signed universal macOS build and the unsigned Windows installer from CI, as for 0.5.0.
+**Context**: CONSTRUCTION - approved; release
+
+---

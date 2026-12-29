@@ -134,7 +134,7 @@ window.DOCS_PAGES["getting-started/overview"] = {
           <span class="step-badge-tag">Ready</span>
         </div>
         <div class="step-body">
-          <p>Click the Waymark mascot in the dashboard or <span class="os-mac">menu bar</span><span class="os-win">system tray</span> popover. It wakes up and smiles once your connection is verified. <span class="os-mac">Enter your macOS administrator password once if using TUN mode to authorize network interface creation.</span><span class="os-win">On Windows Waymark connects in Proxy Only or Full System (TUN) mode (the first TUN connect asks once via UAC to install the helper service); in Proxy Only mode, turn on <strong>Settings &rarr; Set system proxy</strong> so browsers and most apps use it without setup.</span></p>
+          <p>Click the Waymark mascot in the dashboard, or <strong>Connect</strong> in the <span class="os-mac">menu bar</span><span class="os-win">system tray</span> popover. The mascot wakes up and smiles once your connection is verified. <span class="os-mac">Enter your macOS administrator password once if using TUN mode to authorize network interface creation.</span><span class="os-win">On Windows Waymark connects in Proxy Only or Full System (TUN) mode (the first TUN connect asks once via UAC to install the helper service); in Proxy Only mode, turn on <strong>Settings &rarr; Set system proxy</strong> so browsers and most apps use it without setup.</span></p>
         </div>
       </div>
     </div>
@@ -330,18 +330,18 @@ window.DOCS_PAGES["getting-started/first-run"] = {
 
       <h2 id="menu-bar-controller"><span class="os-mac">Menu Bar</span><span class="os-win">Tray</span> Quick Popover</h2>
       <p>
-        Clicking the Waymark icon in the <span class="os-mac">macOS menu bar</span><span class="os-win">Windows system tray</span> opens a quick popover<span class="os-win"> just above the taskbar</span>. Its mascot is also the connect button: it sleeps when you are off, looks busy while connecting, smiles when you are protected, and looks worried when the tunnel is up but traffic is not flowing.
+        Clicking the Waymark icon in the <span class="os-mac">macOS menu bar</span><span class="os-win">Windows system tray</span> opens a quick popover<span class="os-win"> just above the taskbar</span>. Its mascot shows how things are: it sleeps when you are off, looks busy while connecting, smiles when you are protected, and looks worried when the tunnel is up but traffic is not flowing.
       </p>
       <ul>
-        <li><strong>Toggle Connection:</strong> One-tap connect or disconnect by clicking the mascot.</li>
-        <li><strong>Status at a glance:</strong> A headline ("You're protected", "Checking…", "No internet") with a latency pill you can tap to re-test.</li>
-        <li><strong>Server, timer and IP:</strong> The current server, how long you have been connected, and your exit IP (hidden until you click the eye). While disconnected this row is a server picker.</li>
+        <li><strong>Toggle Connection:</strong> One click on <strong>Connect</strong> or <strong>Disconnect</strong>.</li>
+        <li><strong>Status at a glance:</strong> A headline ("Protected", "Checking…", "No internet"), a latency pill you can click to test again, and a <strong>Speed test</strong> pill.</li>
+        <li><strong>Server, timer and IP:</strong> The current server, how long you have been connected, and your exit IP (hidden until you click the eye). The server menu also switches servers while you are connected.</li>
         <li><strong>Data usage:</strong> Live download and upload speed, today's total and a live graph.</li>
         <li class="os-mac"><strong>Mode switch:</strong> Full System TUN or Proxy Only, locked while connected.</li>
         <li><strong><span class="os-mac">Menu bar menu</span><span class="os-win">Tray menu</span>:</strong> Right-click the icon for a status line, Connect, Ping Server and Quit.</li>
       </ul>
 
-      <p>The <strong>Downloads</strong> button in the window's title bar shows engine and app update downloads, with their progress.</p>
+      <p>The <strong>Downloads</strong> button at the right of the window's toolbar shows engine and app update downloads, with their progress.</p>
       <figure class="shot"><img src="assets/images/downloads.png" alt="The downloads list with an app update downloading and an engine download finished" decoding="async"></figure>
 
       <h2 id="setup-guide">The Setup Guide</h2>
@@ -352,16 +352,24 @@ window.DOCS_PAGES["getting-started/first-run"] = {
 
       <h2 id="main-dashboard">Full Dashboard Window</h2>
       <p>
-        Clicking <strong>Open Dashboard</strong> or selecting it from the <span class="os-mac">menu bar</span><span class="os-win">tray menu</span> launches the complete management console:
+        Clicking <strong>Open Waymark</strong> in the popover or choosing it from the <span class="os-mac">menu bar</span><span class="os-win">tray menu</span> launches the complete management console. Pages are in the sidebar on the left; the bar at the top shows the page's title and its main buttons. In a narrow window the sidebar shrinks to icons.
+      </p>
+      <p class="os-mac">
+        Press <kbd>⌘1</kbd> to <kbd>⌘9</kbd> for the first nine pages and <kbd>⌘,</kbd> for Settings, or pick any page from the <strong>View</strong> menu in the menu bar.
+      </p>
+      <p class="os-win">
+        Press <kbd>Ctrl+1</kbd> to <kbd>Ctrl+9</kbd> for the first nine pages and <kbd>Ctrl+,</kbd> for Settings.
       </p>
       <ul>
         <li><strong>Servers:</strong> Comprehensive node organizer, latency pings, and subscription manager.</li>
         <li><strong>Routing:</strong> Rule-based traffic routing editor with direct GeoIP / GeoSite bypasses.</li>
+        <li><strong>Ad blocker:</strong> Blocks ads and trackers with lists you manage. See <a href="#/user-guide/ad-blocker">Ad Blocker</a>.</li>
+        <li><strong>Network:</strong> WARP, sharing the VPN with a phone, and multiple links. See <a href="#/user-guide/network-sharing">WARP, Phone Gateway &amp; Links</a>.</li>
         <li><strong>App controls:</strong> VPN, Direct or Block for each installed app, and data caps for apps. See <a href="#/user-guide/app-controls">App Controls &amp; Data Caps</a>.</li>
         <li><strong>Connections:</strong> An <em>Apps</em> view showing which apps are sending and receiving data right now (with live speeds), and a <em>Connections</em> view with every open socket, powered by sing-box's Clash API.</li>
         <li><strong>Diagnostics:</strong> One-click comparison of the tunnel with your normal route, DNS resolver check and latency graphs.</li>
         <li><strong>Data usage:</strong> This month's total, a day-by-day chart and what used the data.</li>
-        <li><strong>Settings:</strong> <span class="os-mac">Kill switch, </span>reliability, the system proxy, connecting by network, logs, the monthly data limit, usage privacy, backup and app updates.</li>
+        <li><strong>Settings:</strong> Light, dark or automatic appearance, <span class="os-mac">kill switch, </span>reliability, the system proxy, connecting by network, logs, the monthly data limit, usage privacy, backup and app updates.</li>
         <li><strong>Engine</strong> and <strong>Logs:</strong> sing-box versions and update policy, and the engine's log with filters and hints.</li>
       </ul>
 

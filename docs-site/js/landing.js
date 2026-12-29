@@ -86,7 +86,7 @@
       src: 'assets/images/diagnostics.png',
       darkSrc: 'assets/images/diagnostics-dark.png',
       w: 2752,
-      h: 1992,
+      h: 1632,
       alt: 'Waymark VPN Diagnostics with IP leak check and Cloudflare speed gauge',
       caption: 'Compare tunnel IP, system route, and DNS resolver side by side, then test throughput through the tunnel with a live gauge.'
     },
@@ -95,7 +95,7 @@
       src: 'assets/images/connections-apps.png',
       darkSrc: 'assets/images/connections-apps-dark.png',
       w: 2752,
-      h: 1792,
+      h: 1512,
       alt: 'Waymark VPN live connections grouped by app',
       caption: 'See which apps are sending and receiving right now, with live speeds and a one-click Route button.'
     },
@@ -205,7 +205,7 @@
       '          <a class="btn-pill btn-pill-primary" href="' + RELEASES_URL + '" target="_blank" rel="noopener noreferrer">' + APPLE_SVG + ' Download for Mac</a>',
       '          <a class="btn-pill btn-pill-ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + GITHUB_SVG + ' View on GitHub</a>',
       '        </div>',
-      '        <p class="hero-meta"><a href="docs.html#/changelog/changelog">What’s new in 0.5.0</a> &nbsp;·&nbsp; Universal Mac (Apple Silicon &amp; Intel) &nbsp;·&nbsp; <a href="docs.html#/getting-started/windows-install">Windows preview</a> &nbsp;·&nbsp; MIT</p>',
+      '        <p class="hero-meta"><a href="docs.html#/changelog/changelog">What’s new in 0.6.0</a> &nbsp;·&nbsp; Universal Mac (Apple Silicon &amp; Intel) &nbsp;·&nbsp; <a href="docs.html#/getting-started/windows-install">Windows preview</a> &nbsp;·&nbsp; MIT</p>',
       '      </div>',
       '    </div>',
       '    <div class="hero-stage-wrap">',

@@ -9,6 +9,7 @@ window.DOCS_PAGES["changelog/changelog"] = {
   title: "Changelog",
   lead: "What changed in Waymark, newest first, grouped by date. A heading names the release a date's changes shipped in; the newest entry may list changes not released yet.",
   toc: [
+    { id: "dec-29", label: "29 Dec 2026 (0.6.0)" },
     { id: "dec-18", label: "18 Dec 2026" },
     { id: "dec-17", label: "17 Dec 2026 (0.5.0)" },
     { id: "dec-9", label: "9 Dec 2026" },
@@ -32,6 +33,15 @@ window.DOCS_PAGES["changelog/changelog"] = {
   ],
   contentHtml: `
     <div class="docs-prose">
+      <h2 id="dec-29">29 December 2026: version 0.6.0</h2>
+      <p>Includes the 18 December changes below.</p>
+      <ul>
+        <li><strong>Improved:</strong> Every page, dialog and menu has a new look that follows macOS: a floating sidebar, a toolbar with the page's title and buttons, grouped settings, and a popover in the style of Control Center. It uses the system accent color where macOS shares it.</li>
+        <li class="os-mac"><strong>New:</strong> <strong>Settings&hellip;</strong> (<kbd>&#8984;,</kbd>) in the app menu, and all pages in the <strong>View</strong> menu, with <kbd>&#8984;1</kbd> to <kbd>&#8984;9</kbd> for the first nine.</li>
+        <li><strong>Changed:</strong> The light, dark and automatic switch moved from the sidebar to <strong>Settings</strong>, <strong>Appearance</strong>.</li>
+        <li><strong>Improved:</strong> All screenshots in the documentation show the new design.</li>
+      </ul>
+
       <h2 id="dec-18">18 December 2026</h2>
       <ul>
         <li><strong>New:</strong> <strong>Ad blocker</strong> with two layers (name lookups and connections), counts by day, week and month, and your own block, pattern and never-block rules. See <a href="#/user-guide/ad-blocker">Ad Blocker</a>.</li>

@@ -22,4 +22,8 @@
 ## Not checked
 - The built app was not opened, because the live VPN runs on this Mac. Still to look at: the View and Settings menu items, the position of the window buttons, and the window material behind the sidebar.
 - The Windows layout was only simulated on a Mac.
-- The images in `docs/images` and `docs-site/assets/images` still show the old design (`npm run screenshots` replaces them).
+
+## Docs and images (2026-12-29)
+- All 44 pictures were retaken in the new design from demo data, in `docs/images` and `docs-site/assets/images`.
+- `scripts/screenshots/capture.mjs`: takes light and dark at the same time, gives the sidebar a solid color (the real window material does not exist in a browser), and uses shorter windows where pages got shorter. The demo data says version 0.6.0.
+- README and docs site: new look, menus and shortcuts, Appearance in Settings, changelog entry, picture sizes. Corrected claims that the UI uses Tailwind CSS; it uses plain CSS.

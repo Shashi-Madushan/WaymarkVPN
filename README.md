@@ -90,7 +90,7 @@ Then open the app normally. You only need to do this once per downloaded version
 - **One-click connection** with a clear status: protected, connecting or not protected, plus session time, exit IP and latency.
 - **Two modes.** *Full System (TUN)* sends all of your Mac's traffic through the VPN. *Proxy Only* runs a local proxy on `127.0.0.1:2080` (the next free port if that one is taken; the Home page shows the address) for just the apps you point at it, or, with *Set system proxy* on, for every app that follows the macOS proxy settings (your previous settings come back when you disconnect, even after a crash).
 - **Nine protocols.** VLESS (TLS or Reality), VMess, Trojan, Shadowsocks (including the 2022 ciphers), Hysteria2 (with Salamander obfuscation), Hysteria v1, TUIC v5, SSH (password or pasted key) and WireGuard (links or `.conf` files, including Cloudflare WARP). VLESS, VMess and Trojan run over TCP, WebSocket, gRPC or HTTPUpgrade.
-- **Menu-bar app** with live download and upload speed beside the icon, and a compact popover led by the Waymark mascot, which is also the connect button and shows at a glance whether you are protected. The popover has a latency pill, a server picker that switches servers without disconnecting, the timer and exit IP, live traffic, what is left of your provider's plan, and a mode switch, and shows loading skeletons while data loads.
+- **Menu-bar app** with live download and upload speed beside the icon, and a compact popover with a Connect button and the Waymark mascot, which shows at a glance whether you are protected. The popover has a latency pill, a server picker that switches servers without disconnecting, the timer and exit IP, live traffic, what is left of your provider's plan, and a mode switch, and shows loading skeletons while data loads.
 - **Hide addresses.** Server addresses and IP addresses are blurred until you click the eye icon (next to the IP address, in the app and in the menu-bar popover), so screen shares and screenshots do not give them away. The choice is remembered.
 - **Optional global shortcut** (⌥⌘V, off by default) to connect or disconnect from anywhere.
 - **Launch at login** and **connect on launch**.
@@ -142,11 +142,13 @@ Then open the app normally. You only need to do this once per downloaded version
 
 - **Engine manager.** Download, switch between and remove sing-box versions on the stable or pre-release channel. Downloads run in the background with progress, are checksum-verified, and never replace a working engine if they fail.
 - **Update policy** for the engine and for the app: *Ask me*, *Install automatically* or *Do nothing*. Automatic installs never interrupt a live connection, and restarting is always your choice.
-- **Download manager** in the title bar for progress, cancel and retry.
+- **Download manager** in the toolbar for progress, cancel and retry.
 
 ### Polish
 
-- **Light, dark or system** theme, switchable from the sidebar.
+- **Native macOS look.** A floating sidebar, a toolbar, grouped settings and a Control Center-style popover, using the accent color you chose in System Settings where macOS shares it.
+- **Menu bar menus and shortcuts.** Settings opens with ⌘, and the first nine pages with ⌘1 to ⌘9; all pages are in the View menu.
+- **Light, dark or automatic** appearance, chosen in Settings.
 - **Responsive layout** that collapses to an icon rail in narrow windows.
 - **Backup and restore** of your servers, subscriptions, routing and settings in one file, to keep or to move to another Mac.
 - **Feedback form** (when the build is configured with a feedback endpoint) that shows exactly what would be sent and redacts server addresses and keys before anything leaves your Mac.
@@ -171,7 +173,8 @@ All screenshots use made-up demo data: example hosts and documentation-range IP 
 | <img src="docs/images/home-cap-offer.png" alt="Home with a data cap offer" width="430"><br>**Block now**: offered when an app reaches its cap | <img src="docs/images/connections-apps.png" alt="Connections, Apps view" width="430"><br>**Connections, Apps**: live speeds and a Route button |
 | <img src="docs/images/routing-lists.png" alt="Ready-made lists" width="430"><br>**Ready-made lists**: countries and services by name | <img src="docs/images/settings-usage.png" alt="Data limit and usage privacy settings" width="430"><br>**Data limit and privacy**: what is recorded and kept |
 | <img src="docs/images/adblock.png" alt="Ad blocker" width="430"><br>**Ad blocker**: counts, chart and what was just blocked | <img src="docs/images/adblock-lists.png" alt="Ad blocker block lists" width="430"><br>**Block lists**: add, remove, find and refresh your own |
-| <img src="docs/images/network.png" alt="Network: WARP, phone gateway and multiple links" width="430"><br>**Network**: WARP, phone gateway and multiple links | <img src="docs/images/tour-apps.png" alt="Setup guide, per-app step" width="430"><br>**Setup guide**: now covers rules, apps and data caps | <img src="docs/images/downloads.png" alt="Downloads list" width="430"><br>**Downloads**: live progress, cancel and retry |
+| <img src="docs/images/network.png" alt="Network: WARP, phone gateway and multiple links" width="430"><br>**Network**: WARP, phone gateway and multiple links | <img src="docs/images/tour-apps.png" alt="Setup guide, per-app step" width="430"><br>**Setup guide**: now covers rules, apps and data caps |
+| <img src="docs/images/downloads.png" alt="Downloads list" width="430"><br>**Downloads**: live progress, cancel and retry | |
 
 <div align="center">
 <img src="docs/images/menu-bar-popover.png" alt="Menu bar popover" width="240"><br>
@@ -208,7 +211,7 @@ npm run test:scripts       # release script helpers
 ### Regenerate the screenshots
 
 ```bash
-npm run screenshots        # needs Chrome, Brave or Edge; writes docs/images
+npm run screenshots        # needs Chrome, Brave or Edge; writes docs/images and docs-site/assets/images
 ```
 
 ### Project layout
