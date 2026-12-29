@@ -202,12 +202,12 @@
 	{/if}
 
 	{#if filtered}
-		<div class="showing" role="status">
+		<div class="banner showing" role="status">
 			<span>Showing only:</span>
 			{#if usage.app || usage.domain}<span class="chip">{usage.app ?? usage.domain}</span>{/if}
 			{#if usage.profileId}<span class="chip">{profileName(usage.profileId)}</span>{/if}
 			{#if usage.mode}<span class="chip">{usage.mode === 'tun' ? 'Full system' : 'Proxy only'}</span>{/if}
-			<button class="link" onclick={clearFilters}>Show everything</button>
+			<button class="btn small" onclick={clearFilters}>Show everything</button>
 		</div>
 	{/if}
 
@@ -251,14 +251,14 @@
 				<small>{quota.percent >= 100 ? 'You have reached your limit.' : `${formatBytes(Math.max(0, quota.limit - quota.used))} left (${(100 - quota.percent).toFixed(0)}%)`}</small>
 			</div>
 		{:else if usage.settings}
-			<button class="link cap-hint" onclick={() => onnavigate('settings')}>Set a monthly data limit in Settings</button>
+			<button class="linkbtn cap-hint" onclick={() => onnavigate('settings')}>Set a monthly data limit in Settings</button>
 		{/if}
 	</section>
 
 	<section class="card chart-card">
 		<div class="section-head">
 			<h2>{usage.bucket === 'hour' ? 'Hour by hour' : usage.bucket === 'day' ? 'Day by day' : usage.bucket === 'week' ? 'Week by week' : 'Month by month'}</h2>
-			{#if usage.preset === 'custom' && usage.bucketOverride}<button class="link" onclick={() => setPreset('thisMonth')}>Back to this month</button>{/if}
+			{#if usage.preset === 'custom' && usage.bucketOverride}<button class="btn small" onclick={() => setPreset('thisMonth')}>Back to this month</button>{/if}
 		</div>
 		{#if report && report.series.length}
 			<BarChart points={report.series} bucket={usage.bucket} onselect={drill} />
@@ -355,22 +355,12 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 15px;
-		font-weight: 650;
+		font-size: var(--text-lg);
+		font-weight: 600;
 	}
 	small {
 		color: var(--fg-muted);
-		font-size: 11.5px;
-	}
-	.link {
-		border: 0;
-		background: none;
-		padding: 2px 0;
-		color: var(--accent);
-		font-size: 12.5px;
-	}
-	.link:hover {
-		text-decoration: underline;
+		font-size: var(--text-xs);
 	}
 	.period {
 		display: flex;
@@ -387,30 +377,24 @@
 		color: var(--fg-muted);
 	}
 	.showing {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		padding: 8px 12px;
-		border-radius: 10px;
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
-		font-size: 12.5px;
+		justify-content: flex-start;
 	}
 	.chip {
 		padding: 2px 10px;
-		border-radius: 999px;
-		background: var(--accent);
+		border-radius: var(--r-tag);
+		background: var(--accent-fill);
 		color: #fff;
-		font-weight: 600;
+		font-size: var(--text-sm);
+		font-weight: 500;
 	}
 	.hero {
-		padding: 20px 22px;
+		padding: 18px 20px;
 		display: grid;
-		gap: 6px;
+		gap: 4px;
 	}
 	.lead {
 		color: var(--fg-muted);
-		font-size: 13.5px;
+		font-size: var(--text-md);
 	}
 	.lead em {
 		font-style: normal;
@@ -418,12 +402,11 @@
 		color: var(--ok-text);
 	}
 	.lead em.more {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.big {
-		font-size: 44px;
-		font-weight: 700;
-		letter-spacing: -0.03em;
+		font-size: var(--text-4xl);
+		font-weight: 600;
 		line-height: 1.05;
 	}
 	.none {
@@ -434,7 +417,7 @@
 	}
 	.none strong {
 		color: var(--fg);
-		font-size: 16px;
+		font-size: var(--text-xl);
 	}
 	.split {
 		display: grid;
@@ -443,10 +426,10 @@
 	}
 	.bar {
 		display: flex;
-		height: 10px;
-		border-radius: 5px;
+		height: 8px;
+		border-radius: 4px;
 		overflow: hidden;
-		background: var(--hairline);
+		background: var(--control);
 		gap: 2px;
 	}
 	.bar i.d {
@@ -459,7 +442,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px 22px;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 	.dot {
 		display: inline-block;
@@ -487,32 +470,32 @@
 		gap: 2px;
 	}
 	.facts strong {
-		font-size: 14px;
+		font-size: var(--text-lg);
 	}
 	.quota {
 		display: grid;
 		gap: 6px;
 		margin-top: 14px;
 		padding: 12px 14px;
-		border-radius: 12px;
-		background: color-mix(in srgb, var(--accent) 8%, transparent);
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.quota-head {
 		display: flex;
 		justify-content: space-between;
 		gap: 8px;
 		flex-wrap: wrap;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 	.meter {
-		height: 10px;
-		border-radius: 5px;
-		background: var(--hairline);
+		height: 6px;
+		border-radius: 3px;
+		background: var(--control);
 		overflow: hidden;
 	}
 	.meter div {
 		height: 100%;
-		border-radius: 5px;
+		border-radius: 3px;
 		background: var(--accent);
 		transition: width 0.4s;
 	}
@@ -533,30 +516,28 @@
 		gap: 10px;
 	}
 	.section-head {
-		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 8px;
+		padding: 0;
 	}
 	.empty {
 		margin: 0;
 		padding: 18px 0;
 		text-align: center;
 		color: var(--fg-muted);
-		font-size: 13px;
+		font-size: var(--text-md);
 	}
 	.empty.small {
 		padding: 8px 0;
 		text-align: left;
 	}
 	.options {
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 	.options summary {
-		cursor: pointer;
 		color: var(--fg-muted);
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 	.options.narrow {
 		padding: 12px 16px;
@@ -575,14 +556,14 @@
 	label {
 		display: grid;
 		gap: 4px;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	label.check {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 		color: var(--fg);
 	}
 	.list {
@@ -600,7 +581,7 @@
 		gap: 4px 12px;
 		padding: 9px 10px;
 		border: 0;
-		border-radius: 10px;
+		border-radius: var(--r-inner);
 		background: none;
 		color: inherit;
 		font: inherit;
@@ -608,7 +589,7 @@
 	}
 	.item:hover,
 	.item.lit {
-		background: var(--hairline);
+		background: var(--control);
 	}
 	.split {
 		display: grid;
@@ -623,7 +604,7 @@
 	}
 	.chart {
 		position: sticky;
-		top: 12px;
+		top: calc(var(--toolbar-h) + 8px);
 		padding: 6px 0 0 24px;
 		border-left: 1px solid var(--hairline);
 	}
@@ -644,20 +625,12 @@
 		align-items: center;
 		gap: 8px;
 		min-width: 0;
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.text {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.tag {
-		padding: 1px 7px;
-		border-radius: 999px;
-		background: var(--hairline);
-		font-size: 10.5px;
-		color: var(--fg-muted);
-		font-weight: 500;
 	}
 	.amount {
 		grid-area: amount;
@@ -667,9 +640,9 @@
 	}
 	.track {
 		grid-area: track;
-		height: 6px;
+		height: 5px;
 		border-radius: 3px;
-		background: var(--hairline);
+		background: var(--control);
 		overflow: hidden;
 	}
 	.track i {
@@ -680,7 +653,7 @@
 	}
 	.detail {
 		grid-area: detail;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 </style>

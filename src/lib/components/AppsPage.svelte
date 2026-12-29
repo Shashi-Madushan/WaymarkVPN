@@ -47,19 +47,4 @@
 		margin: 0;
 		padding: 24px;
 	}
-	.savebar {
-		position: sticky;
-		bottom: 0;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 10px 14px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
-	}
-	.savebar span {
-		flex: 1;
-	}
 </style>

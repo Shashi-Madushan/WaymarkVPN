@@ -36,7 +36,7 @@
 					{#each names(group.key) as name (name)}
 						<li>
 							<span>{name}</span>
-							<button class="x" aria-label="Remove {name}" onclick={() => remove(group.key, name)}>×</button>
+							<button class="icon-btn del x" aria-label="Remove {name}" onclick={() => remove(group.key, name)}>×</button>
 						</li>
 					{/each}
 				</ul>
@@ -50,7 +50,7 @@
 <style>
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 		gap: 12px;
 	}
 	section {
@@ -85,22 +85,13 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		padding: 3px 4px 3px 10px;
-		border: 1px solid var(--hairline);
-		border-radius: 99px;
+		padding: 2px 3px 2px 11px;
+		border-radius: var(--r-tag);
+		background: var(--control);
 		font-size: var(--text-sm);
 	}
 	.x {
-		width: 20px;
-		height: 20px;
-		border: 0;
-		border-radius: 50%;
-		background: transparent;
-		color: var(--fg-muted);
-		cursor: pointer;
-	}
-	.x:hover {
-		background: color-mix(in srgb, var(--danger) 16%, transparent);
-		color: var(--danger);
+		min-width: 22px;
+		height: 22px;
 	}
 </style>

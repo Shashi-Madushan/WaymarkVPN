@@ -249,11 +249,7 @@
 		grid-template-columns: 1fr 1fr;
 	}
 	.advanced summary {
-		cursor: pointer;
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--accent);
-		user-select: none;
+		font-weight: 500;
 	}
 	.advanced-body {
 		display: grid;
@@ -264,20 +260,20 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 13px;
+		font-size: var(--text-md);
 	}
 	.warn {
 		margin: 0;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		line-height: 1.45;
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.error {
 		margin: 0;
 		padding: 8px 10px;
-		border-radius: 8px;
-		font-size: 12px;
-		color: var(--danger);
+		border-radius: var(--r-row);
+		font-size: var(--text-sm);
+		color: var(--danger-text);
 		background: color-mix(in srgb, var(--danger) 10%, transparent);
 	}
 	@media (max-width: 520px) {

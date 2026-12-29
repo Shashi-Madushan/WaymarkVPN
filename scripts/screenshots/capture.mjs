@@ -126,7 +126,7 @@ try {
 		size: [1280, 1000],
 		act: async (page) => {
 			await nav('Routing')(page);
-			await page.getByRole('tab', { name: /Ready-made lists/ }).click();
+			await page.getByRole('radio', { name: /Ready-made lists/ }).click();
 		}
 	});
 	await shotPair('apps.png', { size: [1280, 900], act: nav('App controls') });
@@ -148,7 +148,7 @@ try {
 	await shotPair('connections.png', {
 		act: async (page) => {
 			await nav('Connections')(page);
-			await page.getByRole('tab', { name: 'Connections' }).click();
+			await page.getByRole('radio', { name: 'Connections' }).click();
 		}
 	});
 	await shotPair('diagnostics.png', {
@@ -215,7 +215,7 @@ try {
 			await nav('Settings')(page);
 			await page.getByRole('button', { name: 'Run setup again' }).click();
 			await page.waitForTimeout(400);
-			const appsTab = page.getByRole('tab', { name: 'Apps & Caps' });
+			const appsTab = page.getByRole('radio', { name: 'Apps & Caps' });
 			for (let i = 0; i < 6 && !(await appsTab.isVisible()); i++) {
 				await page.getByRole('button', { name: 'Continue' }).click();
 				await page.waitForTimeout(250);

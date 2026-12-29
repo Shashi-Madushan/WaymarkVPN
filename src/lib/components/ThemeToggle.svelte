@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { theme, type ThemeMode } from '$lib/theme.svelte';
-	import Icon, { type IconName } from './Icon.svelte';
 
-	const options: { value: ThemeMode; label: string; icon: IconName }[] = [
-		{ value: 'system', label: 'System', icon: 'monitor' },
-		{ value: 'light', label: 'Light', icon: 'sun' },
-		{ value: 'dark', label: 'Dark', icon: 'moon' }
+	const options: { value: ThemeMode; label: string }[] = [
+		{ value: 'system', label: 'Auto' },
+		{ value: 'light', label: 'Light' },
+		{ value: 'dark', label: 'Dark' }
 	];
 
 	function onkeydown(event: KeyboardEvent) {
@@ -17,86 +16,103 @@
 		theme.set(next.value);
 		(event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus();
 	}
-
-	const current = $derived(options.find((o) => o.value === theme.mode) ?? options[0]);
-
-	/** The narrow icon rail has no room for three buttons, so one button steps through them. */
-	function cycle() {
-		const index = options.findIndex((o) => o.value === theme.mode);
-		theme.set(options[(index + 1) % options.length].value);
-	}
 </script>
 
+{#snippet pane(kind: 'light' | 'dark')}
+	<span class="pane {kind}"><span class="win"><i></i><b></b></span></span>
+{/snippet}
+
 <!-- svelte-ignore a11y_interactive_supports_focus -->
-<div class="toggle" role="radiogroup" aria-label="Appearance" {onkeydown}>
+<div class="themes" role="radiogroup" aria-label="Appearance" {onkeydown}>
 	{#each options as option (option.value)}
 		<button
 			type="button"
 			role="radio"
 			data-value={option.value}
 			aria-checked={theme.mode === option.value}
-			aria-label={option.label}
-			title={option.label === 'System' ? 'System appearance' : `${option.label} appearance`}
 			class:active={theme.mode === option.value}
 			tabindex={theme.mode === option.value ? 0 : -1}
 			onclick={() => theme.set(option.value)}
 		>
-			<Icon name={option.icon} size={15} />
+			<span class="thumb" aria-hidden="true">
+				{#if option.value !== 'dark'}{@render pane('light')}{/if}
+				{#if option.value !== 'light'}{@render pane('dark')}{/if}
+			</span>
+			{option.label}
 		</button>
 	{/each}
 </div>
 
-<button type="button" class="cycle" aria-label="Appearance: {current.label}. Click to change." title="Appearance: {current.label}" onclick={cycle}>
-	<Icon name={current.icon} size={16} />
-</button>
-
 <style>
-	.toggle {
-		display: inline-flex;
-		gap: 2px;
-		padding: 2px;
-		border-radius: 9px;
-		background: var(--hairline);
+	.themes {
+		display: flex;
+		gap: 12px;
 	}
 	button {
 		display: grid;
-		place-items: center;
-		width: 32px;
-		height: 26px;
+		justify-items: center;
+		gap: 5px;
 		padding: 0;
 		border: 0;
-		border-radius: 7px;
-		background: transparent;
+		background: none;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
-		transition:
-			background 0.15s,
-			color 0.15s;
-	}
-	button:hover {
-		color: var(--fg);
 	}
 	button.active {
-		background: var(--surface-strong);
 		color: var(--fg);
-		box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+		font-weight: 600;
 	}
-	.cycle {
-		display: none;
-		place-items: center;
-		width: 32px;
-		height: 30px;
-		padding: 0;
-		border: 0;
-		border-radius: 8px;
-		background: var(--hairline);
-		color: var(--fg);
+	button:focus-visible {
+		outline: none;
 	}
-	@media (max-width: 759px) {
-		.toggle {
-			display: none;
-		}
-		.cycle {
-			display: grid;
-		}
+	button:focus-visible .thumb {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent);
+	}
+	.thumb {
+		display: flex;
+		width: 66px;
+		height: 44px;
+		overflow: hidden;
+		border-radius: var(--r-row);
+		box-shadow: 0 0 0 1px var(--edge);
+	}
+	.active .thumb {
+		box-shadow: 0 0 0 3px var(--accent);
+	}
+	/* A small window on a desktop, in the look it stands for. */
+	.pane {
+		flex: 1;
+		padding: 9px 0 0 9px;
+		overflow: hidden;
+	}
+	.pane.light {
+		background: linear-gradient(160deg, #a9cdf7, #dbe9fb);
+	}
+	.pane.dark {
+		background: linear-gradient(160deg, #1d3157, #35507f);
+	}
+	.win {
+		display: flex;
+		width: 60px;
+		height: 40px;
+		overflow: hidden;
+		border-radius: 5px;
+	}
+	.light .win {
+		background: #ffffff;
+	}
+	.dark .win {
+		background: #2a2a2c;
+	}
+	.win i {
+		width: 14px;
+		background: rgb(128 128 128 / 0.22);
+	}
+	.win b {
+		width: 22px;
+		height: 5px;
+		margin: 7px 0 0 6px;
+		border-radius: 3px;
+		background: var(--accent);
 	}
 </style>

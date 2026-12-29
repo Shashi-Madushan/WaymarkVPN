@@ -20,8 +20,8 @@
 	header {
 		display: flex;
 		align-items: center;
-		gap: 14px;
-		padding: 14px;
+		gap: 12px;
+		padding: 12px 14px;
 	}
 	.title {
 		display: grid;
@@ -30,15 +30,17 @@
 		min-width: 0;
 	}
 	strong {
-		font-size: var(--text-lg);
+		font-size: var(--text-md);
+		font-weight: 600;
 	}
 	small {
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	em {
 		padding: 2px 9px;
-		border-radius: 99px;
-		background: var(--surface-strong);
+		border-radius: var(--r-tag);
+		background: var(--control);
 		color: var(--fg-muted);
 		font-size: var(--text-xs);
 		font-style: normal;
@@ -50,6 +52,6 @@
 	}
 	em.warn {
 		background: color-mix(in srgb, var(--warn) 20%, transparent);
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 </style>

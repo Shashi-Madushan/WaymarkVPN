@@ -39,15 +39,15 @@
 		display: flex;
 		align-items: center;
 		gap: 14px;
-		padding: 16px;
+		padding: 14px 16px;
 	}
 	.badge {
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 12px;
-		background: var(--surface-strong);
+		width: 40px;
+		height: 40px;
+		border-radius: var(--r-inner);
+		background: var(--control);
 		color: var(--fg-muted);
 	}
 	.on .badge {
@@ -64,6 +64,7 @@
 		font-size: var(--text-lg);
 	}
 	small {
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.count {
@@ -71,7 +72,8 @@
 		justify-items: end;
 	}
 	.count b {
-		font-size: 26px;
-		line-height: 1;
+		font-size: var(--text-2xl);
+		font-weight: 600;
+		line-height: 1.1;
 	}
 </style>

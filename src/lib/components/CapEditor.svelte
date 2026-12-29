@@ -118,12 +118,12 @@
 <style>
 	.editor {
 		display: grid;
-		gap: 10px;
-		padding: 10px 12px 12px 50px;
-		background: color-mix(in srgb, var(--hairline) 50%, transparent);
+		gap: 12px;
+		padding: 12px 14px 14px 50px;
+		background: var(--inset);
 	}
 	.title {
-		font-size: 13px;
+		font-size: var(--text-md);
 	}
 	.usage {
 		display: grid;
@@ -131,7 +131,7 @@
 	}
 	small {
 		color: var(--fg-muted);
-		font-size: 11px;
+		font-size: var(--text-xs);
 	}
 	.notice {
 		display: flex;
@@ -140,9 +140,9 @@
 		justify-content: space-between;
 		gap: 8px;
 		padding: 8px 10px;
-		border-radius: 8px;
-		background: var(--hairline);
-		font-size: 12px;
+		border-radius: var(--r-row);
+		background: var(--control);
+		font-size: var(--text-sm);
 	}
 	.notice.over {
 		background: color-mix(in srgb, var(--danger) 14%, transparent);
@@ -163,7 +163,7 @@
 		gap: 4px;
 	}
 	.field-label {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.limit {
@@ -175,11 +175,6 @@
 		width: 90px;
 	}
 	.err {
-		color: var(--danger);
-	}
-	.btn.small {
-		min-height: 24px;
-		padding: 2px 10px;
-		font-size: 12px;
+		color: var(--danger-text);
 	}
 </style>

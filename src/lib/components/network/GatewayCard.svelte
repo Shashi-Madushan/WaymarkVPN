@@ -61,7 +61,7 @@
 				<div class="transparent">
 					<label>
 						<span>
-							<strong>Transparent hotspot <em>Experimental</em></strong>
+							<strong>Transparent hotspot <span class="tag">Experimental</span></strong>
 							<small>Phones that join this Mac's Internet Sharing hotspot use the VPN with no proxy settings at all. Works in Full System mode, right away.</small>
 						</span>
 						<input type="checkbox" role="switch" aria-label="Transparent hotspot" checked={v.transparent} onchange={(e) => saveToggle(e, setTransparent)} />
@@ -85,7 +85,7 @@
 						<div class="line">
 							<span class="k">{address.label}</span>
 							<code class="tabular">{address.ip}:{view.port}</code>
-							<button class="btn" onclick={() => copy(`${address.ip}:${view?.port}`)}>Copy</button>
+							<button class="btn small" onclick={() => copy(`${address.ip}:${view?.port}`)}>Copy</button>
 						</div>
 					{:else}
 						<p class="note">No local network address was found. Connect to Wi-Fi or Ethernet first.</p>
@@ -93,8 +93,8 @@
 					<div class="line">
 						<span class="k">Login</span>
 						<code>{view.username} / {reveal ? view.password : '••••••••••••'}</code>
-						<button class="btn" onclick={() => (reveal = !reveal)}>{reveal ? 'Hide' : 'Show'}</button>
-						<button class="btn" onclick={() => copy(v.password)}>Copy password</button>
+						<button class="btn small" onclick={() => (reveal = !reveal)}>{reveal ? 'Hide' : 'Show'}</button>
+						<button class="btn small" onclick={() => copy(v.password)}>Copy password</button>
 					</div>
 				</div>
 				<ol class="steps">
@@ -105,7 +105,7 @@
 			<div class="line">
 				<label for="gw-port" class="k">Port</label>
 				<input id="gw-port" class="input num" type="number" min="1024" max="65535" bind:value={port} onchange={() => save(view!.enabled)} />
-				{#if view.enabled}<button class="btn" onclick={newPassword}>New password</button>{/if}
+				{#if view.enabled}<button class="btn small" onclick={newPassword}>New password</button>{/if}
 			</div>
 			<p class="note">The proxy above works on any network, including Wi-Fi you are both on. Only devices that know the login can connect. Applies at your next connect.</p>
 		</div>
@@ -135,8 +135,8 @@
 	}
 	code {
 		padding: 3px 8px;
-		border-radius: 7px;
-		background: var(--surface-strong);
+		border-radius: var(--r-row);
+		background: var(--control);
 		font-size: var(--text-sm);
 	}
 	.num {
@@ -151,8 +151,8 @@
 		font-size: var(--text-sm);
 	}
 	.transparent {
-		border: 1px solid var(--hairline);
-		border-radius: var(--radius-sm);
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.transparent label {
 		display: flex;
@@ -161,21 +161,12 @@
 		gap: 16px;
 		padding: 10px 12px;
 	}
-	.transparent label span {
+	.transparent label > span {
 		display: grid;
 	}
 	.transparent small {
-		color: var(--fg-muted);
-	}
-	.transparent em {
-		margin-left: 6px;
-		padding: 1px 7px;
-		border-radius: 99px;
-		background: color-mix(in srgb, var(--warn) 20%, transparent);
-		color: var(--warn);
 		font-size: var(--text-xs);
-		font-style: normal;
-		font-weight: 500;
+		color: var(--fg-muted);
 	}
 	.transparent .note {
 		padding: 0 12px 10px;

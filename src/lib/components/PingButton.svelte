@@ -28,27 +28,27 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
-		min-height: 24px;
+		min-height: 22px;
 		padding: 3px 10px;
-		border: 1px solid var(--hairline);
-		border-radius: 999px;
-		background: var(--surface-strong);
+		border: 0;
+		border-radius: var(--r-control);
+		background: var(--control);
 		color: var(--fg);
-		font-size: 11.5px;
-		font-weight: 600;
+		font-size: var(--text-xs);
+		font-weight: 500;
 		flex: none;
 		white-space: nowrap;
 	}
 	.ping:hover:not(:disabled) {
-		border-color: var(--accent);
+		background: var(--control-hover);
 	}
 	.ping.ok {
 		color: var(--ok-text);
 	}
 	.ping.warn {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.ping.bad {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 </style>

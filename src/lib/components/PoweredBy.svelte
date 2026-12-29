@@ -19,7 +19,7 @@
 		justify-content: center;
 		gap: 7px;
 		color: var(--fg-muted);
-		font-size: 11px;
+		font-size: var(--text-xs);
 		user-select: none;
 	}
 	.powered.start {

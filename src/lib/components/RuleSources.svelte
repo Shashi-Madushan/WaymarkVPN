@@ -86,7 +86,7 @@
 	}
 </script>
 
-<details class="advanced">
+<details class="advanced card">
 	<summary>
 		<span class="s-title">Downloads and sources</span>
 		<span class="s-sub">
@@ -154,7 +154,7 @@
 							<strong>{title(list)}</strong>
 							<small>{list.kind === 'geoip' ? 'Country' : 'Websites'}</small>
 						</span>
-						<span class="state" class:missing={!list.present}>
+						<span class="when" class:missing={!list.present}>
 							{#if errors[list.tag]}
 								<span class="bad" title={errors[list.tag]}>Could not download</span>
 							{:else if list.present}
@@ -190,19 +190,14 @@
 		margin: 0;
 	}
 	h4 {
-		font-size: 13px;
-		font-weight: 650;
+		font-size: var(--text-md);
+		font-weight: 600;
 	}
 	p,
 	small,
 	.foot {
-		font-size: 12px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
-	}
-	.advanced {
-		border: 1px solid var(--hairline);
-		border-radius: 12px;
-		background: var(--surface);
 	}
 	summary {
 		display: flex;
@@ -210,7 +205,6 @@
 		justify-content: space-between;
 		gap: 12px;
 		padding: 12px 14px;
-		cursor: pointer;
 		list-style: none;
 	}
 	summary::-webkit-details-marker {
@@ -232,7 +226,7 @@
 		font-weight: 600;
 	}
 	.s-sub {
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	.body {
@@ -260,9 +254,6 @@
 		opacity: 0.45;
 		text-decoration: none;
 	}
-	.source {
-		cursor: pointer;
-	}
 	.info {
 		display: grid;
 		gap: 1px;
@@ -271,32 +262,16 @@
 	small {
 		overflow-wrap: anywhere;
 	}
-	.state {
-		font-size: 12px;
+	.when {
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		white-space: nowrap;
 	}
-	.state.missing {
+	.when.missing {
 		opacity: 0.75;
 	}
 	.bad {
-		color: var(--danger);
-		font-weight: 600;
-	}
-	.icon-btn {
-		min-width: 26px;
-		min-height: 26px;
-		border: 0;
-		background: none;
-		border-radius: 6px;
-		color: var(--fg-muted);
-	}
-	.icon-btn:hover:not(:disabled) {
-		background: var(--hairline);
-		color: var(--fg);
-	}
-	.icon-btn.del:hover:not(:disabled) {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.empty {
 		color: var(--fg-muted);
@@ -308,18 +283,8 @@
 		display: grid;
 		gap: 10px;
 		padding: 14px;
-		border: 1px solid var(--hairline);
-		border-radius: 10px;
-		background: color-mix(in srgb, var(--hairline) 25%, transparent);
-	}
-	.field {
-		display: grid;
-		gap: 5px;
-	}
-	.field-label {
-		font-size: 11.5px;
-		font-weight: 600;
-		color: var(--fg);
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.field-label em {
 		font-weight: 400;

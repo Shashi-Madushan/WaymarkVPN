@@ -45,7 +45,7 @@
 			<ul>
 				{#each view.adapters as adapter (adapter.interface)}
 					<li>
-						<label>
+						<label class="check">
 							<input type="checkbox" checked={chosen(adapter.interface)} onchange={(e) => saveToggle(e, (on) => toggleLink(adapter.interface, on))} />
 							<span><strong>{adapter.name}</strong><small>{adapter.interface}{adapter.address ? ` · ${adapter.address}` : ''}</small></span>
 						</label>

@@ -76,43 +76,61 @@
 <style>
 	nav {
 		display: grid;
-		gap: 12px;
-		padding: 0 10px;
+		gap: 14px;
+		padding: 0 10px 12px;
 	}
 	.section-group {
 		display: grid;
-		gap: 2px;
+		gap: 1px;
 	}
 	.section-title {
-		font-size: 11px;
-		font-weight: 500;
+		font-size: var(--text-xs);
+		font-weight: 600;
 		color: var(--fg-muted);
-		padding: 0 10px 4px;
+		padding: 0 8px 4px;
 	}
 	button {
 		display: flex;
 		align-items: center;
-		gap: 9px;
+		gap: 8px;
+		min-height: 28px;
 		border: 0;
 		background: none;
-		padding: 6px 10px;
-		border-radius: 8px;
+		padding: 4px 8px;
+		border-radius: var(--r-row);
 		color: var(--fg);
 		text-align: left;
-		font-size: 13px;
-		transition: background 0.1s;
+		font-size: var(--text-md);
 	}
-	button:hover {
-		background: var(--hairline);
+	button :global(svg) {
+		flex: none;
+		color: var(--accent);
+	}
+	button:not(.active):hover {
+		background: var(--control);
 	}
 	button.active {
-		background: var(--sidebar-active-bg);
-		color: var(--sidebar-active-fg);
+		background: var(--accent-fill);
+		color: white;
+	}
+	button.active :global(svg) {
+		color: white;
+	}
+	em {
+		margin-left: auto;
+		font-style: normal;
+		font-size: var(--text-xs);
 		font-weight: 600;
+		min-width: 18px;
+		padding: 1px 5px;
+		border-radius: var(--r-tag);
+		background: var(--danger);
+		color: white;
+		text-align: center;
 	}
 	@media (max-width: 759px) {
 		nav {
-			padding: 0 8px;
+			padding: 0 8px 8px;
 			gap: 8px;
 		}
 		.section-title,
@@ -126,26 +144,17 @@
 		button {
 			position: relative;
 			justify-content: center;
-			padding: 9px 0;
+			min-height: 32px;
 		}
 		em {
 			position: absolute;
 			top: 4px;
-			right: 6px;
+			right: 10px;
 			width: 8px;
+			min-width: 0;
 			height: 8px;
 			padding: 0;
 			font-size: 0;
 		}
-	}
-	em {
-		margin-left: auto;
-		font-style: normal;
-		font-size: 11px;
-		font-weight: 600;
-		padding: 1px 6px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: white;
 	}
 </style>

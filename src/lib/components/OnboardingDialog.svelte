@@ -334,19 +334,8 @@
 					{:else if step === 2}
 						<!-- STEP 3: INTERACTIVE FEATURE EXPLORER (5 TABS IN ONE SCREEN!) -->
 						<div class="explore-view">
-							<div class="tab-strip" role="tablist" aria-label="Waymark VPN features">
-								{#each FEATURE_TABS as t (t.id)}
-									<button
-										type="button"
-										role="tab"
-										class="tab-btn"
-										class:active={featureTab === t.id}
-										aria-selected={featureTab === t.id}
-										onclick={() => (featureTab = t.id)}
-									>
-										{t.label}
-									</button>
-								{/each}
+							<div class="tab-strip">
+								<Segmented options={FEATURE_TABS.map((t) => ({ value: t.id, label: t.label }))} value={featureTab} label="{app.info.name || 'Waymark VPN'} features" onchange={(v) => (featureTab = v)} />
 							</div>
 
 							<div class="explorer-canvas">
@@ -384,16 +373,16 @@
 												<div class="ring-box">
 													<svg viewBox="0 0 92 92" width="92" height="92" aria-hidden="true">
 														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="var(--hairline)" stroke-width="9" />
-														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="#0a84ff" stroke-width="9" stroke-dasharray="{DEMO_C * 0.52} {DEMO_C}" transform="rotate(-90 46 46)" />
-														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="#28b463" stroke-width="9" stroke-dasharray="{DEMO_C * 0.26} {DEMO_C}" stroke-dashoffset={-DEMO_C * 0.54} transform="rotate(-90 46 46)" />
-														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="#7c6cff" stroke-width="9" stroke-dasharray="{DEMO_C * 0.16} {DEMO_C}" stroke-dashoffset={-DEMO_C * 0.82} transform="rotate(-90 46 46)" />
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="var(--down)" stroke-width="9" stroke-dasharray="{DEMO_C * 0.52} {DEMO_C}" transform="rotate(-90 46 46)" />
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="var(--ok)" stroke-width="9" stroke-dasharray="{DEMO_C * 0.26} {DEMO_C}" stroke-dashoffset={-DEMO_C * 0.54} transform="rotate(-90 46 46)" />
+														<circle cx="46" cy="46" r={DEMO_R} fill="none" stroke="var(--alt)" stroke-width="9" stroke-dasharray="{DEMO_C * 0.16} {DEMO_C}" stroke-dashoffset={-DEMO_C * 0.82} transform="rotate(-90 46 46)" />
 													</svg>
 													<div class="ring-mid tabular"><strong>9.5 GB</strong><span>today</span></div>
 												</div>
 												<div class="ring-leg">
-													<div><i style="background:#0a84ff"></i><span>{platform.isMac ? 'Safari' : 'Edge'}</span><b>5.4 GB</b></div>
-													<div><i style="background:#28b463"></i><span>Slack</span><b>2.5 GB</b></div>
-													<div><i style="background:#7c6cff"></i><span>Spotify</span><b>1.6 GB</b></div>
+													<div><i style="background:var(--down)"></i><span>{platform.isMac ? 'Safari' : 'Edge'}</span><b>5.4 GB</b></div>
+													<div><i style="background:var(--ok)"></i><span>Slack</span><b>2.5 GB</b></div>
+													<div><i style="background:var(--alt)"></i><span>Spotify</span><b>1.6 GB</b></div>
 												</div>
 											</div>
 										{:else if featureTab === 'routing'}
@@ -500,9 +489,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		padding: 16px 46px 14px 22px;
-		border-bottom: 1px solid var(--hairline);
-		background: color-mix(in srgb, var(--surface) 60%, transparent);
+		padding: 16px 54px 12px 22px;
 	}
 	.step-pill {
 		display: inline-flex;
@@ -510,9 +497,9 @@
 		gap: 6px;
 		padding: 3px 6px;
 		border: 0;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		background: none;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		font-weight: 500;
 		color: var(--fg-muted);
 		white-space: nowrap;
@@ -523,7 +510,7 @@
 	}
 	.step-pill.active {
 		color: var(--fg);
-		font-weight: 650;
+		font-weight: 600;
 	}
 	.step-num {
 		width: 19px;
@@ -531,14 +518,14 @@
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		font-size: 10.5px;
-		font-weight: 700;
-		background: var(--hairline);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		background: var(--control);
 		color: var(--fg-muted);
 		transition: background 0.15s, color 0.15s;
 	}
 	.step-pill.active .step-num {
-		background: var(--accent);
+		background: var(--accent-fill);
 		color: #fff;
 	}
 	.step-pill.done .step-num {
@@ -548,7 +535,7 @@
 	.step-line {
 		flex: 1;
 		height: 1.5px;
-		background: var(--hairline);
+		background: var(--control);
 		border-radius: 2px;
 		transition: background 0.2s;
 	}
@@ -600,15 +587,14 @@
 	.welcome-view h1,
 	.ready-view h2 {
 		margin: 0;
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: -0.025em;
+		font-size: var(--text-2xl);
+		font-weight: 600;
 		line-height: 1.18;
 	}
 	.lead {
 		margin: 0;
 		max-width: 440px;
-		font-size: 13px;
+		font-size: var(--text-md);
 		line-height: 1.55;
 		color: var(--fg-muted);
 	}
@@ -625,17 +611,16 @@
 		flex-direction: column;
 		gap: 2px;
 		padding: 11px 10px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
+		border-radius: var(--r-inner);
 		background: var(--surface);
 	}
 	.pillar strong {
-		font-size: 12.5px;
-		font-weight: 650;
+		font-size: var(--text-md);
+		font-weight: 600;
 		color: var(--fg);
 	}
 	.pillar span {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.welcome-brand {
@@ -657,12 +642,11 @@
 	}
 	.view-head h2 {
 		margin: 0;
-		font-size: 17px;
-		font-weight: 700;
-		letter-spacing: -0.02em;
+		font-size: var(--text-xl);
+		font-weight: 600;
 	}
 	.setup-count {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		font-weight: 600;
 		color: var(--fg-muted);
 	}
@@ -676,8 +660,7 @@
 		align-items: flex-start;
 		gap: 12px;
 		padding: 13px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
+		border-radius: var(--r-card);
 		background: var(--surface);
 	}
 	.row-badge {
@@ -687,9 +670,9 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		font-size: 11px;
-		font-weight: 700;
-		background: var(--hairline);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		background: var(--control);
 		color: var(--fg-muted);
 		margin-top: 1px;
 	}
@@ -712,12 +695,12 @@
 		flex-wrap: wrap;
 	}
 	.row-title strong {
-		font-size: 13px;
-		font-weight: 650;
+		font-size: var(--text-md);
+		font-weight: 600;
 	}
 	.row-sub {
 		margin: 0;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.row-bar {
@@ -725,16 +708,8 @@
 	}
 	.row-err {
 		margin: 0;
-		font-size: 11.5px;
-		color: var(--danger);
-	}
-	.tag {
-		font-size: 11px;
-		font-weight: 600;
-		padding: 2px 8px;
-		border-radius: 999px;
-		background: var(--hairline);
-		color: var(--fg-muted);
+		font-size: var(--text-xs);
+		color: var(--danger-text);
 	}
 	.tag.ok {
 		background: color-mix(in srgb, var(--ok) 16%, transparent);
@@ -742,7 +717,7 @@
 	}
 	.tag.info {
 		background: color-mix(in srgb, var(--accent) 16%, transparent);
-		color: var(--accent);
+		color: var(--link);
 	}
 	.inline-import {
 		display: flex;
@@ -753,12 +728,11 @@
 	.inline-import .input {
 		flex: 1;
 		min-width: 0;
-		font-size: 11.5px;
-		background: var(--surface-strong);
+		font-size: var(--text-xs);
 	}
 	.inline-seg :global(.segmented button) {
 		padding: 3px 10px;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 	}
 
 	/* ---- Step 3: Interactive 5-Tab Feature Explorer ---- */
@@ -771,39 +745,13 @@
 	.tab-strip {
 		display: flex;
 		justify-content: center;
-		gap: 4px;
-		padding: 3px;
-		border-radius: 10px;
-		background: var(--surface);
-		border: 1px solid var(--hairline);
-		align-self: center;
-	}
-	.tab-btn {
-		padding: 5px 12px;
-		border: 0;
-		border-radius: 7px;
-		background: none;
-		font-size: 12px;
-		font-weight: 500;
-		color: var(--fg-muted);
-		transition: background 0.14s, color 0.14s;
-	}
-	.tab-btn:hover {
-		color: var(--fg);
-	}
-	.tab-btn.active {
-		background: var(--surface-strong);
-		color: var(--fg);
-		font-weight: 600;
-		box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 	}
 	.explorer-canvas {
 		flex: 1;
 		display: grid;
 		place-items: center;
 		padding: 16px 20px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
+		border-radius: var(--r-card);
 		background: var(--surface);
 	}
 	.explorer-inner {
@@ -816,7 +764,7 @@
 		margin: 0 auto;
 		max-width: 470px;
 		text-align: center;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 		line-height: 1.5;
 		color: var(--fg-muted);
 	}
@@ -833,12 +781,11 @@
 		justify-items: center;
 		gap: 2px;
 		padding: 10px 6px 8px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
+		border-radius: var(--r-inner);
+		background: var(--dialog-bg);
 	}
 	.mood-tile b {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		margin-top: 3px;
 	}
 	.mood-tile b.ok,
@@ -846,13 +793,13 @@
 		color: var(--ok-text);
 	}
 	.mood-tile b.warn {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.mood-tile b.bad {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.mood-tile small {
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		color: var(--fg-muted);
 	}
 
@@ -866,17 +813,16 @@
 		align-items: center;
 		gap: 8px;
 		padding: 4px 12px;
-		border-radius: 7px;
+		border-radius: var(--r-row);
 		background: rgb(22 22 26 / 0.85);
 		color: #fff;
-		font-size: 11px;
+		font-size: var(--text-xs);
 	}
 	.mini-popover {
 		width: 240px;
 		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
+		border-radius: var(--r-card);
+		background: var(--dialog-bg);
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
@@ -888,13 +834,13 @@
 	}
 	.mp-top strong {
 		display: block;
-		font-size: 13.5px;
+		font-size: var(--text-md);
 	}
 	.mp-ping {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.mp-speeds {
@@ -903,13 +849,13 @@
 		gap: 8px;
 		padding-top: 8px;
 		border-top: 1px solid var(--hairline);
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.mp-speeds span {
 		display: grid;
 	}
 	.mp-speeds small {
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		color: var(--fg-muted);
 	}
 	.mp-speeds .down {
@@ -921,9 +867,8 @@
 		align-items: center;
 		gap: 22px;
 		padding: 12px 18px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
+		border-radius: var(--r-card);
+		background: var(--dialog-bg);
 		width: min(100%, 340px);
 	}
 	.ring-box {
@@ -941,11 +886,11 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		color: var(--fg-muted);
 	}
 	.ring-mid strong {
-		font-size: 13.5px;
+		font-size: var(--text-md);
 		color: var(--fg);
 	}
 	.ring-leg {
@@ -958,7 +903,7 @@
 		display: flex;
 		align-items: center;
 		gap: 7px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.ring-leg i {
 		width: 8px;
@@ -981,22 +926,21 @@
 		flex-direction: column;
 		gap: 8px;
 		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
+		border-radius: var(--r-card);
+		background: var(--dialog-bg);
 	}
 	.rule-row,
 	.app-row {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.rule-idx {
 		width: 16px;
 		text-align: center;
 		color: var(--fg-muted);
-		font-size: 11px;
+		font-size: var(--text-xs);
 	}
 	.grow {
 		flex: 1;
@@ -1015,11 +959,11 @@
 	.cap-top {
 		display: flex;
 		justify-content: space-between;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.cap-warn {
-		color: var(--warn);
+		color: var(--warn-text);
 		font-weight: 600;
 	}
 
@@ -1038,24 +982,22 @@
 		align-items: center;
 		gap: 4px;
 		padding: 12px 10px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.s-label {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.hotkey-tip {
 		margin: 4px 0 0;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	kbd {
 		padding: 1px 6px;
-		border-radius: 5px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		border-radius: var(--r-row);
+		background: var(--inset);
 		font: inherit;
 		color: var(--fg);
 	}

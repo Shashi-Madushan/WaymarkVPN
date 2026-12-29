@@ -23,7 +23,7 @@
 			</button>
 		{/each}
 		{#if active && hovered !== null}
-			<div class="tip tabular" style:left="{((hovered + 0.5) / days.length) * 100}%" class:flip={hovered > days.length * 0.7}>
+			<div class="tip menu-surface tabular" style:left="{((hovered + 0.5) / days.length) * 100}%" class:flip={hovered > days.length * 0.7}>
 				<strong>{label(active.date)}</strong>
 				<span>{active.dns.toLocaleString()} lookups</span>
 				<span>{active.connection.toLocaleString()} connections</span>
@@ -63,7 +63,7 @@
 		background: var(--accent);
 	}
 	.conn {
-		background: #7c6cff;
+		background: var(--alt);
 	}
 	.plot {
 		position: relative;
@@ -77,6 +77,7 @@
 		position: relative;
 		display: flex;
 		flex: 1;
+		min-width: 0;
 		flex-direction: column-reverse;
 		justify-content: flex-start;
 		height: 100%;
@@ -100,9 +101,7 @@
 		display: grid;
 		gap: 1px;
 		padding: 6px 9px;
-		border: 1px solid var(--hairline);
-		border-radius: var(--radius-sm);
-		background: var(--surface-strong);
+		border-radius: var(--r-inner);
 		font-size: var(--text-xs);
 		pointer-events: none;
 		transform: translateX(-50%);
@@ -120,6 +119,7 @@
 	}
 	.axis span {
 		flex: 1;
+		min-width: 0;
 		overflow: visible;
 		white-space: nowrap;
 	}

@@ -69,12 +69,12 @@
 	}
 	.path span {
 		padding: 2px 9px;
-		border-radius: 99px;
-		background: var(--surface-strong);
+		border-radius: var(--r-tag);
+		background: var(--control);
 	}
 	.path .hl {
 		background: color-mix(in srgb, #f6821f 20%, transparent);
-		color: #d96a0b;
+		color: var(--warn-text);
 	}
 	.note {
 		margin: 0;

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export const DONUT_COLORS = ['#0a84ff', '#28b463', '#7c6cff', '#f29d0e', '#e5527a', '#8e95a8'];
+	export const DONUT_COLORS = ['var(--down)', 'var(--ok)', 'var(--alt)', 'var(--warn)', 'var(--pink)', 'var(--up)'];
 	export type DonutSlice = { key: string; label: string; bytes: number; flag?: string | null; other?: boolean };
 </script>
 
@@ -136,13 +136,12 @@
 		pointer-events: none;
 	}
 	.middle strong {
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: -0.02em;
+		font-size: var(--text-2xl);
+		font-weight: 600;
 		line-height: 1.15;
 	}
 	.middle span {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		margin-top: 2px;
 	}
@@ -161,19 +160,19 @@
 		gap: 8px;
 		padding: 5px 8px;
 		border: 0;
-		border-radius: 8px;
+		border-radius: var(--r-row);
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 		text-align: left;
 		transition: opacity 0.15s, background 0.14s;
 	}
-	.row:not(:disabled):hover {
-		background: var(--hairline);
+	.row:disabled:not(.dim) {
+		opacity: 1;
 	}
-	.row:disabled {
-		cursor: default;
+	.row:not(:disabled):hover {
+		background: var(--control);
 	}
 	i {
 		width: 8px;
@@ -191,7 +190,7 @@
 	.bytes,
 	.pct {
 		flex: none;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.pct {

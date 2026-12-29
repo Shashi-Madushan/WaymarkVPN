@@ -45,9 +45,12 @@
 <style>
 	.log {
 		margin: 0;
+		padding: 10px 12px;
+		border-radius: var(--r-inner);
+		background: var(--surface);
 		max-height: 50vh;
 		overflow: auto;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -56,6 +59,6 @@
 	.none {
 		margin: 0;
 		color: var(--fg-muted);
-		font-size: 13px;
+		font-size: var(--text-md);
 	}
 </style>

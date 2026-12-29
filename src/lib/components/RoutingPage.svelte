@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { platform } from '$lib/platform.svelte';
+	import Segmented from './Segmented.svelte';
 	import Select from './Select.svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 	import AppPicker, { appLabel } from './AppPicker.svelte';
@@ -78,9 +79,9 @@
 		{ id: 'ads', title: 'Block ads', text: 'Stops common advertising and tracking addresses.' }
 	];
 	const tabs = $derived([
-		{ id: 'rules' as Tab, label: 'Your rules', count: draft?.rules.length ?? 0 },
-		{ id: 'lists' as Tab, label: 'Ready-made lists', count: draft?.ruleSets.length ?? 0 },
-		{ id: 'test' as Tab, label: 'Try a website', count: null }
+		{ value: 'rules' as Tab, label: 'Your rules', count: draft?.rules.length ?? 0 },
+		{ value: 'lists' as Tab, label: 'Ready-made lists', count: draft?.ruleSets.length ?? 0 },
+		{ value: 'test' as Tab, label: 'Try a website' }
 	]);
 
 	const kindInfo = $derived(kinds.find((k) => k.value === kind) ?? kinds[0]);
@@ -208,7 +209,7 @@
 	<div class="page">
 		<section class="block">
 			<header class="head">
-				<h3>How should traffic be handled?</h3>
+				<h2 class="caption">How should traffic be handled?</h2>
 				<p>Pick one. You can change it any time.</p>
 			</header>
 			<div class="modes" role="radiogroup" aria-label="Routing mode">
@@ -224,40 +225,32 @@
 
 		{#if draft.mode === 'rule'}
 			<section class="block">
-				<div class="row-card">
+				<div class="row-card card">
 					<div class="grow">
 						<h4>Everything else</h4>
 						<p>What happens to traffic that none of your rules or lists match.</p>
 					</div>
-					<div class="pill-choice" role="radiogroup" aria-label="Unmatched traffic">
-						{#each [{ v: 'proxy', l: 'Use the VPN' }, { v: 'direct', l: 'Go direct' }] as o (o.v)}
-							<button type="button" role="radio" aria-checked={draft.finalAction === o.v} class:active={draft.finalAction === o.v} onclick={() => draft && (draft.finalAction = o.v as RouteAction)}>{o.l}</button>
-						{/each}
-					</div>
+					<Segmented options={[{ value: 'proxy', label: 'Use the VPN' }, { value: 'direct', label: 'Go direct' }]} value={draft.finalAction} label="Unmatched traffic" onchange={(v) => draft && (draft.finalAction = v as RouteAction)} />
 				</div>
 			</section>
 
 			<section class="block">
-				<div class="tabs" role="tablist" aria-label="Routing rules">
-					{#each tabs as t (t.id)}
-						<button type="button" role="tab" aria-selected={tab === t.id} class:active={tab === t.id} onclick={() => (tab = t.id)}>
-							{t.label}{#if t.count}<span class="count">{t.count}</span>{/if}
-						</button>
-					{/each}
+				<div class="tabs">
+					<Segmented options={tabs} value={tab} label="Routing rules" onchange={(v) => (tab = v)} />
 				</div>
 
 				{#if tab === 'rules'}
-					<div class="panel" role="tabpanel">
+					<div class="panel">
 						<p class="lead">Rules are checked from top to bottom. The first one that matches decides.</p>
 						{#if onnavigate}
 							<p class="lead">
 								Choices for whole apps and their data limits are on the
-								<button type="button" class="link" onclick={() => onnavigate('apps')}>Apps</button> page.
+								<button type="button" class="linkbtn" onclick={() => onnavigate('apps')}>Apps</button> page.
 							</p>
 						{/if}
 
 						{#if draft.rules.length === 0}
-							<div class="starter">
+							<div class="starter card">
 								<h4>Start with a ready-made set</h4>
 								<div class="presets">
 									{#each presets as p (p.id)}
@@ -290,7 +283,7 @@
 							</div>
 						{/if}
 
-						<form class="adder" onsubmit={(e) => (e.preventDefault(), addRule())}>
+						<form class="adder card" onsubmit={(e) => (e.preventDefault(), addRule())}>
 							<h4>Add a rule</h4>
 							<div class="fields">
 								<label class="field">
@@ -318,7 +311,7 @@
 							<div class="more">
 								<span>More ready-made sets:</span>
 								{#each presets as p (p.id)}
-									<button type="button" class="chip" disabled={presetAdded(p.id)} onclick={() => applyPreset(p.id)} title={p.text}>{presetAdded(p.id) ? '✓ ' : '+ '}{p.title}</button>
+									<button type="button" class="btn small" disabled={presetAdded(p.id)} onclick={() => applyPreset(p.id)} title={p.text}>{presetAdded(p.id) ? '✓ ' : '+ '}{p.title}</button>
 								{/each}
 							</div>
 						{/if}
@@ -327,7 +320,7 @@
 						{/if}
 					</div>
 				{:else if tab === 'lists'}
-					<div class="panel" role="tabpanel">
+					<div class="panel">
 						<p class="lead">Lists are kept up to date for you: whole countries, ad networks, and popular services. Turn on what you need and choose what to do with it.</p>
 
 						{#if draft.ruleSets.length > 0}
@@ -338,7 +331,7 @@
 									<div class="item rule" class:off={!set.enabled}>
 										<input type="checkbox" bind:checked={set.enabled} aria-label="Turn this list on or off" />
 										<span class="grow what">
-											<span class="val">{info.title}<span class="tag">{set.kind === 'geoip' ? 'Country' : 'Websites'}</span></span>
+											<span class="val">{info.title}<span class="tag kind">{set.kind === 'geoip' ? 'Country' : 'Websites'}</span></span>
 											<small>{info.hint}</small>
 										</span>
 										{#if set.enabled}<span class="status {st.tone}">{st.text}</span>{/if}
@@ -349,15 +342,17 @@
 							</div>
 						{/if}
 
-						<form class="adder" onsubmit={(e) => (e.preventDefault(), addList())}>
+						<form class="adder card" onsubmit={(e) => (e.preventDefault(), addList())}>
 							<h4>Add a list</h4>
 							<div class="fields">
 								<div class="field">
 									<span class="field-label">Type</span>
-									<div class="pill-choice" role="radiogroup" aria-label="List type">
-										<button type="button" role="radio" aria-checked={listGroup === 'country'} class:active={listGroup === 'country'} onclick={() => ((listGroup = 'country'), (listPick = ''))}>Countries</button>
-										<button type="button" role="radio" aria-checked={listGroup === 'category'} class:active={listGroup === 'category'} onclick={() => ((listGroup = 'category'), (listPick = ''))}>Websites &amp; services</button>
-									</div>
+									<Segmented
+										options={[{ value: 'country', label: 'Countries' }, { value: 'category', label: 'Websites & services' }]}
+										value={listGroup}
+										label="List type"
+										onchange={(v) => ((listGroup = v), (listPick = ''))}
+									/>
 								</div>
 								<label class="field grow">
 									<span class="field-label">{listGroup === 'country' ? 'Country' : 'Service or category'}</span>
@@ -393,12 +388,12 @@
 						<RuleSources {draft} {dirty} />
 					</div>
 				{:else}
-					<div class="panel" role="tabpanel">
+					<div class="panel">
 						<p class="lead">Type a website to see what your rules would do with it.</p>
-						<input class="input big" bind:value={probe} placeholder="example.com" aria-label="Website to test" spellcheck="false" />
+						<input class="input" bind:value={probe} placeholder="example.com" aria-label="Website to test" spellcheck="false" />
 						{#if verdict}
-							<div class="result {verdict.tone}">
-								<strong>{verdict.text}</strong>
+							<div class="result">
+								<strong class="state {{ proxy: 'ok', direct: 'info', block: 'bad' }[verdict.tone]}">{verdict.text}</strong>
 								<small>{verdict.why}</small>
 							</div>
 						{/if}
@@ -409,7 +404,7 @@
 
 		<section class="block">
 			<header class="head">
-				<h3>Network</h3>
+				<h2 class="caption">Network</h2>
 				<p>Applies in every mode.</p>
 			</header>
 			<div class="group">
@@ -452,25 +447,21 @@
 		align-content: start;
 		container-type: inline-size;
 	}
-	h3,
+	h2,
 	h4,
 	p {
 		margin: 0;
 	}
-	h3 {
-		font-size: 15px;
-		font-weight: 650;
-	}
 	h4 {
-		font-size: 13px;
-		font-weight: 650;
+		font-size: var(--text-md);
+		font-weight: 600;
 	}
 	p,
 	.lead,
 	.help,
 	small {
 		color: var(--fg-muted);
-		font-size: 12px;
+		font-size: var(--text-xs);
 	}
 	.block {
 		display: grid;
@@ -478,8 +469,8 @@
 	}
 	.head {
 		display: grid;
-		gap: 2px;
-		padding: 0 2px;
+		gap: 1px;
+		padding: 0 4px;
 	}
 
 	.modes {
@@ -489,38 +480,36 @@
 	}
 	.mode {
 		display: grid;
-		gap: 4px;
+		gap: 3px;
+		align-content: start;
 		justify-items: start;
 		text-align: left;
 		padding: 14px;
-		border: 1px solid var(--hairline);
-		border-radius: 12px;
+		border: 1px solid var(--card-line);
+		border-radius: var(--r-card);
 		background: var(--surface);
-		transition: border-color 0.15s, background 0.15s;
+		transition: background 0.15s;
 	}
 	.mode:hover {
-		border-color: color-mix(in srgb, var(--accent) 50%, var(--hairline));
+		background: var(--control);
 	}
 	.mode.active {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+		background: color-mix(in srgb, var(--accent) 13%, transparent);
+		box-shadow: inset 0 0 0 2px var(--accent);
 	}
 	.mode-icon {
 		display: grid;
 		place-items: center;
-		width: 32px;
-		height: 32px;
-		border-radius: 9px;
-		background: var(--hairline);
+		width: 30px;
+		height: 30px;
+		border-radius: var(--r-row);
+		background: var(--control);
 		color: var(--fg-muted);
-		margin-bottom: 4px;
+		margin-bottom: 5px;
 	}
 	.mode.active .mode-icon {
-		background: var(--accent);
+		background: var(--accent-fill);
 		color: #fff;
-	}
-	.mode strong {
-		font-size: 13px;
 	}
 
 	.row-card {
@@ -528,78 +517,18 @@
 		align-items: center;
 		gap: 12px;
 		flex-wrap: wrap;
-		padding: 12px 14px;
-		border: 1px solid var(--hairline);
-		border-radius: 12px;
-		background: var(--surface);
+		padding: 10px 14px;
 	}
 	.grow {
 		flex: 1;
 		min-width: 0;
 	}
 
-	.pill-choice {
-		display: inline-flex;
-		gap: 2px;
-		padding: 2px;
-		border-radius: 9px;
-		background: var(--hairline);
-	}
-	.pill-choice button {
-		border: 0;
-		background: none;
-		padding: 5px 12px;
-		border-radius: 7px;
-		font-size: 12px;
-		color: var(--fg-muted);
-		white-space: nowrap;
-	}
-	.pill-choice button.active {
-		background: var(--surface-strong);
-		color: var(--fg);
-		font-weight: 600;
-		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
-	}
-
 	.tabs {
 		display: flex;
-		gap: 4px;
-		border-bottom: 1px solid var(--hairline);
-	}
-	.tabs button {
-		position: relative;
-		border: 0;
-		background: none;
-		padding: 8px 12px;
-		font-size: 13px;
-		color: var(--fg-muted);
-		display: inline-flex;
-		gap: 6px;
-		align-items: center;
-	}
-	.tabs button.active {
-		color: var(--fg);
-		font-weight: 600;
-	}
-	.tabs button.active::after {
-		content: '';
-		position: absolute;
-		left: 8px;
-		right: 8px;
-		bottom: -1px;
-		height: 2px;
-		border-radius: 2px;
-		background: var(--accent);
-	}
-	.count {
-		min-width: 18px;
-		padding: 0 6px;
-		border-radius: 9px;
-		background: var(--hairline);
-		font-size: 11px;
-		line-height: 18px;
-		text-align: center;
-		color: var(--fg-muted);
+		justify-content: center;
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
 	.panel {
 		display: grid;
@@ -614,7 +543,7 @@
 	.order {
 		width: 18px;
 		flex: none;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		text-align: center;
 	}
@@ -626,17 +555,11 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-weight: 550;
+		font-weight: 500;
 		user-select: text;
 	}
-	.tag {
+	.kind {
 		margin-left: 8px;
-		padding: 1px 7px;
-		border-radius: 8px;
-		background: var(--hairline);
-		font-size: 10.5px;
-		font-weight: 500;
-		color: var(--fg-muted);
 	}
 	.act {
 		width: 128px;
@@ -645,7 +568,7 @@
 	.status {
 		width: 112px;
 		flex: none;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		white-space: nowrap;
 		display: inline-flex;
 		align-items: center;
@@ -665,7 +588,7 @@
 		background: var(--ok);
 	}
 	.status.warn {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.status.warn::before {
 		background: var(--warn);
@@ -682,28 +605,11 @@
 	.rule:focus-within .tools {
 		opacity: 1;
 	}
-	.icon-btn {
-		min-width: 26px;
-		min-height: 26px;
-		border: 0;
-		background: none;
-		border-radius: 6px;
-		color: var(--fg-muted);
-	}
-	.icon-btn:hover:not(:disabled) {
-		background: var(--hairline);
-		color: var(--fg);
-	}
-	.icon-btn.del:hover {
-		color: var(--danger);
-	}
 
 	.starter {
 		display: grid;
 		gap: 10px;
 		padding: 14px;
-		border: 1px dashed var(--hairline);
-		border-radius: 12px;
 	}
 	.presets {
 		display: grid;
@@ -712,16 +618,12 @@
 	}
 	.preset {
 		display: grid;
-		gap: 4px;
+		gap: 3px;
 		align-content: start;
 		justify-items: start;
 		padding: 12px;
-		border-radius: 10px;
-		background: var(--surface);
-		border: 1px solid var(--hairline);
-	}
-	.preset strong {
-		font-size: 13px;
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.preset .btn {
 		margin-top: 6px;
@@ -731,30 +633,14 @@
 		flex-wrap: wrap;
 		gap: 8px;
 		align-items: center;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
-	}
-	.chip {
-		border: 1px solid var(--hairline);
-		background: var(--surface);
-		border-radius: 14px;
-		padding: 3px 10px;
-		font-size: 12px;
-	}
-	.chip:hover:not(:disabled) {
-		border-color: var(--accent);
-	}
-	.chip:disabled {
-		opacity: 0.6;
 	}
 
 	.adder {
 		display: grid;
 		gap: 10px;
 		padding: 14px;
-		border: 1px solid var(--hairline);
-		border-radius: 12px;
-		background: color-mix(in srgb, var(--hairline) 25%, transparent);
 	}
 	.fields {
 		display: flex;
@@ -774,64 +660,24 @@
 		flex: 1;
 		min-width: 160px;
 	}
-	.field-label {
-		font-size: 11.5px;
-		font-weight: 600;
-		color: var(--fg);
-	}
 	.note {
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 
-	.big {
-		min-height: 36px;
-		font-size: 14px;
-	}
 	.result {
 		display: grid;
-		gap: 3px;
+		gap: 2px;
 		padding: 12px 14px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		border-left-width: 4px;
+		border-radius: var(--r-card);
+		background: var(--surface);
 	}
 	.result strong {
-		font-size: 14px;
-	}
-	.result.proxy {
-		border-left-color: var(--ok);
-	}
-	.result.direct {
-		border-left-color: var(--accent);
-	}
-	.result.block {
-		border-left-color: var(--danger);
+		font-size: var(--text-lg);
 	}
 
-	.link {
-		border: 0;
-		background: none;
-		padding: 0;
-		color: var(--accent);
+	.lead .linkbtn {
 		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.savebar {
-		position: sticky;
-		bottom: 0;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 10px 14px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
-	}
-	.savebar span {
-		flex: 1;
 	}
 	@container (max-width: 620px) {
 		.modes,

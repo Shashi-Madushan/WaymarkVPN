@@ -48,19 +48,19 @@
 		margin: 0 0 10px;
 		line-height: 1.5;
 		color: var(--fg-muted);
-		font-size: 13px;
+		font-size: var(--text-md);
 	}
 	.meta {
 		margin: 0 0 10px;
-		font-size: 13px;
+		font-size: var(--text-md);
 		font-weight: 600;
 	}
 	.bad {
-		color: var(--danger);
+		color: var(--danger-text);
 		font-weight: 400;
 	}
 	.note {
 		margin: 0;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 </style>

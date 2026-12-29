@@ -1,6 +1,8 @@
 mod allowlist;
 mod app_config;
 mod applog;
+#[cfg(target_os = "macos")]
+mod app_menu;
 mod app_update;
 mod appnap;
 #[cfg_attr(windows, path = "apps_windows.rs")]
@@ -126,6 +128,8 @@ pub fn run() {
             warn_if_data_was_recovered(app.handle());
             logs::spawn_tailer(app.handle().clone());
             tray::setup(app.handle())?;
+            #[cfg(target_os = "macos")]
+            app_menu::setup(app.handle())?;
             sysproxy::restore_at_launch(&app.state::<AppState>().paths);
             auto_connect(app.handle());
             core::commands::spawn_background_check(app.handle().clone());

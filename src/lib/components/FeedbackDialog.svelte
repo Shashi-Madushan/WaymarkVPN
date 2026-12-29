@@ -110,8 +110,7 @@
 		display: flex;
 		gap: 10px;
 		align-items: flex-start;
-		font-size: 13px;
-		cursor: pointer;
+		font-size: var(--text-md);
 	}
 	.check input {
 		margin-top: 2px;
@@ -120,7 +119,7 @@
 		display: block;
 		margin-top: 2px;
 		color: var(--fg-muted);
-		font-size: 12px;
+		font-size: var(--text-sm);
 		line-height: 1.45;
 	}
 	.toggle {
@@ -131,9 +130,9 @@
 		padding: 10px;
 		max-height: 200px;
 		overflow: auto;
-		border-radius: 8px;
-		background: var(--hairline);
-		font-size: 11px;
+		border-radius: var(--r-row);
+		background: var(--control);
+		font-size: var(--text-xs);
 		line-height: 1.45;
 		white-space: pre-wrap;
 		word-break: break-word;
@@ -141,19 +140,19 @@
 	}
 	.hint {
 		margin: 0;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	.error {
 		margin: 0;
-		font-size: 12px;
-		color: var(--danger);
+		font-size: var(--text-sm);
+		color: var(--danger-text);
 	}
 	.done {
 		display: grid;
 		gap: 6px;
 		padding: 18px 4px;
-		font-size: 13px;
+		font-size: var(--text-md);
 		line-height: 1.5;
 	}
 	.done span {

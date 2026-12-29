@@ -15,14 +15,14 @@
 	.bar {
 		display: block;
 		min-width: 60px;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--fg) 16%, transparent);
+		border-radius: var(--r-tag);
+		background: var(--control-hover);
 		overflow: hidden;
 	}
 	i {
 		display: block;
 		height: 100%;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		background: var(--accent);
 		transition: width 0.4s ease;
 	}

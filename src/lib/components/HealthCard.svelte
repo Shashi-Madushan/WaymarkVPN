@@ -42,7 +42,7 @@
 	.health {
 		display: grid;
 		gap: 8px;
-		padding: 12px 16px;
+		padding: 12px 14px;
 	}
 	.chips {
 		display: flex;
@@ -54,21 +54,21 @@
 		align-items: center;
 		gap: 6px;
 		padding: 3px 10px;
-		border-radius: 999px;
-		font-size: 12px;
+		border-radius: var(--r-tag);
+		font-size: var(--text-sm);
 		background: color-mix(in srgb, var(--ok) 14%, transparent);
 		color: var(--ok-text);
 	}
 	.chip.bad {
 		background: color-mix(in srgb, var(--danger) 14%, transparent);
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.chip.pending {
 		background: color-mix(in srgb, var(--warn) 14%, transparent);
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.chip small {
-		font-size: 11px;
+		font-size: var(--text-xs);
 	}
 	i {
 		width: 7px;

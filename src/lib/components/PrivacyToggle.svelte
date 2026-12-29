@@ -27,12 +27,12 @@
 		height: 22px;
 		padding: 0;
 		border: 1px solid transparent;
-		border-radius: 6px;
+		border-radius: var(--r-control);
 		background: transparent;
 		color: var(--fg-muted);
 	}
 	.eye:hover {
-		background: var(--hairline);
+		background: var(--control);
 		color: var(--fg);
 	}
 </style>

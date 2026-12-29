@@ -173,7 +173,7 @@
 	const upCurve = $derived(buildCurve(app.history, (s) => s.up, chartPeak));
 
 	// ---- Real Per-App Donut Ring ----
-	const RING_COLORS = ['#0a84ff', '#28b463', '#7c6cff', '#f29d0e', '#8e95a8'];
+	const RING_COLORS = ['var(--down)', 'var(--ok)', 'var(--alt)', 'var(--warn)', 'var(--up)'];
 	const RING_R = 46;
 	const RING_C = 2 * Math.PI * RING_R;
 
@@ -211,7 +211,7 @@
 			const slice: RingSlice = {
 				label: r.label,
 				bytes: r.bytes,
-				color: RING_COLORS[i % RING_COLORS.length],
+				color: r.label === 'Other' ? 'var(--fg-muted)' : RING_COLORS[i % RING_COLORS.length],
 				dash: segLen,
 				offset: -cursor
 			};
@@ -272,74 +272,74 @@
 
 <div class="home">
 	{#each caps.pending as c (c.path)}
-		<div class="banner card danger" role="status">
-			<div class="banner-text grow">
+		<div class="banner danger" role="status">
+			<div class="banner-text">
 				<strong>{c.name} reached its {formatBytes(c.limitBytes)} {periodWord(c.period)} data cap</strong>
 				<small>Blocking stops it using the network until the {c.period} ends. The VPN reconnects once.</small>
 			</div>
-			<button class="primary" onclick={() => caps.block(c.path)}>Block now</button>
-			<button onclick={() => caps.notNow(c.path)}>Not now</button>
+			<button class="btn primary" onclick={() => caps.block(c.path)}>Block now</button>
+			<button class="btn" onclick={() => caps.notNow(c.path)}>Not now</button>
 		</div>
 	{/each}
 	{#if app.status.systemProxy?.state === 'failed'}
-		<div class="banner card danger" role="status">
-			<div class="banner-text grow">
+		<div class="banner danger" role="status">
+			<div class="banner-text">
 				<strong>{app.status.systemProxy.action === 'set' ? 'Could not set the system proxy' : 'Your proxy settings may still point at Waymark'}</strong>
 				<small>{app.status.systemProxy.reason}</small>
 			</div>
-			<button class="primary" disabled={repairing} onclick={repairSystemProxy}>{repairing ? 'Repairing…' : 'Repair'}</button>
+			<button class="btn primary" disabled={repairing} onclick={repairSystemProxy}>{repairing ? 'Repairing…' : 'Repair'}</button>
 		</div>
 	{/if}
 	{#if core.downloading}
-		<div class="banner card info" role="status">
-			<div class="banner-text grow">
+		<div class="banner" role="status">
+			<div class="banner-text">
 				<strong>Downloading the {core.coreName} engine…</strong>
 				<small>{core.progress ? STAGES[core.progress.stage] : 'Starting'}{core.percent !== null ? ` ${core.percent.toFixed(0)}%` : ''}. You can keep using the app.</small>
 				<div class="bar-track"><div class="bar-fill" class:indeterminate={core.percent === null} style:width={core.percent === null ? '100%' : `${core.percent}%`}></div></div>
 			</div>
-			<button onclick={() => core.cancel()}>Cancel</button>
+			<button class="btn" onclick={() => core.cancel()}>Cancel</button>
 		</div>
 	{:else if core.missing}
-		<div class="banner card danger">
+		<div class="banner danger">
 			<div class="banner-text">
 				<strong>{core.failure ? 'Engine download failed' : 'The VPN engine is not installed'}</strong>
 				<small>{core.failure ?? `Download ${core.coreName} once and connections can start. It is verified before it is used.`}</small>
 			</div>
-			<button class="primary" onclick={() => (core.promptInstall = true)}>{core.failure ? 'Try again' : 'Download engine'}</button>
+			<button class="btn primary" onclick={() => (core.promptInstall = true)}>{core.failure ? 'Try again' : 'Download engine'}</button>
 		</div>
 	{:else if core.updateAvailable && core.latestVersion}
-		<div class="banner card info">
+		<div class="banner">
 			<div class="banner-text">
 				<strong>Engine update available: {core.latestVersion}</strong>
 				<small>{core.status?.settings.pendingVersion ? `${core.status.settings.pendingVersion} is ready and applies on the next connect.` : 'Downloads in the background and is verified before it is used.'}</small>
 			</div>
-			<button onclick={() => core.installBackground(core.latestVersion)}>Update</button>
+			<button class="btn" onclick={() => core.installBackground(core.latestVersion)}>Update</button>
 		</div>
 	{/if}
 
 	{#if appUpdate.restartPending}
-		<div class="banner card info" role="status">
+		<div class="banner" role="status">
 			<div class="banner-text">
 				<strong>{app.info.name} {appUpdate.restartPending} is installed</strong>
 				<small>Restart to start using it.{app.locked ? ' This will disconnect the VPN.' : ''}</small>
 			</div>
-			<button class="primary" onclick={() => appUpdate.restart()}>Restart</button>
+			<button class="btn primary" onclick={() => appUpdate.restart()}>Restart</button>
 		</div>
 	{:else if appUpdate.installing}
-		<div class="banner card info" role="status">
+		<div class="banner" role="status">
 			<div class="banner-text">
 				<strong>Downloading the {app.info.name} update…</strong>
 				<small>It installs when the download finishes. See the downloads menu for progress.</small>
 			</div>
-			<button onclick={() => downloads.items.find((i) => i.id === 'app')?.cancel?.()}>Cancel</button>
+			<button class="btn" onclick={() => downloads.items.find((i) => i.id === 'app')?.cancel?.()}>Cancel</button>
 		</div>
 	{:else if appUpdate.available}
-		<div class="banner card info">
+		<div class="banner">
 			<div class="banner-text">
 				<strong>{app.info.name} {appUpdate.available.version} is available</strong>
 				<small>{appUpdate.failure ?? 'Verified before it is installed. You choose when to restart.'}</small>
 			</div>
-			<button onclick={() => appUpdate.install()}>{appUpdate.failure ? 'Try again' : 'Update'}</button>
+			<button class="btn" onclick={() => appUpdate.install()}>{appUpdate.failure ? 'Try again' : 'Update'}</button>
 		</div>
 	{/if}
 
@@ -405,7 +405,7 @@
 
 				<div class="hero-actions">
 					{#if app.profiles.length}
-						<button type="button" class="primary-btn" class:stop={app.connected || app.busy} disabled={app.disconnecting} onclick={() => app.toggle()}>
+						<button type="button" class="btn large" class:primary={!app.connected && !app.busy} class:danger={app.connected || app.busy} disabled={app.disconnecting} onclick={() => app.toggle()}>
 							{app.disconnecting ? 'Disconnecting…' : app.busy ? 'Cancel' : app.connected ? 'Disconnect' : 'Connect'}
 						</button>
 					{:else}
@@ -428,7 +428,7 @@
 					<div class="server-addr">Picks the lowest-latency server automatically</div>
 				{/if}
 			{:else}
-				<button type="button" class="add-server-btn" onclick={() => onnavigate('profiles')}>Add a server</button>
+				<button type="button" class="btn large" onclick={() => onnavigate('profiles')}>Add a server</button>
 			{/if}
 		</div>
 	</section>
@@ -490,7 +490,7 @@
 									cx="58"
 									cy="58"
 									r={RING_R}
-									stroke={slice.color}
+									style:stroke={slice.color}
 									stroke-dasharray="{slice.dash} {RING_C}"
 									stroke-dashoffset={slice.offset}
 									transform="rotate(-90 58 58)"
@@ -552,35 +552,25 @@
 	.home-toolbar {
 		display: inline-flex;
 		align-items: center;
-		flex-wrap: nowrap;
-		gap: 12px;
+		flex-wrap: wrap;
+		gap: 6px 14px;
 	}
-	.mode-seg :global(.segmented button) {
-		padding: 4px 10px;
-		font-size: 12px;
+	/* In a narrow window the pieces wrap with the rest of the toolbar. */
+	@media (max-width: 759px) {
+		.home-toolbar {
+			display: contents;
+		}
 	}
 	.quick-toggle {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
-		cursor: pointer;
 		white-space: nowrap;
 	}
 	.quick-toggle:hover {
 		color: var(--fg);
-	}
-	.quick-toggle input[type='checkbox'] {
-		width: 30px;
-		height: 17px;
-	}
-	.quick-toggle input[type='checkbox']::after {
-		width: 13px;
-		height: 13px;
-	}
-	.quick-toggle input[type='checkbox']:checked::after {
-		transform: translateX(13px);
 	}
 
 	/* ---- Layout ---- */
@@ -591,41 +581,11 @@
 		gap: 14px;
 	}
 
-	/* ---- Alert / Update Banners ---- */
-	.banner {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 10px 14px;
-		border-radius: var(--radius);
-	}
-	.banner.danger {
-		border-color: var(--danger);
-		background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-	}
-	.banner.info {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-	}
-	.banner-text {
-		display: grid;
-		gap: 2px;
-	}
-	.banner-text.grow {
-		flex: 1;
-	}
-	.banner-text strong {
-		font-size: 13px;
-	}
-	.banner-text small {
-		color: var(--fg-muted);
-		font-size: 11px;
-	}
+	/* ---- Progress inside a banner ---- */
 	.bar-track {
 		height: 4px;
 		border-radius: 2px;
-		background: var(--hairline);
+		background: var(--control);
 		overflow: hidden;
 		margin-top: 4px;
 	}
@@ -642,41 +602,28 @@
 			opacity: 0.35;
 		}
 	}
-	.banner button {
-		border: 1px solid var(--hairline);
-		border-radius: 8px;
-		padding: 5px 12px;
-		background: var(--surface-strong);
-		font-weight: 600;
-	}
-	.banner button.primary {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: white;
-	}
 
 	/* ---- Hero Connection Card ---- */
 	.hero {
+		/* Controls here sit on the map, so they are solid. */
+		--card: color-mix(in srgb, var(--fg) 6%, var(--bg));
+		--control: color-mix(in srgb, var(--fg) 11%, var(--card));
+		--control-hover: color-mix(in srgb, var(--fg) 16%, var(--card));
+		--control-press: color-mix(in srgb, var(--fg) 21%, var(--card));
 		position: relative;
 		overflow: hidden;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 24px;
-		min-height: 184px;
-		padding: 28px 26px;
-		background: var(--surface-strong);
-		transition: background-color 0.25s ease, border-color 0.25s ease;
-	}
-	.hero.connected {
-		background: var(--surface-strong);
-		border-color: var(--hairline);
+		min-height: 188px;
+		padding: 26px 24px;
 	}
 	.hero.down {
-		background: var(--surface-strong);
-		border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline));
+		background: color-mix(in srgb, var(--danger) 8%, transparent);
 	}
 	.hero-map {
+		transform: translateX(6%);
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -686,7 +633,7 @@
 		z-index: 0;
 	}
 	.hero-map .map-dots {
-		opacity: 0.44;
+		opacity: 0.3;
 	}
 	.hero-map .map-arc {
 		stroke: var(--accent);
@@ -740,9 +687,8 @@
 	}
 	.headline {
 		margin: 0;
-		font-size: 21px;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		font-size: var(--text-2xl);
+		font-weight: 600;
 		line-height: 1.15;
 		color: var(--fg);
 	}
@@ -750,65 +696,47 @@
 		color: var(--ok-text);
 	}
 	.headline.down {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.headline.connecting {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.elapsed {
-		font-size: 12.5px;
+		font-size: var(--text-md);
 		font-weight: 500;
 		color: var(--fg-muted);
+	}
+	.hero-actions {
+		margin-top: 6px;
 	}
 	.meta-row {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 7px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		min-height: 22px;
 	}
 	.muted {
 		color: var(--fg-muted);
 	}
 	.ip-btn {
-		border: 1px solid var(--hairline);
-		background: var(--surface);
-		padding: 2px 8px;
-		border-radius: 6px;
-		font-size: 11.5px;
+		border: 0;
+		background: var(--control);
+		padding: 2px 9px;
+		border-radius: var(--r-control);
+		font-size: var(--text-xs);
 		color: var(--fg);
 	}
 	.ip-btn:hover {
-		border-color: var(--accent);
+		background: var(--control-hover);
 	}
 	.meta-tag {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
-		padding: 2px 7px;
-		border-radius: 6px;
-		background: var(--surface);
-		border: 1px solid var(--hairline);
-	}
-	.hero-actions {
-		margin-top: 2px;
-	}
-	.primary-btn {
-		min-height: 32px;
-		padding: 0 18px;
-		border: 0;
-		border-radius: 8px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 12.5px;
-		font-weight: 600;
-		transition: filter 0.15s;
-	}
-	.primary-btn:hover:not(:disabled) {
-		filter: brightness(1.06);
-	}
-	.primary-btn.stop {
-		background: var(--danger);
+		padding: 2px 9px;
+		border-radius: var(--r-tag);
+		background: var(--control);
 	}
 
 	.hero-right {
@@ -823,20 +751,12 @@
 		display: flex;
 		align-items: center;
 		gap: 5px;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		padding-left: 2px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.add-server-btn {
-		border: 1px dashed var(--hairline);
-		background: transparent;
-		border-radius: 9px;
-		padding: 9px 12px;
-		color: var(--accent);
-		font-weight: 600;
 	}
 
 	/* ---- Bottom 2-Column Bento Row (Taller & Balanced) ---- */
@@ -854,21 +774,20 @@
 		gap: 10px;
 	}
 	.card-title {
-		font-size: 13px;
+		font-size: var(--text-md);
 		font-weight: 600;
 		color: var(--fg);
 	}
 
 	/* Live Traffic Card */
 	.traffic-card {
-		padding: 18px 20px;
+		padding: 16px 18px;
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		background: var(--surface-strong);
 	}
 	.session-totals {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.speeds {
@@ -881,13 +800,12 @@
 		gap: 1px;
 	}
 	.speed-label {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.speed-val {
-		font-size: 22px;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		font-size: var(--text-2xl);
+		font-weight: 600;
 		line-height: 1.2;
 	}
 	.speed-val.down {
@@ -900,9 +818,6 @@
 		position: relative;
 		flex: 1;
 		min-height: 204px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
 		overflow: hidden;
 	}
 	.chart-svg {
@@ -946,18 +861,17 @@
 		inset: 0;
 		display: grid;
 		place-items: center;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 
 	/* Usage Ring & Health Card */
 	.summary-card {
-		padding: 18px 20px;
+		padding: 16px 18px;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
 		gap: 16px;
-		background: var(--surface-strong);
 	}
 	.usage-block {
 		display: flex;
@@ -1002,14 +916,13 @@
 		text-align: center;
 	}
 	.ring-val {
-		font-size: 16px;
-		font-weight: 700;
-		letter-spacing: -0.02em;
+		font-size: var(--text-xl);
+		font-weight: 600;
 		line-height: 1.15;
 		color: var(--fg);
 	}
 	.ring-sub {
-		font-size: 10.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		margin-top: 2px;
 	}
@@ -1024,7 +937,7 @@
 		display: flex;
 		align-items: center;
 		gap: 7px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.leg-dot {
 		width: 8px;
@@ -1041,12 +954,12 @@
 		min-width: 0;
 	}
 	.leg-bytes {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		flex: none;
 	}
 	.leg-empty {
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 
@@ -1069,7 +982,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 	.health-row .dot {
 		width: 7px;
@@ -1097,14 +1010,14 @@
 	}
 	.h-val {
 		margin-left: auto;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	.health-row.ok .h-val {
 		color: var(--ok-text);
 	}
 	.health-row.bad .h-val {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 
 	/* ---- Responsive ---- */

@@ -29,7 +29,7 @@
 			</button>
 		{/each}
 		{#if active && hovered !== null}
-			<div class="tip" style:left="{((hovered + 0.5) / points.length) * 100}%" class:flip={hovered > points.length * 0.7}>
+			<div class="tip menu-surface" style:left="{((hovered + 0.5) / points.length) * 100}%" class:flip={hovered > points.length * 0.7}>
 				<strong>{bucketLabel(active.start, bucket)}</strong>
 				<span class="tabular"><i class="dot down-dot"></i>{formatBytes(active.down)} down</span>
 				<span class="tabular"><i class="dot up-dot"></i>{formatBytes(active.up)} up</span>
@@ -53,7 +53,7 @@
 		position: absolute;
 		top: -4px;
 		left: 0;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.plot {
@@ -78,7 +78,6 @@
 		flex-direction: column-reverse;
 		justify-content: flex-start;
 		border-radius: 3px 3px 0 0;
-		cursor: pointer;
 	}
 	.col.hot {
 		background: color-mix(in srgb, var(--accent) 12%, transparent);
@@ -105,11 +104,8 @@
 		display: grid;
 		gap: 1px;
 		padding: 7px 10px;
-		border-radius: 8px;
-		background: var(--surface-strong);
-		border: 1px solid var(--hairline);
-		box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
-		font-size: 11px;
+		border-radius: var(--r-row);
+		font-size: var(--text-xs);
 		white-space: nowrap;
 		pointer-events: none;
 	}
@@ -140,7 +136,7 @@
 	.axis span {
 		position: absolute;
 		transform: translateX(-50%);
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		white-space: nowrap;
 	}

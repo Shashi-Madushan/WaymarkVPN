@@ -79,19 +79,19 @@
 <div class="panel" role="tabpanel">
 	<p class="lead">
 		Choices (VPN, Direct, Block) apply when you press Save changes; data caps apply at once. An app with no choice follows
-		{#if onnavigate}<button type="button" class="link" onclick={() => onnavigate('routing')}>the default set in Routing</button>{:else}the default set in Routing{/if}.
+		{#if onnavigate}<button type="button" class="linkbtn" onclick={() => onnavigate('routing')}>the default set in Routing</button>{:else}the default set in Routing{/if}.
 	</p>
 
 	{#if blocked.length}
 		<div class="blocked" aria-label="Blocked apps">
 			<strong>Blocked ({blocked.length})</strong>
 			{#each blocked as b (b.kind + b.value)}
-				<span class="chip">
+				<span class="blocked-app">
 					{labelOf(b.kind, b.value)}{b.origin === 'cap' ? ' · data cap' : ''}
 					{#if b.origin === 'manual'}
-						<button type="button" onclick={() => choose(b.kind, b.value, null)} aria-label="Unblock {labelOf(b.kind, b.value)}">Unblock</button>
+						<button type="button" class="btn small" onclick={() => choose(b.kind, b.value, null)} aria-label="Unblock {labelOf(b.kind, b.value)}">Unblock</button>
 					{:else}
-						<button type="button" onclick={() => caps.unblock(b.value)} aria-label="Unblock {labelOf(b.kind, b.value)}">Unblock</button>
+						<button type="button" class="btn small" onclick={() => caps.unblock(b.value)} aria-label="Unblock {labelOf(b.kind, b.value)}">Unblock</button>
 					{/if}
 				</span>
 			{/each}
@@ -105,7 +105,7 @@
 	{:else if rows.length === 0}
 		<p class="empty">No app matches “{query}”.</p>
 	{:else}
-		<div class="list">
+		<div class="list card">
 			{#each rows.slice(0, limit) as a (a.path)}
 				{@const choice = appChoice(draft.rules, 'app', a.path)}
 				{@const used = usage?.get(a.name.toLowerCase())}
@@ -128,11 +128,11 @@
 					</span>
 					<Segmented {options} value={choice?.action ?? defaultAction} soft={!choice} label="What {a.name} does" disabled={choice?.origin === 'cap'} onchange={(v) => choose('app', a.path, v)} />
 					{#if choice?.origin === 'manual'}
-						<button type="button" class="reset" onclick={() => choose('app', a.path, null)} aria-label="Use the default for {a.name}" title="Use the default">↺</button>
+						<button type="button" class="icon-btn reset" onclick={() => choose('app', a.path, null)} aria-label="Use the default for {a.name}" title="Use the default">↺</button>
 					{:else}
 						<span class="reset-gap"></span>
 					{/if}
-					<button type="button" class="capbtn {cap ? barTone(cap.state) : ''}" class:set={cap} aria-expanded={capOpen === a.path} aria-label="{cap ? 'Edit' : 'Set'} the data cap for {a.name}" onclick={() => (capOpen = capOpen === a.path ? null : a.path)}>
+					<button type="button" class="btn small capbtn {cap ? barTone(cap.state) : ''}" aria-expanded={capOpen === a.path} aria-label="{cap ? 'Edit' : 'Set'} the data cap for {a.name}" onclick={() => (capOpen = capOpen === a.path ? null : a.path)}>
 						{cap ? 'Edit cap' : 'Set cap'}
 					</button>
 				</div>
@@ -150,9 +150,9 @@
 		<h4>Other app rules</h4>
 		<p class="lead">
 			Rules for programs without an app icon, or apps that are no longer installed. Edit them under
-			{#if onnavigate}<button type="button" class="link" onclick={() => onnavigate('routing')}>Routing, Your rules</button>{:else}Routing, Your rules{/if}.
+			{#if onnavigate}<button type="button" class="linkbtn" onclick={() => onnavigate('routing')}>Routing, Your rules</button>{:else}Routing, Your rules{/if}.
 		</p>
-		<div class="list">
+		<div class="list card">
 			{#each others as r (r.id)}
 				<div class="row">
 					<AppIcon path={r.kind === 'app' ? r.value : ''} name={labelOf(r.kind as AppKind, r.value)} />
@@ -183,39 +183,29 @@
 	}
 	.lead {
 		color: var(--fg-muted);
-		font-size: 12px;
+		font-size: var(--text-sm);
 		margin: 0;
 	}
 	h4 {
 		margin: 8px 0 0;
-		font-size: 13px;
+		font-size: var(--text-md);
 	}
 	.blocked {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 6px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
-	.chip {
+	.blocked-app {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		padding: 2px 4px 2px 10px;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--danger) 14%, transparent);
-	}
-	.chip button {
-		border: 0;
-		border-radius: 999px;
-		padding: 2px 8px;
-		font-size: 11px;
-		background: var(--hairline);
-		color: inherit;
+		gap: 8px;
+		padding: 3px 3px 3px 12px;
+		border-radius: var(--r-tag);
+		background: color-mix(in srgb, var(--danger) 12%, transparent);
 	}
 	.list {
-		border: 1px solid var(--hairline);
-		border-radius: 12px;
 		overflow: hidden;
 	}
 	.row {
@@ -224,15 +214,15 @@
 		gap: 10px;
 		padding: 8px 12px;
 	}
-	.row.clickable {
-		cursor: pointer;
-	}
 	.row.clickable:hover,
 	.row.open {
-		background: color-mix(in srgb, var(--fg) 5%, transparent);
+		background-color: var(--inset);
 	}
 	.row + .row {
-		border-top: 1px solid var(--hairline);
+		background-image: var(--row-line-image);
+		background-position: 50px 0;
+		background-size: calc(100% - 64px) 1px;
+		background-repeat: no-repeat;
 	}
 	.what {
 		flex: 1;
@@ -240,40 +230,26 @@
 		display: grid;
 	}
 	.name {
-		font-weight: 600;
+		font-weight: 500;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	small {
 		color: var(--fg-muted);
-		font-size: 11px;
+		font-size: var(--text-xs);
 	}
 	.reset,
 	.reset-gap {
 		flex: none;
-		width: 24px;
+		width: 28px;
 	}
 	.reset {
-		border: 0;
-		background: none;
-		color: var(--fg-muted);
-		font-size: 14px;
+		font-size: var(--text-lg);
 	}
 	.capbtn {
 		flex: none;
 		width: 80px;
-		padding: 3px 0;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
-		background: none;
-		color: var(--fg-muted);
-		font-size: 12px;
-		text-align: center;
-	}
-	.capbtn:hover {
-		color: var(--fg);
-		border-color: var(--fg-muted);
 	}
 	.capline {
 		border: 0;
@@ -282,7 +258,6 @@
 		color: inherit;
 		font: inherit;
 		text-align: left;
-		cursor: pointer;
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -293,29 +268,14 @@
 		min-width: 60px;
 		display: block;
 	}
-	.capbtn.set {
-		color: var(--fg);
-	}
 	.capbtn.warn {
-		border-color: var(--warn);
+		color: var(--warn-text);
 	}
 	.capbtn.over {
-		border-color: var(--danger);
-		color: var(--danger);
+		color: var(--danger-text);
 	}
-	.btn.small {
-		min-height: 24px;
-		padding: 2px 10px;
-		font-size: 12px;
-	}
-	.link {
-		border: 0;
-		background: none;
-		padding: 0;
-		color: var(--accent);
+	.lead .linkbtn {
 		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
 	}
 	.empty {
 		color: var(--fg-muted);

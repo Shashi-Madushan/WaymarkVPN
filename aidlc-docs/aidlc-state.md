@@ -94,3 +94,15 @@ Extensions for this round: Security Baseline No, Property-Based Testing No, Resi
 - Part B phase 1 (branch feature/windows): [x] W1, [x] W2 (FD + code), [x] W3, [x] W4, [x] W5, [~] Build and Test (Mac side done; Windows device checks pending), PR not opened
 - Part B phase 2 (branch feature/windows-tun, from dev): [x] W6 FD (recommended answers; construction/w6-windows-service/functional-design/business-logic.md), [x] W6 + W7 code (winservice.rs, runner_windows/{service,client,daemon}.rs; Mac tests, clippy, Windows check pass), [~] Build and Test (Windows device checks in docs/WINDOWS.md section 4b pending), PR
 - Part B phase 3: [x] W8 Windows remediation fixes, [x] Build and Test (Rust config tests and Windows GNU library check), PR pending
+
+## Round 6: macOS native design (branch feature/macos-native-design, from feature/adblock-and-network)
+- **Current Stage**: CONSTRUCTION - Code Generation approved and committed; a look at the built app is pending
+- [x] Workspace Detection (resumed; brownfield)
+- [x] Reverse Engineering (reused; UI source and docs/images read again for this round)
+- [x] Requirements Analysis (approved, dot pattern kept): inception/requirements/macos-native-design-requirements.md
+- [-] User Stories (skip: restyle, no new behaviour)
+- [x] Workflow Planning (approved in advance): inception/plans/macos-native-design-execution-plan.md
+- [-] Application Design, Units Generation, Functional Design, NFR, Infrastructure Design (skip)
+- [x] Code Generation: construction/plans/macos-native-design-code-generation-plan.md (construction/macos-native-design/code/summary.md)
+- [~] Build and Test (automated checks pass; a look at the built app is pending)
+Extensions for this round: Security Baseline No, Property-Based Testing No, Resiliency Baseline No.

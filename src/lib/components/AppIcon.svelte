@@ -46,9 +46,9 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		background: var(--hairline);
+		background: var(--control);
 		color: var(--fg-muted);
-		font-weight: 700;
+		font-weight: 600;
 		overflow: hidden;
 	}
 	img {

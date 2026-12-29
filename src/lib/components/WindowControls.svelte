@@ -28,7 +28,8 @@
 		position: absolute;
 		top: 0;
 		right: 0;
-		z-index: 3;
+		/* Above the sticky toolbar. */
+		z-index: 4;
 		display: flex;
 		-webkit-app-region: no-drag;
 	}
@@ -41,9 +42,8 @@
 		background: transparent;
 		color: var(--fg);
 		font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets';
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		line-height: 32px;
-		cursor: default;
 	}
 	button:hover {
 		background: color-mix(in srgb, var(--fg) 9%, transparent);

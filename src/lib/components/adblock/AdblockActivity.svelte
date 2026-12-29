@@ -45,7 +45,7 @@
 <style>
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 		gap: 12px;
 	}
 	section {
@@ -74,7 +74,7 @@
 	.bar {
 		position: absolute;
 		inset: 2px auto 2px 0;
-		border-radius: 5px;
+		border-radius: var(--r-row);
 		background: color-mix(in srgb, var(--accent) 14%, transparent);
 	}
 	.name {
@@ -94,15 +94,15 @@
 	}
 	.pill {
 		padding: 1px 7px;
-		border-radius: 99px;
+		border-radius: var(--r-tag);
 		background: color-mix(in srgb, var(--accent) 16%, transparent);
-		color: var(--accent);
+		color: var(--link);
 		font-size: var(--text-xs);
 		font-style: normal;
 	}
 	.pill.conn {
-		background: color-mix(in srgb, #7c6cff 18%, transparent);
-		color: #7c6cff;
+		background: color-mix(in srgb, var(--alt) 18%, transparent);
+		color: var(--alt-text);
 	}
 	.empty {
 		margin: 6px 0;

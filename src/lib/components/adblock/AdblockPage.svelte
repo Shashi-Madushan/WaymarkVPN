@@ -35,7 +35,12 @@
 <style>
 	.page {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
+	}
+	.page > :global(.caption) {
+		margin: 6px 0 -4px;
+		padding-left: 4px;
 	}
 	.loading {
 		color: var(--fg-muted);
