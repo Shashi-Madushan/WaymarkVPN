@@ -18,6 +18,19 @@
 # seconds (default 20) so sing-box can resolve its server's name, then the rules are reloaded
 # without it. <dir>/blocked exists exactly while a block is up, so the app can tell the user.
 #
+# <dir>/hotspot ("auto", or a bridge name such as bridge100) asks for the transparent hotspot while a run
+# is up: phones on the Mac's Internet Sharing network are NATed out through the tunnel interface, so they
+# need no proxy settings. Only a name that looks like bridgeN is ever used, and the rules live in their own
+# anchor, so the kill switch's rules are never touched. It is taken down when the file goes, the bridge
+# goes, or the run ends.
+#
+# <dir>/dns ("tunnel") asks for the tunnel to answer this Mac's name lookups while a run is up: every
+# network service's DNS servers are set to the tunnel's own address (172.19.0.2), so lookups reach
+# sing-box even when the router's address would be reached directly. What each service had is saved
+# in a root-only file first and put back when the file goes, the tunnel goes, the run ends, the helper
+# stops, or (after a crash) the next time the helper starts: pointing at a tunnel that is gone would
+# leave the Mac without name lookups.
+#
 # <dir> belongs to the user, so nothing in it is trusted. As root (or with WAYMARK_ISOLATE=1, which the
 # tests use) the helper therefore keeps what it writes itself in a folder only root can change
 # (/var/run/com.apzur.waymark, or WAYMARK_RUN_DIR): sing-box's stderr log and a private copy of the
@@ -27,8 +40,9 @@
 # What root does write inside <dir> (the blocked marker, child.pid) is created without ever
 # following a link someone put there.
 bin="$1"; config="$2"; dir="$3"; parent="$4"
-stop="$dir/stop"; down="$dir/down"; allowf="$dir/allow"; readyf="$dir/ready"; blockf="$dir/block"; holdmax="${WAYMARK_HOLD_MAX:-600}"; dnswindow="${WAYMARK_DNS_WINDOW:-20}"; blockedf="$dir/blocked"; startf="$dir/helper.start"; pidf="$dir/child.pid"; quitf="$dir/helper.quit"
+stop="$dir/stop"; down="$dir/down"; allowf="$dir/allow"; readyf="$dir/ready"; blockf="$dir/block"; holdmax="${WAYMARK_HOLD_MAX:-600}"; dnswindow="${WAYMARK_DNS_WINDOW:-20}"; blockedf="$dir/blocked"; startf="$dir/helper.start"; pidf="$dir/child.pid"; quitf="$dir/helper.quit"; hotspotf="$dir/hotspot"; dnsf="$dir/dns"
 anchor="com.apple/250.WaymarkVPN"
+hotanchor="com.apple/251.WaymarkHotspot"
 if [ "$(id -u)" = 0 ] || [ -n "$WAYMARK_ISOLATE" ]; then
   isolate=yes
   rundir="${WAYMARK_RUN_DIR:-/var/run/com.apzur.waymark}"
@@ -46,6 +60,8 @@ token=""
 child=""
 held_since=0
 dns_until=0
+hot_token=""; hot_if=""; hot_tun=""; hot_fwd=""; hot_next=0
+dnsbackup="$rundir/dns-backup"; dns_on=""; dns_next=0; dns_fails=0
 
 # The server addresses the block lets through: the ones named for this run plus the app's
 # refreshed list in <dir>/allow (a name can resolve to other addresses later). Both files are
@@ -119,8 +135,127 @@ release_block() {
   rm -f "$blockedf"
 }
 
+# --- Transparent hotspot -------------------------------------------------------------------------
+# The sharing bridge named in <dir>/hotspot: "auto" picks the first bridgeN that has a private IPv4
+# address (macOS makes one when Internet Sharing is on). Anything else in the file is ignored.
+is_bridge() { case "$1" in bridge[0-9]|bridge[0-9][0-9]|bridge[0-9][0-9][0-9]) return 0 ;; esac; return 1; }
+
+hotspot_bridge() {
+  [ -L "$hotspotf" ] && return 1
+  want=$(head -n 1 "$hotspotf" 2>/dev/null | tr -d ' \r')
+  if [ "$want" = "auto" ]; then
+    for b in $(ifconfig -l 2>/dev/null); do
+      is_bridge "$b" || continue
+      ifconfig "$b" 2>/dev/null | grep -Eq 'inet (10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' && { echo "$b"; return 0; }
+    done
+    return 1
+  fi
+  is_bridge "$want" && ifconfig "$want" >/dev/null 2>&1 && { echo "$want"; return 0; }
+  return 1
+}
+
+# The tunnel interface: the utun that holds the address the app gives sing-box's tunnel.
+hotspot_tun() {
+  ifconfig 2>/dev/null | awk '/^utun[0-9]+:/{i=$1; sub(":","",i)} /inet 172\.19\.0\.1 /{print i; exit}'
+}
+
+hotspot_up() {
+  b="$1"; t=$(hotspot_tun)
+  case "$t" in utun[0-9]|utun[0-9][0-9]|utun[0-9][0-9][0-9]) ;; *) return 1 ;; esac
+  echo "nat on $t inet from $b:network to any -> ($t)" | pfctl -a "$hotanchor" -f - 2>/dev/null || return 1
+  [ -z "$hot_token" ] && hot_token=$(pfctl -E 2>&1 | sed -n 's/.*Token : //p')
+  if [ -z "$hot_fwd" ]; then
+    hot_fwd=$(sysctl -n net.inet.ip.forwarding 2>/dev/null)
+    [ "$hot_fwd" = "0" ] && sysctl -w net.inet.ip.forwarding=1 >/dev/null 2>&1
+  fi
+  hot_if="$b"; hot_tun="$t"
+}
+
+hotspot_down() {
+  [ -z "$hot_token$hot_if$hot_fwd" ] && return 0
+  pfctl -a "$hotanchor" -F all 2>/dev/null
+  [ -n "$hot_token" ] && pfctl -X "$hot_token" 2>/dev/null
+  # Forwarding goes back only if this helper was the one that turned it on.
+  [ "$hot_fwd" = "0" ] && sysctl -w net.inet.ip.forwarding=0 >/dev/null 2>&1
+  hot_token=""; hot_if=""; hot_tun=""; hot_fwd=""
+}
+
+# Every three seconds while a run is up: bring the hotspot up, move it, or take it down.
+hotspot_tick() {
+  now=$(date +%s)
+  [ "$now" -lt "$hot_next" ] && return 0
+  hot_next=$((now + 3))
+  b=$(hotspot_bridge)
+  if [ -z "$b" ]; then hotspot_down; return 0; fi
+  [ "$b" = "$hot_if" ] && [ "$(hotspot_tun)" = "$hot_tun" ] && return 0
+  hotspot_down
+  hotspot_up "$b"
+}
+
+# --- Name lookups through the tunnel -------------------------------------------------------------
+tunnel_dns="172.19.0.2"
+
+# Only plain IP addresses are ever given to networksetup.
+dns_ok() { case "$1" in "") return 1 ;; *[!0-9a-fA-F:.\ ]*) return 1 ;; esac; return 0; }
+
+dns_up() {
+  [ -n "$dns_on" ] && return 0
+  [ -n "$(hotspot_tun)" ] || return 1
+  # Ask the tunnel first: lookups pointed at a tunnel that cannot answer cut the Mac off. While it is not
+  # answering (still starting, or a kill switch is holding) nothing is changed and it is tried again later.
+  if ! nslookup -timeout=2 -retry=1 www.apple.com "$tunnel_dns" >/dev/null 2>&1; then
+    dns_fails=$((dns_fails + 1))
+    [ "$dns_fails" -eq 1 ] && echo "$(date '+%F %T') the tunnel is not answering name lookups yet: DNS left as it is, trying again" >> "$errlog"
+    dns_next=$(( $(date +%s) + 8 ))
+    return 1
+  fi
+  dns_fails=0
+  : > "$dnsbackup.new"
+  networksetup -listallnetworkservices 2>/dev/null | tail -n +2 | grep -v '^\*' | while IFS= read -r svc; do
+    [ -n "$svc" ] || continue
+    old=$(networksetup -getdnsservers "$svc" 2>/dev/null)
+    case "$old" in *"aren't any"*|"") old="Empty" ;; *) old=$(echo "$old" | tr '\n' ' ' | sed 's/ *$//') ;; esac
+    dns_ok "$old" || [ "$old" = "Empty" ] || continue
+    printf '%s\t%s\n' "$svc" "$old" >> "$dnsbackup.new"
+  done
+  [ -s "$dnsbackup.new" ] || { rm -f "$dnsbackup.new"; return 1; }
+  # A backup from an earlier run that was never restored is kept: it holds the real settings.
+  [ -e "$dnsbackup" ] || mv "$dnsbackup.new" "$dnsbackup"
+  rm -f "$dnsbackup.new"
+  while IFS="$(printf '\t')" read -r svc old; do
+    networksetup -setdnsservers "$svc" "$tunnel_dns" >/dev/null 2>&1
+  done < "$dnsbackup"
+  dscacheutil -flushcache 2>/dev/null
+  dns_on="yes"
+}
+
+dns_down() {
+  [ -e "$dnsbackup" ] || { dns_on=""; return 0; }
+  while IFS="$(printf '\t')" read -r svc old; do
+    [ -n "$svc" ] || continue
+    if [ "$old" = "Empty" ]; then networksetup -setdnsservers "$svc" Empty >/dev/null 2>&1
+    elif dns_ok "$old"; then networksetup -setdnsservers "$svc" $old >/dev/null 2>&1
+    fi
+  done < "$dnsbackup"
+  rm -f "$dnsbackup"
+  dscacheutil -flushcache 2>/dev/null
+  dns_on=""
+}
+
+# Every three seconds while a run is up: on while asked for and the tunnel exists, off otherwise.
+dns_tick() {
+  now=$(date +%s)
+  [ "$now" -lt "$dns_next" ] && return 0
+  dns_next=$((now + 3))
+  want=""
+  [ ! -L "$dnsf" ] && [ "$(head -n 1 "$dnsf" 2>/dev/null | tr -d ' \r')" = "tunnel" ] && want=yes
+  if [ -n "$want" ] && [ -n "$(hotspot_tun)" ]; then dns_up; else dns_down; dns_fails=0; fi
+}
+
 # Runs every half second while sing-box is running: the app's signals about the block.
 tick() {
+  hotspot_tick
+  dns_tick
   if [ -e "$blockf" ]; then
     rm -f "$blockf"
     [ "$ips" != "none" ] && engage_block
@@ -152,12 +287,15 @@ note_context() {
 }
 
 # A signal sent to the helper itself is logged, so the cause is not lost.
-trap 'echo "$(date "+%F %T") helper received a signal" >> "$errlog"; [ -n "$child" ] && kill "$child" 2>/dev/null; exit 0' TERM INT HUP
+trap 'echo "$(date "+%F %T") helper received a signal" >> "$errlog"; hotspot_down; dns_down; [ -n "$child" ] && kill "$child" 2>/dev/null; exit 0' TERM INT HUP
 
 # sing-box's own stderr (Go panics, fatal errors) and exit status, so a silent death leaves a trace.
 errlog="$rundir/sing-box.stderr.log"
 
 rm -f "$blockedf"
+
+# A crash may have left the lookups pointing at a tunnel that is gone: put them back first.
+dns_down
 
 while alive "$parent" && [ ! -e "$quitf" ]; do
   if [ ! -e "$startf" ]; then
@@ -222,6 +360,10 @@ while alive "$parent" && [ ! -e "$quitf" ]; do
     [ ! -e "$stop" ] && note_context
   fi
 
+  # The tunnel is gone, so DNS goes back now: a kill-switch hold below can last until the next run, and the app
+  # reads the Mac's DNS server when it prepares that run.
+  dns_down
+
   # sing-box died on its own, or "down" was asked: with a kill switch, block traffic until the app
   # asks for a new run. "stop" always wins and releases.
   if [ "$ips" != "none" ] && [ ! -e "$stop" ] && [ ! -e "$quitf" ] && alive "$owner" && ! alive "$child"; then
@@ -233,6 +375,13 @@ while alive "$parent" && [ ! -e "$quitf" ]; do
     [ -e "$startf" ] && [ ! -e "$stop" ] && [ ! -e "$quitf" ] || release_block
   fi
 
+  # The hotspot belongs to the run: it ends with it, and comes back with the next one if still asked for.
+  hotspot_down
+  hot_next=0
+  dns_down
+  dns_next=0
+  dns_fails=0
+
   # Stopped, quit or abandoned: whatever block is still up goes with it.
   if [ -e "$stop" ] || [ -e "$quitf" ] || ! alive "$owner"; then release_block; fi
 
@@ -243,5 +392,7 @@ while alive "$parent" && [ ! -e "$quitf" ]; do
 done
 
 release_block
+hotspot_down
+dns_down
 rm -f "$quitf" "$pidf"
 if [ -n "$isolate" ]; then rm -f "$active" "$active.raw"; fi

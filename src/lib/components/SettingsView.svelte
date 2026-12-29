@@ -4,7 +4,9 @@
 	import { app } from '$lib/app.svelte';
 	import type { LogLevel, UpdatePolicy } from '$lib/api';
 	import ConfirmDialog from './ConfirmDialog.svelte';
+	import PoweredBy from './PoweredBy.svelte';
 	import ProgressBar from './ProgressBar.svelte';
+	import ThemeToggle from './ThemeToggle.svelte';
 	import { downloads } from '$lib/downloads.svelte';
 	import { formatBytes } from '$lib/format';
 	import Select from './Select.svelte';
@@ -101,8 +103,15 @@
 </script>
 
 <div class="page">
+	<div class="rows card">
+		<div>
+			<span><strong>Appearance</strong><small>Auto follows {platform.osName}.</small></span>
+			<ThemeToggle />
+		</div>
+	</div>
+
 	<span class="caption">General</span>
-	<div class="settings card">
+	<div class="rows card">
 		<label>
 			<span><strong>Launch at login</strong><small>Start in the {platform.trayName} when you sign in.</small></span>
 			<input type="checkbox" checked={app.launchAtLogin} onchange={(e) => saveToggle(e, (on) => app.setLaunchAtLogin(on))} />
@@ -124,7 +133,7 @@
 	</div>
 
 	<span class="caption">Reliability</span>
-	<div class="settings card">
+	<div class="rows card">
 		<label>
 			<span><strong>Reconnect automatically</strong><small>Retry when the tunnel drops, and after your {platform.device} wakes or changes network.</small></span>
 			<input type="checkbox" checked={app.reliability.autoReconnect} onchange={(e) => saveToggle(e, (on) => app.saveReliability({ autoReconnect: on }))} />
@@ -148,7 +157,7 @@
 			<input type="checkbox" checked={app.reliability.proxyAuth} onchange={(e) => saveToggle(e, (on) => toggleProxyAuth(on))} />
 		</label>
 		{#if app.reliability.proxyAuth}
-			<div class="restore">
+			<div>
 				<small>Username <code>waymark</code>, password <code class="mono">{app.reliability.proxyPassword}</code></small>
 			</div>
 		{/if}
@@ -166,7 +175,7 @@
 			<input type="checkbox" checked={app.reliability.systemProxy && !app.reliability.proxyAuth} disabled={app.reliability.proxyAuth} onchange={(e) => saveToggle(e, (on) => app.saveReliability({ systemProxy: on }))} />
 		</label>
 		{#if app.reliability.systemProxy && !app.reliability.proxyAuth}
-			<div class="restore bypass">
+			<div class="stack">
 				<small>Always skipped: localhost, <code>*.local</code> and private address ranges. Also skip (one per line, such as <code>*.corp.example</code> or <code>10.20.0.0/16</code>):</small>
 				<textarea class="input mono" rows="3" bind:value={bypassText} spellcheck="false" aria-label="Hosts that skip the system proxy"></textarea>
 				<button class="btn" disabled={!bypassChanged || bypassSaving} onclick={saveBypass}>{bypassSaving ? 'Saving…' : 'Save'}</button>
@@ -175,13 +184,13 @@
 		{#if platform.info.killSwitch}
 		<label>
 			<span>
-				<strong>Kill switch <em>experimental</em></strong>
+				<strong>Kill switch <span class="tag">Experimental</span></strong>
 				<small>TUN mode only. If sing-box stops or the tunnel stops carrying traffic, block all other internet traffic until the tunnel is verified again. Failed reconnects keep the block; Home has an Unblock internet button. For up to 20 seconds while a reconnect starts, DNS lookups are allowed so the server name can be found.</small>
 			</span>
 			<input type="checkbox" checked={app.reliability.killSwitch} onchange={(e) => saveToggle(e, (on) => app.saveReliability({ killSwitch: on }))} />
 		</label>
 		{#if app.reliability.killSwitch}
-			<div class="restore">
+			<div>
 				<small>If your internet stays blocked after the app quits unexpectedly, remove the firewall rules:</small>
 				<button class="btn" disabled={restoring} onclick={restore}>{restoring ? 'Working…' : 'Restore internet access'}</button>
 			</div>
@@ -192,8 +201,8 @@
 	<NetworksSection />
 
 	<span class="caption">Logs</span>
-	<div class="settings card">
-		<div class="restore">
+	<div class="rows card">
+		<div>
 			<span><strong>Log detail</strong><small>{logLevelNote[app.settings.logLevel]} Applies the next time you connect.</small></span>
 			<Select options={logLevels} value={app.settings.logLevel} label="Log detail" onchange={(level: LogLevel) => app.updateSettings({ logLevel: level })} />
 		</div>
@@ -206,12 +215,12 @@
 	<UsageSettingsSection />
 
 	<span class="caption">Backup</span>
-	<div class="settings card backup">
-		<div class="restore">
+	<div class="rows card">
+		<div>
 			<span><strong>Back up your setup</strong><small>Servers, subscriptions, routing and settings, in one file in Downloads. It holds your server passwords, so keep it private.</small></span>
 			<button class="btn" onclick={() => app.exportBackup()}>Export</button>
 		</div>
-		<div class="restore">
+		<div>
 			<span>
 				<strong>Restore from a backup</strong>
 				<small>{app.locked ? 'Disconnect first.' : 'Replaces your servers, subscriptions and settings. What you have now is kept as data.before-restore.json.'}</small>
@@ -232,8 +241,8 @@
 	/>
 
 	<span class="caption">App updates</span>
-	<div class="settings card">
-		<div class="restore">
+	<div class="rows card">
+		<div>
 			<span>
 				<strong>Version {app.info.version}</strong>
 				<small>
@@ -268,30 +277,33 @@
 				{/if}
 			</span>
 		</div>
-			<div class="restore">
+			<div>
 				<span><strong>When an update is available</strong><small>Automatic installs download in the background. Restarting is always your choice.</small></span>
 				<Select options={policies} value={appUpdate.policy} label="App update policy" onchange={(p: UpdatePolicy) => appUpdate.setPolicy(p)} />
 			</div>
 		</div>
 
 	<span class="caption">Help</span>
-	<div class="settings card">
-		<div class="restore">
+	<div class="rows card">
+		<div>
 			<span><strong>{app.info.name}</strong><small>Version {app.info.version}</small></span>
 		</div>
-		<div class="restore">
+		<div>
 			<span><strong>Setup guide</strong><small>Get the engine, add a server and choose a connection mode.</small></span>
 			<button class="btn" onclick={() => onboarding.show()}>Run setup again</button>
 		</div>
 		{#if app.info.feedbackConfigured}
-			<div class="restore">
+			<div>
 				<span><strong>Feedback</strong><small>Report a problem, suggest an idea or ask a question.</small></span>
 				<button class="btn" onclick={() => feedback.show()}>Send feedback…</button>
 			</div>
 		{/if}
 	</div>
 
-	<button class="btn quit" onclick={() => app.quit()}>Quit {app.info.name}</button>
+	<div class="foot">
+		<PoweredBy align="start" />
+		<button class="btn" onclick={() => app.quit()}>Quit {app.info.name}</button>
+	</div>
 </div>
 
 <style>
@@ -300,65 +312,28 @@
 		gap: 8px;
 		align-content: start;
 	}
-	.settings {
-		display: grid;
-		margin-bottom: 10px;
+	.page > .caption,
+	.page > :global(.caption) {
+		padding-left: 4px;
 	}
-	label {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
-		padding: 12px 14px;
-	}
-	label + label,
-	label + .restore {
-		border-top: 1px solid var(--hairline);
-	}
-	span {
-		display: grid;
-	}
-	small {
-		color: var(--fg-muted);
-	}
-	em {
-		font-style: normal;
-		font-size: 11px;
-		padding: 1px 6px;
-		margin-left: 4px;
-		border-radius: 6px;
-		background: color-mix(in srgb, var(--warn) 22%, transparent);
-		color: var(--warn);
+	.page > :global(.rows) {
+		margin-bottom: 14px;
 	}
 	.fail {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
-	.backup .restore + .restore {
-		border-top: 1px solid var(--hairline);
+	.tag {
+		margin-left: 4px;
 	}
-	.restore {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 12px;
-		padding: 10px 14px 12px;
-	}
-	.restore.bypass {
+	.rows > .stack {
 		display: grid;
+		justify-content: stretch;
 		justify-items: start;
 		gap: 8px;
+		padding-bottom: 12px;
 	}
-	.restore.bypass textarea {
+	.stack textarea {
 		width: 100%;
-	}
-	.quit {
-		margin-top: 4px;
-		width: 100%;
-		padding: 9px;
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-		color: var(--danger);
-		font-weight: 600;
 	}
 	.dl {
 		display: grid;
@@ -370,5 +345,12 @@
 		display: flex;
 		gap: 8px;
 		flex: none;
+	}
+	.foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 0 4px;
 	}
 </style>

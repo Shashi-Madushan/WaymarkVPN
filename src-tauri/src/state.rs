@@ -29,6 +29,7 @@ pub struct AppState {
     pub manual_actions: AtomicU64,
     pub clash_secret: Mutex<Option<String>>,
     pub usage: UsageState,
+    pub features: crate::features::Features,
     /// What Waymark last did to the macOS proxy settings; see `sysproxy`.
     pub system_proxy: Mutex<crate::sysproxy::SystemProxyState>,
 }
@@ -55,6 +56,7 @@ impl AppState {
             manual_actions: AtomicU64::new(0),
             clash_secret: Mutex::new(None),
             usage: UsageState::open(&paths_for_usage),
+            features: crate::features::Features::open(&paths_for_usage),
             system_proxy: Mutex::new(Default::default()),
         }
     }

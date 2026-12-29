@@ -9,13 +9,14 @@
   // Width and height of each picture (scaled to 1600 wide), so the page does not jump as they load.
   // Keep in step with scripts/screenshots/capture.mjs.
   var IMAGE_SIZES = {
-    'home.png': [1600, 972], 'home-dark.png': [1600, 972], 'downloads.png': [1600, 972],
-    'home-cap-offer.png': [1600, 1111], 'welcome.png': [1600, 1111], 'tour-apps.png': [1600, 1111],
-    'servers.png': [1600, 1041], 'connections.png': [1600, 1041], 'connections-apps.png': [1600, 1041],
-    'logs.png': [1600, 1041], 'routing.png': [1600, 1158], 'routing-lists.png': [1600, 1274],
-    'apps.png': [1600, 1158], 'app-cap-editor.png': [1600, 1158], 'diagnostics.png': [1600, 1158],
-    'engine.png': [1600, 1158], 'settings.png': [1600, 1390], 'settings-usage.png': [1600, 1390],
-    'usage.png': [1600, 1483], 'menu-bar-popover.png': [560, 972]
+    'home.png': [1600, 879], 'downloads.png': [1600, 879], 'connections.png': [1600, 879],
+    'connections-apps.png': [1600, 879], 'logs.png': [1600, 879], 'diagnostics.png': [1600, 949],
+    'welcome.png': [1600, 949], 'home-cap-offer.png': [1600, 972], 'servers.png': [1600, 1041],
+    'tour-apps.png': [1600, 1112], 'routing.png': [1600, 1158], 'apps.png': [1600, 1158],
+    'app-cap-editor.png': [1600, 1158], 'engine.png': [1600, 1158], 'adblock-lists.png': [1600, 1158],
+    'network.png': [1600, 1228], 'routing-lists.png': [1600, 1274], 'settings.png': [1600, 1391],
+    'settings-usage.png': [1600, 1391], 'usage.png': [1600, 1484], 'adblock.png': [1600, 1856],
+    'menu-bar-popover.png': [560, 992]
   };
   function imageSize(src) {
     var file = src.split('/').pop().replace(/-dark\.png$/, '.png');

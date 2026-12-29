@@ -2,6 +2,7 @@
 	import WindowControls from '$lib/components/WindowControls.svelte';
 	import { platform } from '$lib/platform.svelte';
 	import { onMount } from 'svelte';
+	import { listen } from '@tauri-apps/api/event';
 	import { app } from '$lib/app.svelte';
 	import { importMessage } from '$lib/format';
 	import { header } from '$lib/header.svelte';
@@ -20,13 +21,13 @@
 	import FeedbackDialog from '$lib/components/FeedbackDialog.svelte';
 	import EngineInstallDialog from '$lib/components/EngineInstallDialog.svelte';
 	import OnboardingDialog from '$lib/components/OnboardingDialog.svelte';
-	import PoweredBy from '$lib/components/PoweredBy.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import LogView from '$lib/components/LogView.svelte';
 	import ProfilesPage from '$lib/components/ProfilesPage.svelte';
 	import RoutingPage from '$lib/components/RoutingPage.svelte';
 	import SettingsView from '$lib/components/SettingsView.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
+	import AdblockPage from '$lib/components/adblock/AdblockPage.svelte';
+	import NetworkPage from '$lib/components/network/NetworkPage.svelte';
 	import AppsPage from '$lib/components/AppsPage.svelte';
 	import { pageForKey, type Page } from '$lib/pages';
 	import WhatsNewPage from '$lib/components/WhatsNewPage.svelte';
@@ -44,7 +45,9 @@
 		core: 'Engine',
 		logs: 'Logs',
 		settings: 'Settings',
-		whatsnew: "What's new"
+		whatsnew: "What's new",
+		adblock: 'Ad blocker',
+		network: 'Network'
 	};
 
 	const subtitles: Record<Page, string> = {
@@ -58,14 +61,16 @@
 		core: 'The sing-box engine that powers the tunnel',
 		logs: 'Technical output for troubleshooting',
 		settings: 'Startup, reliability, data limit and shortcuts',
-		whatsnew: 'Recent changes and new features'
+		whatsnew: 'Recent changes and new features',
+		adblock: 'Block ads and trackers, and see what was stopped',
+		network: 'WARP, phone gateway and multiple network links'
 	};
 
 	let page = $state<Page>('home');
 
 	function onkeydown(e: KeyboardEvent) {
 		if (!(platform.isMac ? e.metaKey || e.ctrlKey : e.ctrlKey) || e.altKey || e.shiftKey) return;
-		const next = pageForKey(e.key);
+		const next = e.key === ',' ? 'settings' : pageForKey(e.key);
 		if (next) {
 			e.preventDefault();
 			page = next;
@@ -77,7 +82,12 @@
 		downloads.init();
 		core.init();
 		clipboardWatch.start();
-		return () => clipboardWatch.stop();
+		// Chosen from the menu bar: Settings, or a page in View.
+		const menu = listen<Page>('navigate', (event) => (page = event.payload));
+		return () => {
+			clipboardWatch.stop();
+			menu.then((stop) => stop());
+		};
 	});
 
 	$effect(() => {
@@ -113,25 +123,22 @@
 	{#if platform.isWindows}<WindowControls />{/if}
 	<aside data-tauri-drag-region>
 		<Sidebar {page} {badges} onselect={(p) => (page = p)} />
-		<div class="aside-foot">
-			<ThemeToggle />
-			<div class="brand"><PoweredBy /></div>
-		</div>
 	</aside>
 
 	<section class="content">
-		<header class:home-header={page === 'home'} data-tauri-drag-region><div class="titles"><h1>{titles[page]}</h1>{#if subtitles[page]}<p>{subtitles[page]}</p>{/if}</div>
+		<header data-tauri-drag-region><div class="titles"><h1>{titles[page]}</h1>{#if subtitles[page]}<p>{subtitles[page]}</p>{/if}</div>
 			<div class="actions">
 				{#if header.actions}{@render header.actions()}{/if}
 				<DownloadsMenu />
 			</div>
 		</header>
 		{#if clipboardWatch.offer}
-			<div class="offer card">
+			<div class="banner offer" role="status">
 				<span>A server link was copied.</span>
-				<span class="spacer"></span>
-				<button onclick={() => clipboardWatch.dismiss()}>Dismiss</button>
-				<button class="primary" onclick={importOffer}>Import</button>
+				<span class="banner-actions">
+					<button class="btn" onclick={() => clipboardWatch.dismiss()}>Dismiss</button>
+					<button class="btn primary" onclick={importOffer}>Import</button>
+				</span>
 			</div>
 		{/if}
 		<main class:fill={page === 'logs'}>
@@ -143,6 +150,10 @@
 				<UsagePage onnavigate={(p) => (page = p)} />
 			{:else if page === 'routing'}
 				<RoutingPage onnavigate={(p) => (page = p)} />
+			{:else if page === 'adblock'}
+				<AdblockPage />
+			{:else if page === 'network'}
+				<NetworkPage />
 			{:else if page === 'apps'}
 				<AppsPage />
 			{:else if page === 'connections'}
@@ -182,13 +193,13 @@
 		height: 100vh;
 		overflow: hidden;
 		display: grid;
-		grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+		grid-template-columns: calc(var(--sidebar-w) + 2 * var(--pane-gap)) minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr);
 	}
 	.titlebar {
 		position: absolute;
 		inset: 0 0 auto 0;
-		height: 44px;
+		height: var(--toolbar-h);
 		z-index: 1;
 	}
 	.app-name {
@@ -196,77 +207,67 @@
 		left: 14px;
 		top: 0;
 		line-height: 32px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 		pointer-events: none;
 	}
-	.windows .titlebar {
-		height: 32px;
-	}
-	.windows aside {
-		padding-top: 40px;
-	}
-	.windows header {
-		padding-top: 36px;
-	}
-	.titles {
-		pointer-events: none;
-	}
+
+	/*
+	 * The sidebar floats on the page. It is a hole in the page color, which its outermost shadow paints
+	 * around it, so the window's own translucent material shows through.
+	 */
 	aside {
-		display: flex;
-		flex-direction: column;
-		padding-top: 52px;
-		overflow: hidden;
-		background: var(--sidebar-tint);
-	}
-	.aside-foot {
-		margin-top: auto;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 12px;
-		padding: 10px 10px 14px;
-	}
-	.brand {
-		opacity: 0.8;
+		margin: var(--pane-gap);
+		padding-top: 46px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		border-radius: var(--r-pane);
+		background: radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 12px 12px, var(--pane);
+		box-shadow: 0 0 0 0.5px var(--edge), 0 2px 14px rgb(0 0 0 / 0.08), 0 0 0 100vmax var(--bg);
 	}
 	.content {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
 		min-height: 0;
-		overflow: hidden;
-		background: var(--content-bg);
-		border-left: 1px solid var(--hairline);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: var(--bg);
 	}
-	@media (max-width: 759px) {
-		.brand {
-			display: none;
-		}
-		.app {
-			grid-template-columns: var(--rail-w) minmax(0, 1fr);
-		}
-	}
+
+	/* The toolbar. Content fades out underneath it while scrolling. */
 	header {
-		padding: 14px var(--page-pad) 6px;
-		width: 100%;
-		max-width: calc(var(--content-max) + 2 * var(--page-pad));
-		margin-inline: auto;
+		position: sticky;
+		top: 0;
+		z-index: 3;
 		flex: none;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
 		flex-wrap: wrap;
+		gap: 6px 12px;
+		width: 100%;
+		max-width: calc(var(--content-max) + 2 * var(--page-pad));
+		min-height: var(--toolbar-h);
+		margin-inline: auto;
+		padding: 9px var(--page-pad) 11px;
+		background: linear-gradient(var(--bg) calc(100% - 11px), transparent);
 	}
-	header.home-header {
-		padding: 14px var(--page-pad) 8px;
-		flex-wrap: nowrap;
+	.titles {
+		pointer-events: none;
 	}
-	@media (max-width: 720px) {
-		header.home-header {
-			flex-wrap: wrap;
-		}
+	h1 {
+		margin: 0;
+		font-size: var(--text-lg);
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	header p {
+		margin: 0;
+		font-size: var(--text-xs);
+		color: var(--fg-muted);
 	}
 	.actions {
 		display: flex;
@@ -274,51 +275,17 @@
 		flex-wrap: wrap;
 		gap: 8px;
 		-webkit-app-region: no-drag;
-		position: relative;
-		z-index: 2;
-	}
-	h1 {
-		margin: 0;
-		font-size: 18px;
-		font-weight: 650;
-	}
-	header p {
-		margin: 2px 0 0;
-		font-size: 12px;
-		color: var(--fg-muted);
 	}
 	.offer {
+		flex: none;
 		width: calc(100% - 2 * var(--page-pad));
 		max-width: var(--content-max);
-		margin: 0 auto 6px;
-		padding: 8px 12px;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-	}
-	.offer .spacer {
-		flex: 1;
-	}
-	.offer button {
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		border-radius: 8px;
-		padding: 4px 12px;
-	}
-	.offer .primary {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: white;
-		font-weight: 600;
+		margin: 4px auto 8px;
 	}
 	main {
-		flex: 1;
-		min-height: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		padding: 8px var(--page-pad) 20px;
+		flex: 1 0 auto;
+		width: 100%;
+		padding: 4px var(--page-pad) 24px;
 	}
 	main > :global(*) {
 		max-width: var(--content-max);
@@ -327,6 +294,26 @@
 	main.fill {
 		display: flex;
 		flex-direction: column;
+		flex: 1 1 0;
 		min-height: 0;
+	}
+
+	.windows .titlebar {
+		height: 32px;
+	}
+	.windows aside {
+		padding-top: 40px;
+		box-shadow: none;
+	}
+	.windows .content {
+		border-left: 1px solid var(--hairline);
+	}
+	.windows header {
+		padding-top: 36px;
+	}
+	@media (max-width: 759px) {
+		.app {
+			grid-template-columns: calc(var(--rail-w) + 2 * var(--pane-gap)) minmax(0, 1fr);
+		}
 	}
 </style>

@@ -10,15 +10,15 @@
 <style>
 	.track {
 		position: relative;
-		height: 8px;
-		border-radius: 999px;
-		background: var(--hairline);
+		height: 6px;
+		border-radius: var(--r-tag);
+		background: var(--control);
 		overflow: hidden;
 	}
 	.fill {
 		height: 100%;
-		border-radius: 999px;
-		background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent));
+		border-radius: var(--r-tag);
+		background: var(--accent);
 		transition: width 0.25s ease;
 	}
 	.fill.indeterminate {

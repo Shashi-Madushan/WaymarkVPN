@@ -33,14 +33,14 @@
 </script>
 
 <span class="caption">Networks</span>
-<div class="settings card">
+<div class="rows card">
 	<label>
 		<span><strong>Connect or disconnect by network</strong><small>Each network is recognised by its router's hardware address, so no location permission is needed. A network you have not used before asks once. Connecting or disconnecting by hand wins until the network changes.</small></span>
 		<input type="checkbox" checked={app.networks.enabled} onchange={(e) => saveToggle(e, (on) => app.saveNetworks({ ...app.networks, enabled: on }))} />
 	</label>
 	{#if app.networks.enabled}
 		{#if current && !known}
-			<div class="row">
+			<div>
 				<span><strong>This network: {current.name}</strong><small>Not remembered yet.</small></span>
 				<div class="buttons">
 					<button class="btn" onclick={() => remember('connect')}>Connect here</button>
@@ -49,7 +49,7 @@
 			</div>
 		{/if}
 		{#each app.networks.networks as network (network.id)}
-			<div class="row">
+			<div>
 				<span>
 					<input class="input name" value={network.name} maxlength="40" aria-label="Network name" onchange={(e) => change(network.id, { name: e.currentTarget.value.trim() || network.name })} />
 					<small>{current?.id === network.id ? 'You are on this network. ' : ''}{network.action === 'disconnect' ? 'Turns the VPN off here, and also lifts the kill switch.' : network.id}</small>
@@ -61,35 +61,12 @@
 			</div>
 		{/each}
 		{#if app.networks.networks.length === 0 && !current}
-			<div class="row"><small>No networks yet. They appear here as you use them.</small></div>
+			<div><small>No networks yet. They appear here as you use them.</small></div>
 		{/if}
 	{/if}
 </div>
 
 <style>
-	.settings {
-		display: grid;
-		margin-bottom: 10px;
-	}
-	label,
-	.row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
-		padding: 12px 14px;
-	}
-	label + .row,
-	.row + .row {
-		border-top: 1px solid var(--hairline);
-	}
-	span {
-		display: grid;
-		gap: 2px;
-	}
-	small {
-		color: var(--fg-muted);
-	}
 	.name {
 		width: 220px;
 		max-width: 100%;

@@ -292,6 +292,7 @@ async fn verify_first(app: &AppHandle, pid: u32) -> bool {
         session::signal_tunnel(app, true);
         mark_engine_good(app);
         session::spawn_rule_set_refresh(app.clone(), pid);
+        crate::features::adblock::commands::spawn_refresh(app.clone());
     }
     true
 }

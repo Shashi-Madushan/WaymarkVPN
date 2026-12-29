@@ -78,11 +78,11 @@
 	}
 	.tag {
 		font-size: var(--text-xs);
-		font-weight: 700;
+		font-weight: 600;
 		padding: 1px 8px;
-		border-radius: 999px;
+		border-radius: var(--r-tag);
 		background: color-mix(in srgb, var(--accent) 18%, transparent);
-		color: var(--accent);
+		color: var(--link);
 	}
 	ul {
 		list-style: none;
@@ -101,14 +101,14 @@
 		width: 66px;
 		text-align: center;
 		font-size: var(--text-xs);
-		font-weight: 700;
-		padding: 2px 0;
-		border-radius: 6px;
-		background: var(--hairline);
+		font-weight: 500;
+		padding: 1px 0;
+		border-radius: var(--r-tag);
+		background: var(--control);
 	}
 	.kind.new {
 		background: color-mix(in srgb, var(--accent) 18%, transparent);
-		color: var(--accent);
+		color: var(--link);
 	}
 	.kind.improved {
 		background: color-mix(in srgb, var(--ok) 18%, transparent);
@@ -116,7 +116,7 @@
 	}
 	.kind.fixed {
 		background: color-mix(in srgb, var(--warn) 20%, transparent);
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.body {
 		flex: 1;
@@ -129,8 +129,6 @@
 	}
 	.go {
 		flex: none;
-		font-size: var(--text-sm);
-		padding: 2px 10px;
 	}
 	.foot {
 		margin: 4px 2px;

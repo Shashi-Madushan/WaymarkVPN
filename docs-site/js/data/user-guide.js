@@ -658,3 +658,133 @@ open "waymarkvpn://toggle"</code></pre>
     </div>
   `
 };
+
+window.DOCS_PAGES["user-guide/ad-blocker"] = {
+  category: "User Guide",
+  title: "Ad Blocker",
+  featureBadge: "Protection",
+  lead: "Block ads and trackers for every app on your Mac, see how many were stopped, and choose the lists it uses.",
+  heroImage: {
+    src: "assets/images/adblock.png",
+    alt: "The Ad blocker page with totals, a per-day chart, the most blocked names and the block lists",
+    title: "Ad Blocker"
+  },
+  toc: [
+    { id: "how-it-works", label: "How It Blocks" },
+    { id: "counts", label: "The Numbers" },
+    { id: "lists", label: "Block Lists" },
+    { id: "your-rules", label: "Your Own Rules" },
+    { id: "limits", label: "What It Cannot Do" },
+    { id: "credits", label: "What It Builds On" }
+  ],
+  contentHtml: `
+    <div class="docs-prose">
+      <h2 id="how-it-works">How It Blocks</h2>
+      <p>
+        Turn on <strong>Ad blocker</strong> (sidebar, <strong>Protection</strong>) and connect. The blocker works in two layers, and you can switch either off under <strong>How it blocks</strong>:
+      </p>
+      <ul>
+        <li><strong>Layer 1, name lookups.</strong> Before an app can reach an ad server it must look up the server's address. The blocker answers a blocked name with the empty address (<code>0.0.0.0</code>), or "does not exist" if you choose that, so the app never finds the server. This is how a Pi-hole works.</li>
+        <li><strong>Layer 2, connections.</strong> Some apps skip the lookup (their own DNS, a saved address). The blocker cuts those connections too when the name is known from the connection itself.</li>
+      </ul>
+      <p>
+        <strong>Send this Mac's lookups through the tunnel</strong> (macOS, Full System mode) is on by default. A Mac that uses its router for DNS reaches the router directly, so the tunnel never sees those lookups and layer 1 has nothing to block. While connected, the app points your network services' DNS at the tunnel and puts your own settings back when you disconnect or quit, and after a crash the next start restores them. It needs the background service, which asks for your administrator password once after an update. The engine's own lookups (such as your server's name) keep using your Mac's original DNS so the tunnel never waits on itself, and the helper asks the tunnel's DNS a question before switching: if it does not answer yet, your settings are left alone and it tries again every few seconds. Turn it off if you use your own local DNS tool.
+      </p>
+      <p>
+        It works for every app, because it sits in the tunnel rather than in a browser. It adds its own rules each time you connect, so a change to your own rules or switches applies at your next connect. Downloaded lists are the exception: when one is updated while you are connected, it takes effect within seconds.
+      </p>
+      <p>
+        <strong>Keep browsers from going around it</strong> (on by default) answers "does not exist" to the name Firefox checks before it turns on its own secure DNS and to the names iCloud Private Relay starts from, as Pi-hole does. While you are connected, Private Relay therefore shows as unavailable. Turn this off if you want Private Relay. It does not override a secure-DNS provider you chose yourself in a browser; layer 2 still acts on those connections.
+      </p>
+
+      <h2 id="counts">The Numbers</h2>
+      <p>
+        The page shows what was stopped today, in the last 7 and 30 days and in total, split into name lookups and connections, with a chart per day, the names blocked most, and a live list of what was just blocked. <strong>Clear counts</strong> starts them again from zero. Counts are kept on your Mac only.
+      </p>
+
+      <h2 id="lists">Block Lists</h2>
+      <p>
+        Nothing is built in. The blocker downloads the lists in the <strong>Block lists</strong> card, merges them, removes duplicates and compiles them into one rule file. A new install starts with three well-known lists, and each one is an ordinary entry you can switch off or remove.
+      </p>
+      <ul>
+        <li><strong>Add your own:</strong> type a name (optional) and an <code>https://</code> address, then press <strong>Add list</strong>. It can be a hosts file, a plain list of names, or an AdGuard or uBlock Origin list.</li>
+        <li><strong>Find lists:</strong> reads a page of recommended lists and shows them with an <strong>Add</strong> button each. The page it reads is <strong>Where to find lists</strong>, and you can change it to any page with one list address per line.</li>
+        <li><strong>Refresh lists every:</strong> 1, 3 or 7 days. <strong>Update now</strong> downloads them all again right away. Downloads go through the VPN when it is connected, and an old copy is kept if a download fails. A list that cannot be downloaded is marked in red.</li>
+        <li><strong>When a name is blocked:</strong> answer with the empty address (apps give up at once) or "does not exist".</li>
+      </ul>
+      <figure class="shot"><img src="assets/images/adblock-lists.png" alt="The block lists card with three lists, the Find lists results and the refresh setting" decoding="async"></figure>
+      <p>
+        <strong>Which lists are worth adding?</strong> Bigger is not always better. In our own check, the three starter lists together blocked 18 of 18 test ad and tracker names with no popular site blocked by mistake. EasyList read as names only blocked <code>google.com</code> and <code>github.com</code>, which is why only simple rules are used from browser lists (see below). If a site breaks, add it to <strong>Never block</strong>.
+      </p>
+
+      <h2 id="your-rules">Your Own Rules</h2>
+      <ul>
+        <li><strong>Blocked by you:</strong> a site and everything under it, for example <code>ads.example.com</code>.</li>
+        <li><strong>Patterns:</strong> block every name that matches a regular expression, like Pi-hole's regex filters. Example: <code>^ads[0-9]*\.example\.com$</code>. A pattern that is not valid is refused when you add it.</li>
+        <li><strong>Never block:</strong> sites that always load, even if a list blocks them. This wins over every list and pattern. It starts with <code>t.co</code>, which one of the starter lists blocks: every link on X goes through it.</li>
+      </ul>
+
+      <h2 id="limits">What It Cannot Do</h2>
+      <p>
+        uBlock Origin lives inside the browser, where it sees each page's full address and can hide parts of a page. A VPN sees only the name of a secure site. So this blocker stops ad and tracker <em>servers</em> but cannot hide a banner that comes from the same server as the page (YouTube ads, for example), and it ignores browser-list rules that say "only third-party" or "only on this page", because applying them to a whole name would break sites. Use it together with a browser blocker for the best result. A browser's own secure-DNS setting sends lookups over its own encrypted connection that layer 1 cannot read; only layer 2 can act on those.
+      </p>
+
+      <h2 id="credits">What It Builds On</h2>
+      <p>
+        The design follows <a href="https://pi-hole.net" target="_blank" rel="noopener">Pi-hole</a> (subscribe to lists, merge them, answer blocked names with an empty address, keep your own allow and regex lists) and reads the list syntax used by <a href="https://github.com/gorhill/uBlock" target="_blank" rel="noopener">uBlock Origin</a> and <a href="https://adguard.com" target="_blank" rel="noopener">AdGuard</a>. The starter lists are <a href="https://github.com/StevenBlack/hosts" target="_blank" rel="noopener">StevenBlack/hosts</a>, <a href="https://pgl.yoyo.org/adservers/" target="_blank" rel="noopener">Peter Lowe's Ad Servers</a> and the <a href="https://github.com/AdguardTeam/AdGuardSDNSFilter" target="_blank" rel="noopener">AdGuard DNS filter</a>, and <strong>Find lists</strong> reads <a href="https://firebog.net" target="_blank" rel="noopener">The Firebog</a> by default. The lists belong to their maintainers; Waymark does not bundle them and downloads them from the addresses you see. The blocking itself is done by <a href="https://sing-box.sagernet.org" target="_blank" rel="noopener">sing-box</a>.
+      </p>
+    </div>
+  `
+};
+
+window.DOCS_PAGES["user-guide/network-sharing"] = {
+  category: "User Guide",
+  title: "WARP, Phone Gateway & Multiple Links",
+  featureBadge: "Network",
+  lead: "Hide your server's address behind Cloudflare, share the VPN with phones, and use several network connections at once.",
+  heroImage: {
+    src: "assets/images/network.png",
+    alt: "The Network page with the Cloudflare WARP chain, the phone gateway and multiple network links",
+    title: "Network"
+  },
+  toc: [
+    { id: "warp", label: "Cloudflare WARP Chain" },
+    { id: "gateway", label: "Phone Gateway" },
+    { id: "hotspot", label: "Transparent Hotspot", os: "macos" },
+    { id: "multi-link", label: "Multiple Network Links", os: "macos" },
+    { id: "safety", label: "Safety" }
+  ],
+  contentHtml: `
+    <div class="docs-prose">
+      <h2 id="warp">Cloudflare WARP Chain</h2>
+      <p>
+        With <strong>Cloudflare WARP chain</strong> on, your traffic goes to your VPN server and then out through Cloudflare WARP, so websites see a Cloudflare address instead of your server's. The first time, the app registers a WARP identity for you (press the toggle; the key is made on your Mac by sing-box and never shown). <strong>Get a new WARP identity</strong> replaces it and <strong>Remove WARP</strong> deletes it. It applies at your next connect, and the WARP link travels through your VPN server, so your provider still sees that you use WARP.
+      </p>
+      <p>
+        Registration uses Cloudflare's public client interface, which is not an official product for third-party apps, so it can change or be limited by Cloudflare.
+      </p>
+
+      <h2 id="gateway">Phone Gateway</h2>
+      <p>
+        Turn on <strong>Phone gateway</strong> to let phones and other computers on your network use this VPN through a proxy on port 2088 (you can change the port). The page lists the address for each network you are on and the login (<code>phone</code> and a password made for you; <strong>New password</strong> makes another). On an iPhone: <em>Settings &rsaquo; Wi-Fi &rsaquo; your network &rsaquo; Configure Proxy &rsaquo; Manual</em>, enter the address and port, turn on Authentication and enter the login. On Android, set the proxy the same way; the Wi-Fi setting does not ask for a login, so use an app that supports one. It opens only with a password, and only while the VPN is connected.
+      </p>
+
+      <h2 id="hotspot">Transparent Hotspot</h2>
+      <p>
+        <strong>Experimental.</strong> Phones that join your Mac's <em>Internet Sharing</em> hotspot can use the VPN with no proxy settings at all. Turn on Internet Sharing in macOS, connect in <strong>Full System</strong> mode, and switch on <strong>Transparent hotspot</strong>; the page tells you when phones on the hotspot are going through the VPN. The first time it asks for your administrator password once, because the background service has to be updated. It uses a firewall rule of its own and restores the Mac's forwarding setting when you disconnect. It has been tested with a stand-in firewall, not yet with a real phone, so check it with an IP-check site on the phone.
+      </p>
+
+      <h2 id="multi-link">Multiple Network Links</h2>
+      <p>
+        <strong>Multiple network links</strong> connects the VPN over each link you tick (Wi-Fi, Ethernet, a phone shared by USB or hotspot). Each new connection uses whichever link is fastest at that moment, and traffic moves to the others when one drops. This is failover and load sharing across connections, <strong>not</strong> bonding: one big download still uses one link. It applies at your next connect.
+      </p>
+
+      <h2 id="safety">Safety</h2>
+      <ul>
+        <li>The gateway never opens without a password, and its settings are saved only on your Mac.</li>
+        <li>Anyone who knows the gateway login and is on your network can use your VPN, so use a network you trust.</li>
+        <li>Turning a feature off restores what it changed when you next disconnect.</li>
+      </ul>
+    </div>
+  `
+};

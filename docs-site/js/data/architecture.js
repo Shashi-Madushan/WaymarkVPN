@@ -34,7 +34,7 @@ window.DOCS_PAGES["architecture/system-overview"] = {
           <tbody>
             <tr>
               <td><strong>Frontend Shell</strong></td>
-              <td>Svelte 5 + Tailwind CSS + Vite</td>
+              <td>Svelte 5 + plain CSS + Vite</td>
               <td>WKWebView (Userspace)</td>
               <td>Reactive UI, menu bar popover, interactive charts, and settings.</td>
             </tr>

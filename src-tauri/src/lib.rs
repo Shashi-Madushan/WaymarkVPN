@@ -1,6 +1,8 @@
 mod allowlist;
 mod app_config;
 mod applog;
+#[cfg(target_os = "macos")]
+mod app_menu;
 mod app_update;
 mod appnap;
 #[cfg_attr(windows, path = "apps_windows.rs")]
@@ -18,6 +20,7 @@ mod diagnostics_bundle;
 mod downloads;
 mod error;
 mod feedback;
+mod features;
 mod fsutil;
 mod health;
 mod logs;
@@ -125,6 +128,8 @@ pub fn run() {
             warn_if_data_was_recovered(app.handle());
             logs::spawn_tailer(app.handle().clone());
             tray::setup(app.handle())?;
+            #[cfg(target_os = "macos")]
+            app_menu::setup(app.handle())?;
             sysproxy::restore_at_launch(&app.state::<AppState>().paths);
             auto_connect(app.handle());
             core::commands::spawn_background_check(app.handle().clone());
@@ -136,6 +141,7 @@ pub fn run() {
             network_watch::spawn(app.handle().clone());
             reliability::spawn_block_watch(app.handle().clone());
             sampler::spawn(app.handle().clone());
+            features::spawn_saver(app.handle().clone());
             register_deep_links(app.handle());
 
             if !std::env::args().any(|arg| arg == HIDDEN_FLAG) {
@@ -153,6 +159,22 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            features::adblock::commands::adblock_get,
+            features::adblock::commands::adblock_set,
+            features::adblock::commands::adblock_update_lists,
+            features::adblock::commands::adblock_suggestions,
+            features::adblock::commands::adblock_stats,
+            features::adblock::commands::adblock_clear_stats,
+            features::warp::commands::warp_get,
+            features::warp::commands::warp_set_enabled,
+            features::warp::commands::warp_register,
+            features::warp::commands::warp_forget,
+            features::gateway::commands::gateway_get,
+            features::gateway::commands::gateway_set,
+            features::gateway::commands::gateway_new_password,
+            features::gateway::commands::gateway_set_transparent,
+            features::multiwan::commands::multiwan_get,
+            features::multiwan::commands::multiwan_set,
             platform::platform,
             app_update::app_update_check,
             app_update::app_update_install,

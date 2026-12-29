@@ -158,7 +158,7 @@
 		stroke-width: 10;
 	}
 	.arc-dot {
-		stroke: var(--surface-strong, #fff);
+		stroke: var(--dialog-bg);
 		stroke-width: 2;
 	}
 	.compact-big {
@@ -205,7 +205,7 @@
 		stroke-linecap: round;
 	}
 	.hub {
-		fill: var(--dialog-bg, var(--surface-strong));
+		fill: var(--dialog-bg);
 		stroke: var(--hairline);
 		stroke-width: 2;
 	}

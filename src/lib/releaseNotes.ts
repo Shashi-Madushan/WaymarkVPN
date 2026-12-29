@@ -1,10 +1,22 @@
 export type NoteKind = 'new' | 'improved' | 'fixed';
 
-export type Note = { kind: NoteKind; title: string; text: string; page?: 'apps' | 'settings' | 'profiles' | 'routing' | 'connections' | 'home' };
+export type Note = { kind: NoteKind; title: string; text: string; page?: 'apps' | 'settings' | 'profiles' | 'routing' | 'connections' | 'home' | 'usage' | 'adblock' | 'network' };
 
 export type Release = { version: string; date: string; headline: string; notes: Note[] };
 
 export const releaseNotes: Release[] = [
+	{
+		version: '0.6.0',
+		date: '2026-12-29',
+		headline: 'A native macOS look, an ad blocker and network sharing',
+		notes: [
+			{ kind: 'new', title: 'Ad blocker', text: 'Block ads and trackers with lists you choose, your own rules and exceptions, and see what was stopped.', page: 'adblock' },
+			{ kind: 'new', title: 'WARP, phone gateway and multiple links', text: 'Add Cloudflare WARP after your server, let a phone use this VPN, or connect over several networks at once.', page: 'network' },
+			{ kind: 'improved', title: 'A new look', text: 'Every page, dialog and menu is redesigned to follow macOS, with a floating sidebar and grouped settings.', page: 'home' },
+			{ kind: 'improved', title: 'Appearance moved to Settings', text: 'Choose light, dark or automatic at the top of Settings.', page: 'settings' },
+			{ kind: 'improved', title: 'See where your data went', text: 'Data usage shows a ring chart beside the list of apps, websites and servers.', page: 'usage' }
+		]
+	},
 	{
 		version: '0.5.0',
 		date: '2026-12-17',

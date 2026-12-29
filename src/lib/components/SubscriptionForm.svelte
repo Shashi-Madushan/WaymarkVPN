@@ -104,8 +104,8 @@
 		display: grid;
 		gap: 8px;
 		padding: 8px 10px;
-		border-radius: 8px;
-		background: color-mix(in srgb, var(--hairline) 40%, transparent);
+		border-radius: var(--r-row);
+		background: var(--inset);
 	}
 	.option {
 		display: flex;
@@ -114,14 +114,14 @@
 	}
 	.option .grow {
 		display: grid;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 	small {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.error {
-		font-size: 12px;
-		color: var(--danger);
+		font-size: var(--text-sm);
+		color: var(--danger-text);
 	}
 </style>

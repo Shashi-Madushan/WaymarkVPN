@@ -7,7 +7,7 @@
 		label,
 		onchange
 	}: {
-		options: { value: T; label: string }[];
+		options: { value: T; label: string; count?: number }[];
 		value: T;
 		disabled?: boolean;
 		/** The marked option is inherited, not chosen: shown quietly instead of with the accent. */
@@ -28,51 +28,54 @@
 			{disabled}
 			onclick={() => onchange(option.value)}
 		>
-			{option.label}
+			{option.label}{#if option.count}<span class="count tabular">{option.count}</span>{/if}
 		</button>
 	{/each}
 </div>
 
 <style>
 	.segmented {
-		display: flex;
-		gap: 2px;
+		display: inline-flex;
+		gap: 1px;
 		padding: 2px;
-		border-radius: 10px;
-		background: var(--hairline);
+		border-radius: var(--r-control);
+		background: var(--control);
 	}
 	button {
 		flex: 1;
+		min-height: 24px;
 		border: 0;
 		background: transparent;
-		padding: 5px 10px;
-		border-radius: 8px;
-		color: var(--fg-muted);
+		padding: 2px 13px;
+		border-radius: var(--r-control);
+		color: var(--fg);
+		font-size: var(--text-md);
 		white-space: nowrap;
-		transition:
-			background 0.15s,
-			color 0.15s;
+		transition: background 0.15s;
 	}
 	button.active {
-		background: color-mix(in srgb, var(--accent) 24%, var(--surface-strong));
-		color: var(--fg);
-		font-weight: 600;
-		box-shadow:
-			inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent),
-			0 1px 3px rgb(0 0 0 / 0.15);
+		background: var(--knob);
+		font-weight: 500;
+		box-shadow: var(--shadow-knob);
 	}
 	button.active.soft {
-		background: color-mix(in srgb, var(--fg) 10%, transparent);
-		font-weight: 500;
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent);
+		background: var(--control);
+		box-shadow: none;
+		font-weight: 400;
 	}
 	button:not(.active):not(:disabled):hover {
-		color: var(--fg);
+		background: var(--control);
 	}
 	button:disabled {
 		opacity: 0.55;
 	}
 	button.active:disabled {
 		opacity: 0.8;
+	}
+	.count {
+		margin-left: 6px;
+		font-size: var(--text-xs);
+		font-weight: 400;
+		opacity: 0.75;
 	}
 </style>

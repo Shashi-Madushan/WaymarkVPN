@@ -30,7 +30,20 @@ const mock = `
   const platform = win
     ? { os: 'windows', tun: false, killSwitch: false, rootService: false, systemProxy: true, appNap: false, speedInTray: false }
     : { os: 'macos', tun: true, killSwitch: true, rootService: true, systemProxy: true, appNap: true, speedInTray: true };
-  const rows = { app_info: info, platform, snapshot: snap, exit_ip: '203.0.113.42' };
+  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.now() - (29 - i) * 864e5); return { date: d.toISOString().slice(0, 10), dns: Math.round(40 + 60 * Math.sin(i / 4) ** 2 + (i * 7) % 23), connection: Math.round(12 + 18 * Math.cos(i / 5) ** 2) }; });
+  const sum = (n) => days.slice(-n).reduce((a, d) => ({ dns: a.dns + d.dns, connection: a.connection + d.connection }), { dns: 0, connection: 0 });
+  const adblockStats = { today: sum(1), week: sum(7), month: sum(30), total: { dns: 18420, connection: 4210 }, days,
+    top: [['googleads.g.doubleclick.net', 842], ['app-measurement.com', 611], ['graph.facebook.com', 402], ['ads.mopub.com', 310], ['adservice.google.com', 288], ['pixel.adsafeprotected.com', 190]].map(([domain, count]) => ({ domain, count })),
+    recent: [['googleads.g.doubleclick.net', 'dns'], ['ads.mopub.com', 'connection'], ['app-measurement.com', 'dns'], ['adservice.google.com', 'dns']].map(([domain, layer], i) => ({ at: now - i * 7, domain, layer })) };
+  const src = (name, url, names, failed = false) => ({ name, url, enabled: true, names, updated: now - 7200, failed });
+  const sources = [src('StevenBlack Unified Hosts', 'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts', 90756), src("Peter Lowe's Ad Servers", 'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext', 3585), src('AdGuard DNS filter', 'https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt', 206228)];
+  const adblockView = { settings: { enabled: true, blockMode: 'null', sources: sources.map(({ name, url, enabled }) => ({ name, url, enabled })), suggestionsUrl: 'https://v.firebog.net/hosts/lists.php?type=tick', refreshDays: 3, regex: ['^ads?[0-9]*\\\\.example\\\\.com$'], captureDns: true, blockBypass: true, dnsLayer: true, connectionLayer: true, customBlock: ['ads.example.com'], allow: ['shop.example.com'] }, active: true,
+    sources, gravity: { names: 287412, builtAt: now - 7200, perList: {}, failed: [] }, captureSupported: true };
+  const rows = { app_info: info, platform, snapshot: snap, exit_ip: '203.0.113.42', adblock_get: adblockView, adblock_set: adblockView, adblock_suggestions: [{ name: 'adaway.org/hosts.txt', url: 'https://adaway.org/hosts.txt' }, { name: 'v.firebog.net/Easylist.txt', url: 'https://v.firebog.net/hosts/Easylist.txt' }, { name: 'hostfiles.frogeye.fr/firstparty-trackers-hosts.txt', url: 'https://hostfiles.frogeye.fr/firstparty-trackers-hosts.txt' }], adblock_stats: adblockStats,
+    warp_get: { enabled: true, registered: true, address: '172.16.0.2', active: true },
+    gateway_get: { enabled: true, port: 2088, username: 'phone', password: 'a1b2c3d4e5f6', addresses: [{ label: 'Local network', interface: 'en0', ip: '192.168.1.20' }, { label: 'Hotspot (Internet Sharing)', interface: 'bridge100', ip: '192.168.2.1' }], transparent: true, transparentSupported: true, sharingNetwork: '192.168.2.1', active: true },
+    multiwan_get: { supported: true, active: false, settings: { enabled: true, links: [{ interface: 'en0', enabled: true }, { interface: 'en7', enabled: true }] },
+      adapters: [{ interface: 'en0', name: 'Wi-Fi', address: '192.168.1.20', active: true }, { interface: 'en7', name: 'iPhone USB', address: '172.20.10.2', active: true }, { interface: 'en5', name: 'Ethernet', address: null, active: false }] } };
   let n = 0;
   window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
   window.__TAURI_INTERNALS__ = {

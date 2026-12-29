@@ -67,6 +67,23 @@ What it does:
 Other options: `--dmg`, `--base-url <url>` for a host other than GitHub, `--notes-file`, `--draft`,
 `--allow-dirty`, and `--dry-run` to print the plan without building.
 
+## Download and user numbers
+
+```bash
+npm run stats            # per-release table of downloads
+npm run stats -- --save  # also keep a snapshot in release/, so the next run shows what changed
+```
+
+It reads the public GitHub release data (needs `gh auth status`); the app itself reports nothing, so
+the "No telemetry" promise holds.
+
+- **Installs** are first-time downloads of the `.dmg` and Windows installer.
+- **Update checks** is how often installed apps fetched `latest.json`. It is the closest thing to a user
+  count without tracking: one install checks many times, and a manual check counts too, so read it as a
+  trend, not a head count.
+- GitHub keeps only running totals, so run with `--save` now and then to see change over time.
+- Downloads through other mirrors or from CI artifacts are not counted.
+
 ## Where the update controls are in the app
 
 - **Settings → App updates:** current version, **Check now**, and "When an update is available"

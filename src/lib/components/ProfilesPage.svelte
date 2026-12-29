@@ -244,7 +244,7 @@
 						{@const selected = profile.id === app.activeId && !app.auto.enabled}
 						<li class="item row" class:selected>
 							<button class="pick grow" onclick={() => app.select(profile.id)} title={app.connected ? 'Switch to this server' : 'Use this server'} aria-pressed={selected}>
-								<span class="radio" aria-hidden="true"></span>
+								<svg class="tick" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
 								<span class="flag">{profileFlag(profile.name, profile.server)}</span>
 								<span class="text">
 									{#if renaming === profile.id}
@@ -301,15 +301,15 @@
 									⋯
 								</button>
 								{#if menuFor === profile.id}
-									<div class="menu" role="menu" style="top: {menuPos.top}px; right: {menuPos.right}px;">
-										<button role="menuitem" onclick={() => ((editing = profile), (menuFor = null))}>Edit…</button>
-										<button role="menuitem" onclick={() => ((renaming = profile.id), (menuFor = null))}>Rename</button>
-										<button role="menuitem" onclick={() => (app.duplicate(profile.id), (menuFor = null))}>Duplicate</button>
+									<div class="menu menu-surface" role="menu" style="top: {menuPos.top}px; right: {menuPos.right}px;">
+										<button class="menu-row" role="menuitem" onclick={() => ((editing = profile), (menuFor = null))}>Edit…</button>
+										<button class="menu-row" role="menuitem" onclick={() => ((renaming = profile.id), (menuFor = null))}>Rename</button>
+										<button class="menu-row" role="menuitem" onclick={() => (app.duplicate(profile.id), (menuFor = null))}>Duplicate</button>
 										<hr />
-										<button role="menuitem" onclick={() => copyLink(profile)}>Copy link</button>
-										<button role="menuitem" onclick={() => ((sharing = profile), (menuFor = null))}>Show QR code</button>
+										<button class="menu-row" role="menuitem" onclick={() => copyLink(profile)}>Copy link</button>
+										<button class="menu-row" role="menuitem" onclick={() => ((sharing = profile), (menuFor = null))}>Show QR code</button>
 										<hr />
-										<button role="menuitem" class="danger" onclick={() => ((deleteTarget = profile), (menuFor = null))}>Delete…</button>
+										<button class="menu-row danger" role="menuitem" onclick={() => ((deleteTarget = profile), (menuFor = null))}>Delete…</button>
 									</div>
 								{/if}
 							</span>
@@ -421,7 +421,7 @@
 		min-width: 0;
 	}
 	.count {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	ul {
@@ -436,16 +436,7 @@
 		padding-right: 8px;
 	}
 	.row.selected {
-		background: color-mix(in srgb, var(--accent) 9%, transparent);
-	}
-	.row.selected::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 0;
-		bottom: 0;
-		width: 3px;
-		background: var(--accent);
+		background: color-mix(in srgb, var(--accent) 12%, transparent);
 	}
 	.list.compact .row {
 		padding-block: 0;
@@ -463,20 +454,19 @@
 		background: none;
 		text-align: left;
 	}
-	.radio {
+	.tick {
 		flex: none;
-		width: 14px;
-		height: 14px;
-		border-radius: 50%;
-		border: 2px solid var(--hairline);
+		width: 12px;
+		height: 10px;
+		color: var(--link);
+		visibility: hidden;
 	}
-	.selected .radio {
-		border-color: var(--accent);
-		background: radial-gradient(var(--accent) 38%, transparent 42%);
+	.selected .tick {
+		visibility: visible;
 	}
 	.flag {
 		flex: none;
-		font-size: 16px;
+		font-size: var(--text-xl);
 	}
 	.text {
 		display: grid;
@@ -492,7 +482,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.rename {
@@ -504,7 +494,7 @@
 	.proto {
 		flex: none;
 		width: 110px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	.spark {
@@ -514,34 +504,23 @@
 	.ping {
 		flex: none;
 		width: 84px;
-		min-height: 28px;
+		min-height: 26px;
+		padding: 0 8px;
 		border: 0;
 		background: none;
-		border-radius: 6px;
+		border-radius: var(--r-control);
 		text-align: left;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		font-variant-numeric: tabular-nums;
 	}
 	.ping:hover {
-		background: var(--hairline);
+		background: var(--control);
 	}
 	.ping .muted {
 		color: var(--fg-muted);
 	}
 	.icon-btn {
-		flex: none;
-		min-width: 28px;
-		min-height: 28px;
-		border: 0;
-		background: none;
-		border-radius: 6px;
-		color: var(--fg-muted);
-		font-size: 15px;
-		line-height: 1;
-	}
-	.icon-btn:hover {
-		background: var(--hairline);
-		color: var(--fg);
+		font-size: var(--text-lg);
 	}
 	.star.on {
 		color: var(--warn);
@@ -553,36 +532,26 @@
 	.menu {
 		position: fixed;
 		z-index: 999;
-		min-width: 168px;
+		min-width: 178px;
 		display: grid;
-		padding: 4px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
 	}
-	.menu button {
-		border: 0;
-		background: none;
-		text-align: left;
-		padding: 6px 10px;
-		border-radius: 6px;
-		font-size: 13px;
-	}
-	.menu button:hover {
-		background: var(--accent);
+	.menu-row:hover,
+	.menu-row:focus-visible {
+		background: var(--accent-fill);
 		color: white;
+		outline: none;
 	}
-	.menu button.danger {
-		color: var(--danger);
+	.menu-row.danger {
+		color: var(--danger-text);
 	}
-	.menu button.danger:hover {
-		background: var(--danger);
+	.menu-row.danger:hover,
+	.menu-row.danger:focus-visible {
+		background: #d70015;
 		color: white;
 	}
 	.menu hr {
-		width: 100%;
-		margin: 4px 0;
+		width: calc(100% - 20px);
+		margin: 5px 10px;
 		border: 0;
 		border-top: 1px solid var(--hairline);
 	}
@@ -595,7 +564,7 @@
 	}
 	.empty h2 {
 		margin: 0;
-		font-size: 17px;
+		font-size: var(--text-xl);
 	}
 	.empty p {
 		margin: 0;
@@ -617,8 +586,8 @@
 		color: var(--fg-muted);
 	}
 	.error {
-		font-size: 12px;
-		color: var(--danger);
+		font-size: var(--text-sm);
+		color: var(--danger-text);
 	}
 	.sub-row {
 		display: grid;
@@ -633,19 +602,14 @@
 	.sub-top .grow {
 		display: grid;
 	}
-	.btn.small {
-		min-height: 26px;
-		padding: 3px 10px;
-		font-size: 12px;
-	}
 	.quota {
 		display: grid;
 		gap: 4px;
 	}
 	.meter {
-		height: 4px;
-		border-radius: 2px;
-		background: var(--hairline);
+		height: 5px;
+		border-radius: 3px;
+		background: var(--control);
 		overflow: hidden;
 	}
 	.meter div {

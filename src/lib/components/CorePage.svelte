@@ -120,7 +120,7 @@
 						<span class="sub">{status?.error ?? 'The VPN needs the sing-box engine to connect.'}</span>
 					</span>
 					{#if status}
-						<button class="btn primary" disabled={busy} onclick={() => (core.releases.length ? install(core.releases[0]) : core.check())}>
+						<button class="btn small primary" disabled={busy} onclick={() => (core.releases.length ? install(core.releases[0]) : core.check())}>
 							{core.releases.length ? `Install ${core.releases[0].version}` : 'Find latest version'}
 						</button>
 					{/if}
@@ -151,7 +151,7 @@
 				<span class="st">{#if managedActive === null && status?.system}<span class="state ok">Active</span>{:else if !status?.system}<span class="muted">Not installed</span>{:else}<span class="muted">Installed</span>{/if}</span>
 				<span class="act">
 					{#if !(managedActive === null && status?.system)}
-						<button class="btn" disabled={!status?.system || app.locked} onclick={() => core.use(null)}>Use</button>
+						<button class="btn small" disabled={!status?.system || app.locked} onclick={() => core.use(null)}>Use</button>
 					{/if}
 				</span>
 			</div>
@@ -162,8 +162,8 @@
 						{#if core.rollbackTarget}Engine misbehaving after an update? Version <span class="mono">{core.rollbackTarget}</span> worked before.{:else}Older versions are kept on disk.{/if}
 					</span>
 					<span class="act">
-						{#if core.rollbackTarget}<button class="btn" disabled={app.locked} onclick={() => core.rollback()}>Roll back</button>{/if}
-						{#if (status?.installed.length ?? 0) > 2 || !core.rollbackTarget}<button class="btn" onclick={() => core.removeOld()}>Remove old versions</button>{/if}
+						{#if core.rollbackTarget}<button class="btn small" disabled={app.locked} onclick={() => core.rollback()}>Roll back</button>{/if}
+						{#if (status?.installed.length ?? 0) > 2 || !core.rollbackTarget}<button class="btn small" onclick={() => core.removeOld()}>Remove old versions</button>{/if}
 					</span>
 				</div>
 			{/if}
@@ -178,8 +178,8 @@
 					<span class="st">{#if managedActive === item.version}<span class="state ok">Active</span>{:else}<span class="muted">Installed</span>{/if}</span>
 					<span class="act">
 						{#if managedActive !== item.version}
-							<button class="btn" disabled={app.locked} onclick={() => core.use(item.version)}>Use</button>
-							<button class="btn danger" onclick={() => core.remove(item.version)}>Remove</button>
+							<button class="btn small" disabled={app.locked} onclick={() => core.use(item.version)}>Use</button>
+							<button class="btn small danger" onclick={() => core.remove(item.version)}>Remove</button>
 						{/if}
 					</span>
 				</div>
@@ -199,7 +199,7 @@
 					<span class="meta">{date(release.publishedAt)} · {formatBytes(release.size)}</span>
 					<span class="st">{#if rel === 'newer'}<span class="state info">Newer</span>{:else}<span class="muted">Older</span>{/if}</span>
 					<span class="act">
-						<button class="btn" class:primary={rel === 'newer'} disabled={core.installing !== null || app.locked} onclick={() => install(release)}>
+						<button class="btn small" class:primary={rel === 'newer'} disabled={core.installing !== null || app.locked} onclick={() => install(release)}>
 							{confirming === release.version ? 'Install anyway' : 'Install'}
 						</button>
 					</span>
@@ -236,7 +236,7 @@
 			{#if platform.isMac}
 			<div class="item">
 				<span class="grow">Upgrade with Homebrew<span class="sub mono">brew upgrade sing-box</span></span>
-				<button class="btn" disabled={core.installing !== null || app.locked} onclick={() => core.brewUpgrade()}>
+				<button class="btn small" disabled={core.installing !== null || app.locked} onclick={() => core.brewUpgrade()}>
 					{core.installing === 'brew' ? 'Upgrading…' : 'Run'}
 				</button>
 			</div>
@@ -270,19 +270,17 @@
 		flex-wrap: wrap;
 	}
 	.features .missing {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.note {
-		color: var(--warn);
-		background: color-mix(in srgb, var(--warn) 8%, transparent);
+		color: var(--warn-text);
 	}
 	.table .th {
-		min-height: 30px;
+		min-height: 28px;
 		padding-block: 4px;
-		font-size: 11px;
-		font-weight: 600;
+		font-size: var(--text-xs);
+		font-weight: 500;
 		color: var(--fg-muted);
-		background: color-mix(in srgb, var(--hairline) 50%, transparent);
 	}
 	.table .item {
 		flex-wrap: wrap;
@@ -290,13 +288,13 @@
 	.meta {
 		width: 150px;
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	.st {
 		width: 96px;
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.act {
 		width: 132px;
@@ -320,27 +318,19 @@
 		padding-bottom: 4px;
 	}
 	.warn {
-		color: var(--warn);
-		font-size: 12px;
+		color: var(--warn-text);
+		font-size: var(--text-sm);
 	}
 	.foot {
 		padding: 0 4px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
-	}
-	.btn {
-		min-height: 26px;
-		padding: 3px 10px;
-		font-size: 12px;
-	}
-	.btn:disabled {
-		opacity: 0.45;
 	}
 	.notes {
 		margin: 0;
 		padding: 10px;
-		border-radius: 8px;
-		background: var(--hairline);
+		border-radius: var(--r-row);
+		background: var(--control);
 		font: 11px/1.45 ui-monospace, 'SF Mono', Menlo, monospace;
 		white-space: pre-wrap;
 		max-height: 180px;

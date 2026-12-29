@@ -126,7 +126,7 @@
 				</div>
 			</div>
 
-			<button type="button" class="btn primary run-btn" disabled={checking} onclick={run}>
+			<button type="button" class="btn run-btn" class:primary={!result} disabled={checking} onclick={run}>
 				{#if checking}<span class="spinner" aria-hidden="true"></span>{/if}
 				<span>{checking ? 'Checking…' : result ? 'Run again' : 'Run checks'}</span>
 			</button>
@@ -309,12 +309,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		padding: 18px 20px;
-		background: var(--surface-strong);
-		transition: border-color 0.2s;
-	}
-	.audit-hero.bad {
-		border-color: color-mix(in srgb, var(--danger) 40%, var(--hairline));
+		padding: 16px 18px;
 	}
 	.audit-head {
 		display: flex;
@@ -335,21 +330,20 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 13px;
-		border: 1px solid var(--hairline);
-		background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 18%, transparent), transparent), var(--surface);
+		width: 40px;
+		height: 40px;
+		border-radius: var(--r-inner);
+		background: color-mix(in srgb, var(--tone) 15%, transparent);
 		color: var(--tone);
 	}
 	.badge.ok {
 		--tone: var(--ok-text);
 	}
 	.badge.bad {
-		--tone: var(--danger);
+		--tone: var(--danger-text);
 	}
 	.badge.idle {
-		--tone: var(--accent);
+		--tone: var(--link);
 	}
 	.audit-copy {
 		display: grid;
@@ -392,29 +386,23 @@
 	}
 	.headline {
 		margin: 0;
-		font-size: 16px;
-		font-weight: 650;
-		letter-spacing: -0.015em;
+		font-size: var(--text-xl);
+		font-weight: 600;
 		color: var(--fg);
 	}
 	.headline.ok {
 		color: var(--ok-text);
 	}
 	.headline.bad {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.time-pill {
-		font-size: 11px;
-		font-weight: 500;
-		padding: 1px 8px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.audit-sub {
 		margin: 0;
-		font-size: 12.5px;
+		font-size: var(--text-sm);
 		color: var(--fg-muted);
 	}
 	.run-btn {
@@ -442,12 +430,11 @@
 	}
 	.route-cell {
 		display: grid;
-		gap: 4px;
+		gap: 3px;
 		align-content: start;
 		padding: 11px 13px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.cell-head {
 		display: flex;
@@ -456,25 +443,19 @@
 		gap: 6px;
 	}
 	.cell-tag {
-		font-size: 10.5px;
-		font-weight: 600;
-		padding: 1px 7px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
+		font-size: var(--text-xs);
+		font-weight: 500;
 		color: var(--fg-muted);
-		background: var(--surface-strong);
 	}
 	.cell-tag.ok {
 		color: var(--ok-text);
-		border-color: color-mix(in srgb, var(--ok) 35%, var(--hairline));
 	}
 	.cell-tag.bad {
-		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 40%, var(--hairline));
+		color: var(--danger-text);
 	}
 	.cell-ip {
-		font-size: 14.5px;
-		font-weight: 650;
+		font-size: var(--text-lg);
+		font-weight: 600;
 		color: var(--fg);
 		user-select: text;
 		overflow: hidden;
@@ -487,7 +468,7 @@
 	}
 	.cell-meta,
 	.cell-org {
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -501,7 +482,7 @@
 		padding-top: 12px;
 		border-top: 1px solid var(--hairline);
 		color: var(--fg-muted);
-		font-size: 12.5px;
+		font-size: var(--text-md);
 	}
 
 	/* ---- Speed Test Bento Card ---- */
@@ -509,8 +490,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		padding: 18px 20px;
-		background: var(--surface-strong);
+		padding: 16px 18px;
 	}
 	.speed-head {
 		display: flex;
@@ -532,32 +512,29 @@
 	}
 	.card-title {
 		margin: 0;
-		font-size: 15px;
-		font-weight: 650;
-		letter-spacing: -0.01em;
-		color: var(--fg);
+		font-size: var(--text-lg);
+		font-weight: 600;
 	}
 	.phase-pill {
-		font-size: 11px;
-		font-weight: 600;
+		font-size: var(--text-xs);
+		font-weight: 500;
 		padding: 1px 8px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		border-radius: var(--r-tag);
+		background: var(--control);
 		color: var(--fg-muted);
 	}
 	.phase-pill.active {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
-		color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 14%, transparent);
+		color: var(--link);
 	}
 	.phase-pill.done {
-		border-color: color-mix(in srgb, var(--ok) 40%, var(--hairline));
+		background: color-mix(in srgb, var(--ok) 15%, transparent);
 		color: var(--ok-text);
 	}
 	.phase-track {
 		height: 3px;
 		border-radius: 2px;
-		background: var(--hairline);
+		background: var(--control);
 		overflow: hidden;
 	}
 	.phase-fill {
@@ -582,9 +559,8 @@
 		display: grid;
 		place-items: center;
 		padding: 14px 16px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.metrics-panel {
 		display: flex;
@@ -596,24 +572,20 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		gap: 4px;
-		padding: 12px 15px;
-		border-radius: 12px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
-		transition: border-color 0.2s, background-color 0.2s;
+		gap: 3px;
+		padding: 11px 14px;
+		border-radius: var(--r-inner);
+		background: var(--inset);
+		transition: background-color 0.2s;
 	}
 	.metric-card.now {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+		background: color-mix(in srgb, var(--accent) 13%, transparent);
 	}
 	.metric-card.down.now {
-		border-color: var(--down);
-		background: color-mix(in srgb, var(--down) 7%, var(--surface));
+		background: color-mix(in srgb, var(--down) 13%, transparent);
 	}
 	.metric-card.up.now {
-		border-color: var(--up);
-		background: color-mix(in srgb, var(--up) 7%, var(--surface));
+		background: color-mix(in srgb, var(--up) 18%, transparent);
 	}
 	.metric-head {
 		display: flex;
@@ -622,7 +594,7 @@
 		gap: 8px;
 	}
 	.metric-sub {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 	.live-dot {
@@ -642,9 +614,8 @@
 		display: inline-flex;
 		align-items: baseline;
 		gap: 3px;
-		font-size: 24px;
-		font-weight: 700;
-		letter-spacing: -0.025em;
+		font-size: var(--text-2xl);
+		font-weight: 600;
 		line-height: 1.1;
 		color: var(--fg);
 	}
@@ -653,10 +624,9 @@
 	}
 	.metric-val.empty {
 		color: var(--fg-muted);
-		font-weight: 600;
 	}
 	.metric-val small {
-		font-size: 12px;
+		font-size: var(--text-sm);
 		font-weight: 500;
 		color: var(--fg-muted);
 	}
@@ -665,18 +635,16 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
-		padding: 10px 12px;
-		border-radius: 10px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		padding: 8px 8px 8px 14px;
+		border-radius: var(--r-inner);
+		background: var(--inset);
 	}
 	.speed-error {
 		margin: 0;
-		padding: 9px 12px;
-		border-radius: 10px;
-		font-size: 12px;
-		color: var(--danger);
-		border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+		padding: 9px 14px;
+		border-radius: var(--r-inner);
+		font-size: var(--text-sm);
+		color: var(--danger-text);
 		background: color-mix(in srgb, var(--danger) 10%, transparent);
 	}
 

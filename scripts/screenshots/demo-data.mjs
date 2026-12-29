@@ -8,7 +8,7 @@ const protocols = JSON.parse(readFileSync(new URL('./protocols.json', import.met
 
 /** Returns JavaScript that installs a fake Tauri backend before the app loads. */
 /** `systemProxy`: connected in Proxy Only mode with the macOS system proxy set. */
-export function demoScript({ connected = true, withServers = true, capOffer = false, systemProxy = false, name = 'Waymark', version = '0.4.0' } = {}) {
+export function demoScript({ connected = true, withServers = true, capOffer = false, systemProxy = false, name = 'Waymark', version = '0.6.0' } = {}) {
 	return `(${install.toString()})(${JSON.stringify({ connected, withServers, capOffer, systemProxy, name, version, protocols })});`;
 }
 
@@ -174,7 +174,28 @@ function install(opts) {
 	const emit = (ev, payload) => (listeners[ev] || []).forEach((h) => cbs[h] && cbs[h]({ event: ev, id: 0, payload }));
 	window.__demoEmit = emit;
 
+	// The ad blocker and network pages: made-up counts, example.com names and documentation-range addresses.
+	const blockDays = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.now() - (29 - i) * 864e5); return { date: d.toISOString().slice(0, 10), dns: Math.round(40 + 60 * Math.sin(i / 4) ** 2 + (i * 7) % 23), connection: Math.round(12 + 18 * Math.cos(i / 5) ** 2) }; });
+	const blockSum = (n) => blockDays.slice(-n).reduce((a, d) => ({ dns: a.dns + d.dns, connection: a.connection + d.connection }), { dns: 0, connection: 0 });
+	const adblockStats = { today: blockSum(1), week: blockSum(7), month: blockSum(30), total: { dns: 18420, connection: 4210 }, days: blockDays,
+		top: [['ads.example.net', 842], ['metrics.example.org', 611], ['tracker.example.com', 402], ['banner.example.net', 310], ['pixel.example.org', 288], ['beacon.example.com', 190]].map(([domain, count]) => ({ domain, count })),
+		recent: [['ads.example.net', 'dns'], ['banner.example.net', 'connection'], ['metrics.example.org', 'dns'], ['pixel.example.org', 'dns']].map(([domain, layer], i) => ({ at: now - i * 7, domain, layer })) };
+	const listSource = (name, url, names) => ({ name, url, enabled: true, names, updated: now - 7200, failed: false });
+	const blockSources = [
+		listSource('StevenBlack Unified Hosts', 'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts', 90756),
+		listSource("Peter Lowe's Ad Servers", 'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext', 3585),
+		listSource('AdGuard DNS filter', 'https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt', 206228)
+	];
+	const adblockView = { settings: { enabled: true, blockMode: 'null', sources: blockSources.map(({ name, url, enabled }) => ({ name, url, enabled })), suggestionsUrl: 'https://v.firebog.net/hosts/lists.php?type=tick', refreshDays: 3, regex: ['^ads?[0-9]*\\.example\\.com$'], captureDns: true, blockBypass: true, dnsLayer: true, connectionLayer: true, customBlock: ['ads.example.com'], allow: ['shop.example.com'] }, active: opts.connected,
+		sources: blockSources, gravity: { names: 287412, builtAt: now - 7200, perList: {}, failed: [] }, captureSupported: true };
 	const handlers = {
+		adblock_get: () => adblockView,
+		adblock_set: () => adblockView,
+		adblock_stats: () => adblockStats,
+		adblock_suggestions: () => [{ name: 'adaway.org/hosts.txt', url: 'https://adaway.org/hosts.txt' }, { name: 'v.firebog.net/Easylist.txt', url: 'https://v.firebog.net/hosts/Easylist.txt' }],
+		warp_get: () => ({ enabled: true, registered: true, address: '172.16.0.2', active: opts.connected }),
+		gateway_get: () => ({ enabled: true, port: 2088, username: 'phone', password: 'a1b2c3d4e5f6', addresses: [{ label: 'Local network', interface: 'en0', ip: '192.168.1.20' }, { label: 'Hotspot (Internet Sharing)', interface: 'bridge100', ip: '192.168.2.1' }], transparent: true, transparentSupported: true, sharingNetwork: '192.168.2.1', active: opts.connected }),
+		multiwan_get: () => ({ supported: true, active: false, settings: { enabled: true, links: [{ interface: 'en0', enabled: true }, { interface: 'en7', enabled: true }] }, adapters: [{ interface: 'en0', name: 'Wi-Fi', address: '192.168.1.20', active: true }, { interface: 'en7', name: 'iPhone USB', address: '172.20.10.2', active: true }, { interface: 'en5', name: 'Ethernet', address: null, active: false }] }),
 		platform: () => ({ os: 'macos', tun: true, killSwitch: true, rootService: true, systemProxy: true, appNap: true, speedInTray: true }),
 		app_info: () => ({ name: opts.name, brand: 'Apzur', version: opts.version, updatesConfigured: false, feedbackConfigured: false, protocols: opts.protocols }),
 		new_profile: (a) => {

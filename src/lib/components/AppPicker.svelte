@@ -26,7 +26,7 @@
 	let focused = $state(0);
 	let input = $state<HTMLInputElement>();
 	let menu = $state<HTMLDivElement>();
-	let pos = $state({ left: 0, top: 0, width: 0 });
+	let pos = $state({ left: 0, top: 0, width: 0, max: 0 });
 
 	installedApps().then((list) => {
 		apps = list;
@@ -46,7 +46,7 @@
 	function show() {
 		if (!input) return;
 		const r = input.getBoundingClientRect();
-		pos = { left: r.left, top: r.bottom + 4, width: Math.max(r.width, 260) };
+		pos = { left: r.left, top: r.bottom + 4, width: Math.max(r.width, 260), max: Math.max(120, Math.min(320, window.innerHeight - r.bottom - 16)) };
 		open = true;
 		focused = 0;
 	}
@@ -99,10 +99,10 @@
 />
 
 {#if open}
-	<div class="menu" id={listId} bind:this={menu} role="listbox" aria-label="Installed apps" style:left="{pos.left}px" style:top="{pos.top}px" style:width="{pos.width}px">
+	<div class="menu menu-surface" id={listId} bind:this={menu} role="listbox" aria-label="Installed apps" style:left="{pos.left}px" style:top="{pos.top}px" style:width="{pos.width}px" style:max-height="{pos.max}px">
 		{#each matches as app, i (app.path)}
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<div class="option" class:focused={i === focused} data-focused={i === focused} role="option" tabindex="-1" aria-selected={app.path === value} onpointermove={() => (focused = i)} onclick={() => pick(app)}>
+			<div class="option menu-row" class:focused={i === focused} data-focused={i === focused} role="option" tabindex="-1" aria-selected={app.path === value} onpointermove={() => (focused = i)} onclick={() => pick(app)}>
 				<span class="name">{app.name}</span>
 				<span class="where">{where(app.path)}</span>
 			</div>
@@ -119,28 +119,15 @@
 	.menu {
 		position: fixed;
 		z-index: 2000;
-		max-height: 220px;
 		max-width: calc(100vw - 16px);
 		overflow-y: auto;
-		padding: 4px;
-		border: 1px solid var(--hairline);
-		border-radius: 9px;
-		background: color-mix(in srgb, var(--surface-strong) 96%, transparent);
-		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
 	}
 	.option {
-		display: flex;
 		align-items: baseline;
-		gap: 8px;
-		padding: 5px 8px;
-		border-radius: 6px;
-		font-size: 12px;
-		cursor: pointer;
 	}
 	.option.focused {
-		background: var(--hairline);
+		background: var(--accent-fill);
+		color: white;
 	}
 	.name {
 		flex: 1;
@@ -151,8 +138,11 @@
 	}
 	.where,
 	.none {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
+	}
+	.focused .where {
+		color: rgb(255 255 255 / 0.85);
 	}
 	.none {
 		padding: 6px 8px;

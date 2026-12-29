@@ -18,7 +18,7 @@
 <span class="caption">Data usage</span>
 {#if usage.settings}
 	{@const s = usage.settings}
-	<div class="settings card">
+	<div class="rows card">
 		<label>
 			<span><strong>Monthly data limit</strong><small>In GB. Leave empty for no limit. You are warned as you get close.</small></span>
 			<input class="input num" type="number" min="0" step="1" value={quotaGb} placeholder="No limit" onchange={(e) => usage.saveSettings({ quotaBytes: e.currentTarget.value ? Math.round(Number(e.currentTarget.value) * GIB) : null })} />
@@ -27,7 +27,7 @@
 			<span><strong>Month starts on day</strong><small>The day your data plan or billing cycle resets.</small></span>
 			<input class="input num" type="number" min="1" max="31" value={s.cycleDay} onchange={(e) => usage.saveSettings({ cycleDay: Math.min(31, Math.max(1, Number(e.currentTarget.value) || 1)) })} />
 		</label>
-		<div class="row">
+		<div>
 			<span><strong>When the limit is reached</strong><small>Choose whether to just tell you or also disconnect.</small></span>
 			<Select
 				value={s.quotaAction}
@@ -39,7 +39,7 @@
 	</div>
 
 	<span class="caption">Usage privacy</span>
-	<div class="settings card">
+	<div class="rows card">
 		<label>
 			<span><strong>Track apps</strong><small>See which apps used your data. Estimated, and stored only on this {platform.device}.</small></span>
 			<input type="checkbox" checked={s.recordApps} onchange={(e) => saveToggle(e, (on) => usage.saveSettings({ recordApps: on }))} />
@@ -52,7 +52,7 @@
 			<span><strong>Pause counting</strong><small>Stop recording new usage until you turn this off.</small></span>
 			<input type="checkbox" checked={s.paused} onchange={(e) => saveToggle(e, (on) => usage.saveSettings({ paused: on }))} />
 		</label>
-		<div class="row">
+		<div>
 			<span><strong>Keep app and website history</strong><small>Older detail is deleted automatically. Totals are kept.</small></span>
 			<Select
 				value={String(s.detailRetentionDays)}
@@ -66,7 +66,7 @@
 				onchange={(v) => usage.saveSettings({ detailRetentionDays: Number(v) })}
 			/>
 		</div>
-		<div class="row">
+		<div>
 			<span><strong>Delete history</strong><small>This cannot be undone.</small></span>
 			<span class="buttons">
 				<button class="btn" onclick={() => usage.clearDetails()}>Clear app and website history</button>
@@ -80,35 +80,13 @@
 		</div>
 	</div>
 {:else}
-	<div class="settings card"><div class="row"><small>Loading…</small></div></div>
+	<div class="rows card"><div><small>Loading…</small></div></div>
 {/if}
 
 <style>
-	.settings {
-		display: grid;
-		margin-bottom: 10px;
-	}
-	label,
-	.row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
-		padding: 12px 14px;
-	}
-	label + label,
-	label + .row,
-	.row + .row {
-		border-top: 1px solid var(--hairline);
-	}
-	span {
-		display: grid;
-	}
-	small {
-		color: var(--fg-muted);
-	}
 	.num {
 		width: 110px;
+		flex: none;
 		text-align: right;
 	}
 	.buttons {

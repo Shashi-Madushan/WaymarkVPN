@@ -78,6 +78,8 @@ async function shot(file, { path = '/', framed = true, connected = true, withSer
 		} catch {}
 	}, [theme, tourSeen]);
 	await page.goto(`http://localhost:${PORT}${path}`, { waitUntil: 'networkidle' });
+	// The window material behind the sidebar only exists in the real app, so use its solid color here.
+	if (framed) await page.addStyleTag({ content: ':root { --pane: var(--pane-solid) !important; }' });
 	await page.waitForTimeout(600);
 	if (act) await act(page);
 	await page.waitForTimeout(400);
@@ -107,12 +109,14 @@ const want = (file) => !only.length || only.includes(file);
 
 async function shotPair(file, opts = {}) {
 	if (!want(file)) return;
-	await shot(file, { ...opts, theme: 'light' });
-	await shot(file.replace(/\.png$/, '-dark.png'), { ...opts, theme: 'dark' });
+	await Promise.all([
+		shot(file, { ...opts, theme: 'light' }),
+		shot(file.replace(/\.png$/, '-dark.png'), { ...opts, theme: 'dark' })
+	]);
 }
 
 try {
-	await shotPair('home.png', { framed: true, size: [1280, 740], act: nav('Home') });
+	await shotPair('home.png', { framed: true, size: [1280, 660], act: nav('Home') });
 	await shotPair('servers.png', {
 		act: async (page) => {
 			await nav('Servers')(page);
@@ -126,7 +130,7 @@ try {
 		size: [1280, 1000],
 		act: async (page) => {
 			await nav('Routing')(page);
-			await page.getByRole('tab', { name: /Ready-made lists/ }).click();
+			await page.getByRole('radio', { name: /Ready-made lists/ }).click();
 		}
 	});
 	await shotPair('apps.png', { size: [1280, 900], act: nav('App controls') });
@@ -138,21 +142,23 @@ try {
 		}
 	});
 	// Discord has reached its cap and offers a block, which Home shows as a card.
-	await shotPair('home-cap-offer.png', { size: [1280, 860], capOffer: true, act: nav('Home') });
+	await shotPair('home-cap-offer.png', { size: [1280, 740], capOffer: true, act: nav('Home') });
 	await shotPair('connections-apps.png', {
+		size: [1280, 660],
 		act: async (page) => {
 			await nav('Connections')(page);
 			await page.waitForTimeout(5000);
 		}
 	});
 	await shotPair('connections.png', {
+		size: [1280, 660],
 		act: async (page) => {
 			await nav('Connections')(page);
-			await page.getByRole('tab', { name: 'Connections' }).click();
+			await page.getByRole('radio', { name: 'Connections' }).click();
 		}
 	});
 	await shotPair('diagnostics.png', {
-		size: [1280, 900],
+		size: [1280, 720],
 		act: async (page) => {
 			await nav('Diagnostics')(page);
 			await page.getByRole('button', { name: 'Run checks' }).click();
@@ -169,7 +175,7 @@ try {
 			await page.waitForTimeout(700);
 		}
 	});
-	await shotPair('logs.png', { act: nav('Logs') });
+	await shotPair('logs.png', { size: [1280, 660], act: nav('Logs') });
 	await shotPair('settings.png', { size: [1280, 1100], act: nav('Settings') });
 	// The lower half of Settings: logs, the monthly data limit and usage privacy.
 	await shotPair('settings-usage.png', {
@@ -182,19 +188,32 @@ try {
 	await shotPair('menu-bar-popover.png', { path: '/tray', framed: false, size: [280, 600], selector: '.popover' });
 	// The title bar's downloads list, with one download running and one finished.
 	await shotPair('downloads.png', {
-		size: [1280, 740],
+		size: [1280, 660],
 		act: async (page) => {
 			await page.evaluate(() => {
 				const engine = { id: 'engine', kind: 'engine', title: 'sing-box', version: '1.12.9' };
 				window.__demoEmit('download-progress', { ...engine, stage: 'download', received: 24500000, total: 24500000 });
 				window.__demoEmit('download-finished', { id: 'engine', error: null });
-				window.__demoEmit('download-progress', { id: 'app', kind: 'app', title: 'Waymark', version: '0.4.1', stage: 'download', received: 6400000, total: 10000000 });
+				window.__demoEmit('download-progress', { id: 'app', kind: 'app', title: 'Waymark', version: '0.6.1', stage: 'download', received: 6400000, total: 10000000 });
 			});
 			await page.getByRole('button', { name: /^Downloads/ }).click();
 		}
 	});
+	// The ad blocker: counts, activity, names and the lists it downloads.
+	await shotPair('adblock.png', { size: [1280, 1500], act: nav('Ad blocker') });
+	await shotPair('adblock-lists.png', {
+		size: [1280, 900],
+		act: async (page) => {
+			await nav('Ad blocker')(page);
+			await page.getByRole('button', { name: 'Find lists' }).click();
+			await page.getByText('Block lists', { exact: true }).scrollIntoViewIfNeeded();
+			await page.waitForTimeout(500);
+		}
+	});
+	// WARP, the phone gateway with the transparent hotspot, and Multi-link.
+	await shotPair('network.png', { size: [1280, 960], act: nav('Network') });
 	// First launch with no servers: the welcome tour opens by itself.
-	await shotPair('welcome.png', { connected: false, withServers: false, tourSeen: false, size: [1280, 860] });
+	await shotPair('welcome.png', { connected: false, withServers: false, tourSeen: false, size: [1280, 720] });
 	// The setup guide's per-app step: Settings, Run setup again, then Continue to the feature explorer and pick Apps & Caps.
 	await shotPair('tour-apps.png', {
 		size: [1280, 860],
@@ -202,7 +221,7 @@ try {
 			await nav('Settings')(page);
 			await page.getByRole('button', { name: 'Run setup again' }).click();
 			await page.waitForTimeout(400);
-			const appsTab = page.getByRole('tab', { name: 'Apps & Caps' });
+			const appsTab = page.getByRole('radio', { name: 'Apps & Caps' });
 			for (let i = 0; i < 6 && !(await appsTab.isVisible()); i++) {
 				await page.getByRole('button', { name: 'Continue' }).click();
 				await page.waitForTimeout(250);

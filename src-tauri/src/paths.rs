@@ -137,6 +137,16 @@ impl AppPaths {
         self.data_dir.join("helper.start")
     }
 
+    /// Written by the app to ask the root helper for the transparent hotspot; see `features::gateway`.
+    pub fn hotspot_file(&self) -> PathBuf {
+        self.data_dir.join("hotspot")
+    }
+
+    /// Written by the app to ask the root helper to point this Mac's DNS at the tunnel; see `features::adblock`.
+    pub fn dns_file(&self) -> PathBuf {
+        self.data_dir.join("dns")
+    }
+
     pub fn helper_quit_file(&self) -> PathBuf {
         self.data_dir.join("helper.quit")
     }

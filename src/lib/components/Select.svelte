@@ -21,13 +21,14 @@
 		onchange?: (value: T) => void;
 	} = $props();
 
-	const MENU_MAX = 168;
+	const ROW = 24;
+	const MARGIN = 12;
 
 	let open = $state(false);
 	let trigger = $state<HTMLButtonElement>();
 	let menu = $state<HTMLDivElement>();
 	let focused = $state(0);
-	let pos = $state({ left: 0, right: 0, width: 0, top: 0, bottom: 0, up: false, end: false });
+	let pos = $state({ left: 0, right: 0, width: 0, top: 0, bottom: 0, max: 0, up: false, end: false });
 
 	const selected = $derived(options.find((o) => o.value === value));
 
@@ -35,7 +36,8 @@
 		if (disabled || !trigger) return;
 		const r = trigger.getBoundingClientRect();
 		const room = window.innerHeight - r.bottom;
-		const up = room < Math.min(MENU_MAX, options.length * 30 + 10) && r.top > room;
+		const wanted = Math.min(320, options.length * ROW + 10);
+		const up = room < wanted + MARGIN && r.top > room;
 		pos = {
 			left: r.left,
 			right: window.innerWidth - r.right,
@@ -43,6 +45,7 @@
 			width: r.width,
 			top: r.bottom + 4,
 			bottom: window.innerHeight - r.top + 4,
+			max: Math.max(80, Math.min(320, (up ? r.top : room) - MARGIN)),
 			up
 		};
 		focused = Math.max(0, options.findIndex((o) => o.value === value));
@@ -106,13 +109,13 @@
 >
 	{#if selected?.icon}<span class="s-icon">{selected.icon}</span>{/if}
 	<span class="s-label" class:placeholder={!selected}>{selected?.label ?? placeholder}</span>
-	<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+	<svg class="chev" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.2 4.2 4 1.4l2.8 2.8M1.2 7.8 4 10.6l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
 </button>
 </span>
 
 {#if open}
 	<div
-		class="select-menu"
+		class="select-menu menu-surface"
 		bind:this={menu}
 		role="listbox"
 		aria-label={label}
@@ -122,27 +125,24 @@
 		style:max-width="min({Math.max(pos.width, 260)}px, calc(100vw - 16px))"
 		style:top={pos.up ? 'auto' : `${pos.top}px`}
 		style:bottom={pos.up ? `${pos.bottom}px` : 'auto'}
-		style:max-height="{MENU_MAX}px"
+		style:max-height="{pos.max}px"
 	>
 		{#each options as option, i (option.value)}
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<div
-				class="s-option"
+				class="s-option menu-row"
 				role="option"
 				tabindex="-1"
 				aria-selected={option.value === value}
 				data-focused={i === focused}
 				class:focused={i === focused}
-				class:selected={option.value === value}
 				onpointermove={() => (focused = i)}
 				onclick={() => pick(option)}
 			>
+				<svg class="check" class:on={option.value === value} viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
 				{#if option.icon}<span class="s-icon">{option.icon}</span>{/if}
 				<span class="s-label">{option.label}</span>
 				{#if option.hint}<span class="s-hint">{option.hint}</span>{/if}
-				{#if option.value === value}
-					<svg class="check" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-				{/if}
 			</div>
 		{/each}
 	</div>
@@ -157,32 +157,31 @@
 		flex: 1;
 		width: 100%;
 	}
-	.lg .select-trigger {
-		padding: 9px 12px;
-		font-size: 13px;
-		border-radius: 10px;
-	}
-	.lg .s-icon {
-		font-size: 17px;
-	}
 	.select-trigger {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: 8px;
 		min-width: 0;
 		width: 100%;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		border-radius: 8px;
-		padding: 5px 10px;
-		font-size: 12px;
-		font-weight: 400;
+		min-height: 28px;
+		padding: 4px 9px 4px 12px;
+		border: 0;
+		border-radius: var(--r-control);
+		background: var(--control);
 		color: var(--fg);
+		font-size: var(--text-md);
 		text-align: left;
+		transition: background 0.12s;
 	}
-	.select-trigger:hover:not(:disabled),
+	.lg .select-trigger {
+		min-height: 34px;
+		padding: 6px 12px 6px 14px;
+	}
+	.select-trigger:hover:not(:disabled) {
+		background: var(--control-hover);
+	}
 	.select-trigger.open {
-		border-color: var(--accent);
+		background: var(--control-press);
 	}
 	.s-label {
 		flex: 1;
@@ -198,53 +197,39 @@
 		flex: none;
 	}
 	.chev {
-		width: 9px;
-		height: 6px;
+		width: 8px;
+		height: 12px;
 		flex: none;
 		color: var(--fg-muted);
-		transition: transform 0.15s;
-	}
-	.open .chev {
-		transform: rotate(180deg);
 	}
 	.select-menu {
 		position: fixed;
 		z-index: 2000;
 		overflow-y: auto;
-		padding: 4px;
-		border: 1px solid var(--hairline);
-		border-radius: 9px;
-		color: var(--fg);
 		font-weight: 400;
-		background: color-mix(in srgb, var(--surface-strong) 96%, transparent);
-		backdrop-filter: blur(20px);
-		-webkit-backdrop-filter: blur(20px);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
 	}
 	.s-option {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		padding: 5px 8px;
-		border-radius: 6px;
-		font-size: 11.5px;
-		cursor: pointer;
+		padding-left: 6px;
 	}
 	.s-option.focused {
-		background: var(--hairline);
-	}
-	.s-option.selected {
-		color: var(--accent);
-		font-weight: 600;
+		background: var(--accent-fill);
+		color: white;
 	}
 	.s-hint {
-		font-size: 11px;
-		color: var(--fg-muted);
 		flex: none;
+		font-size: var(--text-xs);
+		color: var(--fg-muted);
+	}
+	.focused .s-hint {
+		color: rgb(255 255 255 / 0.85);
 	}
 	.check {
 		width: 11px;
 		height: 9px;
 		flex: none;
+		visibility: hidden;
+	}
+	.check.on {
+		visibility: visible;
 	}
 </style>

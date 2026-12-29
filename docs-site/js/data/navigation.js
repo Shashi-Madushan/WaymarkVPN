@@ -71,6 +71,18 @@ window.DOCS_NAVIGATION = [
         description: "VPN, Direct or Block for each installed app, and daily, weekly or monthly data caps."
       },
       {
+        slug: "user-guide/ad-blocker",
+        title: "Ad Blocker",
+        badge: "Protection",
+        description: "Two-layer ad and tracker blocking with lists you choose, your own rules and counts of what was stopped."
+      },
+      {
+        slug: "user-guide/network-sharing",
+        title: "WARP, Phone Gateway & Links",
+        badge: "Network",
+        description: "Chain through Cloudflare WARP, share the VPN with phones, and use several network connections at once."
+      },
+      {
         slug: "user-guide/shortcuts-automation",
         title: "Shortcuts & Automation",
         badge: "Automation",
@@ -164,7 +176,7 @@ window.DOCS_NAVIGATION = [
         slug: "developer-guide/svelte-frontend",
         title: "Svelte 5 Frontend",
         badge: "Frontend",
-        description: "Svelte 5 runes ($state, $derived, $effect), Tailwind CSS, and reactive stores."
+        description: "Svelte 5 runes ($state, $derived, $effect), shared CSS design tokens, and reactive stores."
       },
       {
         slug: "developer-guide/rust-backend",

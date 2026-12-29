@@ -237,7 +237,7 @@
 	}
 	textarea {
 		width: 100%;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		line-height: 1.5;
 		display: block;
 	}
@@ -250,9 +250,9 @@
 		display: grid;
 		place-items: center;
 		border: 2px dashed var(--accent);
-		border-radius: 8px;
-		background: color-mix(in srgb, var(--accent) 14%, var(--surface-strong));
-		color: var(--accent);
+		border-radius: var(--r-inner);
+		background: color-mix(in srgb, var(--accent) 14%, var(--dialog-bg));
+		color: var(--link);
 		font-weight: 600;
 		pointer-events: none;
 	}
@@ -263,14 +263,14 @@
 		flex-wrap: wrap;
 		gap: 6px 12px;
 		margin-top: -4px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.found {
 		color: var(--fg-muted);
 	}
 	.found.ok {
 		color: var(--ok-text);
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.links {
 		display: flex;
@@ -281,10 +281,10 @@
 		gap: 4px;
 		max-height: 150px;
 		overflow: auto;
-		padding: 8px 10px;
-		border-radius: 8px;
+		padding: 10px 12px;
+		border-radius: var(--r-inner);
 		background: var(--surface);
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.row {
 		display: flex;
@@ -300,10 +300,10 @@
 	}
 	.result {
 		color: var(--fg-muted);
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 	}
 	.result.bad {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.dot {
 		flex: none;
@@ -321,9 +321,9 @@
 	.error {
 		margin: 0;
 		padding: 8px 10px;
-		border-radius: 8px;
-		font-size: 12px;
-		color: var(--danger);
+		border-radius: var(--r-row);
+		font-size: var(--text-sm);
+		color: var(--danger-text);
 		background: color-mix(in srgb, var(--danger) 10%, transparent);
 	}
 </style>

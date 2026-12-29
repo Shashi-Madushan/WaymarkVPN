@@ -20,25 +20,19 @@
 	} = $props();
 </script>
 
-<Dialog {open} {title} width={380} {onclose}>
+<Dialog {open} {title} width={300} alert {onclose}>
 	<p class="message">{message}</p>
 	{#snippet footer()}
 		<button class="btn" onclick={onclose}>Cancel</button>
-		<button class="btn" class:danger-solid={danger} class:primary={!danger} onclick={onconfirm}>{confirmLabel}</button>
+		<button class="btn" class:danger class:primary={!danger} onclick={onconfirm}>{confirmLabel}</button>
 	{/snippet}
 </Dialog>
 
 <style>
 	.message {
 		margin: 0;
-		font-size: 13px;
-		line-height: 1.5;
-		color: var(--fg-muted);
-	}
-	.danger-solid {
-		background: var(--danger);
-		border-color: var(--danger);
-		color: white;
-		font-weight: 600;
+		font-size: var(--text-xs);
+		line-height: 1.45;
+		color: var(--fg);
 	}
 </style>

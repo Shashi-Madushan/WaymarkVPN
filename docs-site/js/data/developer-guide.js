@@ -104,7 +104,7 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
   toc: [
     { id: "runes-paradigm", label: "Svelte 5 Runes Paradigm" },
     { id: "component-hierarchy", label: "Component Hierarchy" },
-    { id: "styling-tokens", label: "Tailwind CSS Styling" }
+    { id: "styling-tokens", label: "Styling & Design Tokens" }
   ],
   contentHtml: `
     <div class="docs-prose">
@@ -132,7 +132,7 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
             <tr>
               <td><code>Sidebar</code></td>
               <td><code>src/lib/components/Sidebar.svelte</code></td>
-              <td>Left navigation rail switching between Home, Servers, Data usage, Routing, Diagnostics, App controls, Connections, Engine, Logs, and Settings.</td>
+              <td>Floating sidebar for switching pages: Home, Servers and Data usage, then Protection, Apps and System groups. It becomes an icon rail in narrow windows.</td>
             </tr>
             <tr>
               <td><code>HomePage</code></td>
@@ -147,7 +147,7 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
             <tr>
               <td><code>DownloadsMenu</code></td>
               <td><code>src/lib/components/DownloadsMenu.svelte</code></td>
-              <td>Title-bar downloads popover tracking engine and app update progress, cancel, and retry.</td>
+              <td>Toolbar downloads popover tracking engine and app update progress, cancel, and retry.</td>
             </tr>
             <tr>
               <td><code>PrivacyToggle</code></td>
@@ -158,9 +158,21 @@ window.DOCS_PAGES["developer-guide/svelte-frontend"] = {
         </table>
       </div>
 
-      <h2 id="styling-tokens">Tailwind CSS Styling</h2>
+      <h2 id="styling-tokens">Styling &amp; Design Tokens</h2>
       <p>
-        The UI uses Tailwind CSS with dark mode classes (<code>dark:bg-slate-900</code>) bound to the root <code>[data-theme]</code> attribute, ensuring seamless light and dark mode transitions matching macOS appearances.
+        The UI uses plain CSS with no framework. <code>src/app.css</code> holds the design tokens (CSS variables for colors, type sizes, corner radii and spacing) and the shared controls: buttons, switches, segmented controls, grouped rows, menus and dialogs. Components use those and keep only their own layout in a scoped <code>&lt;style&gt;</code> block.
+      </p>
+      <ul>
+        <li><strong>Light and dark:</strong> the <code>data-theme</code> attribute on the root element picks the token set. On <em>Auto</em> the system's setting decides.</li>
+        <li><strong>Accent color:</strong> <code>--accent</code> uses the system accent color where the web view provides it, and blue otherwise.</li>
+        <li><strong>Windows:</strong> a few tokens are overridden so the sidebar sits flush with the window instead of floating.</li>
+        <li><strong>Accessibility:</strong> blur is used only on bars, menus and popovers, and turns solid when the system asks for reduced transparency.</li>
+      </ul>
+      <p>
+        On macOS, <code>src-tauri/src/app_menu.rs</code> adds Settings and the pages to the menu bar. Its page order must match <code>pageOrder</code> in <code>src/lib/pages.ts</code>.
+      </p>
+      <p>
+        After changing how a screen looks, run <code>npm run screenshots</code> to retake every picture in the README and on this site from demo data. To retake some of them, pass their names: <code>node scripts/screenshots/capture.mjs home.png settings.png</code>.
       </p>
     </div>
   `

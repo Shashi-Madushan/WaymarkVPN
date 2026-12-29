@@ -381,7 +381,7 @@ async fn launch(app: &AppHandle, mode: Mode, secret: &str) -> Result<u32> {
     }
     let nodes = &nodes;
 
-    let config = config::build(&ConfigInput {
+    let mut config = config::build(&ConfigInput {
         profiles: nodes,
         active_id: active_id.as_deref(),
         auto,
@@ -395,6 +395,7 @@ async fn launch(app: &AppHandle, mode: Mode, secret: &str) -> Result<u32> {
         secret,
         proxy_password: proxy_password.as_deref(),
     })?;
+    state.features.apply(paths, &mut config, mode, &binary).await;
     crate::fsutil::write_private_atomic(&paths.config_file(), &serde_json::to_vec_pretty(&config)?)?;
     crate::singbox::check(&binary, &paths.config_file())?;
 
@@ -501,6 +502,7 @@ fn finish(app: &AppHandle, pid: u32) {
         *current = None;
     }
     *state.clash_secret.lock().unwrap() = None;
+    state.features.stop();
 
     let stopped_by_user = state.stopping.load(Ordering::SeqCst);
     let mut error = if stopped_by_user { None } else { state.logs.last_error() };

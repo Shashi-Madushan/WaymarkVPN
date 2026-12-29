@@ -44,7 +44,7 @@
 		place-items: center;
 		min-height: 236px;
 		padding: 8px;
-		border-radius: 10px;
+		border-radius: var(--r-inner);
 		background: white;
 		overflow: hidden;
 	}
@@ -56,24 +56,24 @@
 	}
 	.loading {
 		color: #6e6e73;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.link-row {
 		padding: 7px 10px;
-		border-radius: 8px;
-		background: var(--hairline);
+		border-radius: var(--r-row);
+		background: var(--control);
 	}
 	.link {
 		display: block;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		user-select: text;
 	}
 	.note {
 		margin: -6px 0 0;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 </style>

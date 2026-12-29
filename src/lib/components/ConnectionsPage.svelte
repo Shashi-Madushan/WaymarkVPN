@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Segmented from './Segmented.svelte';
 	import { onMount } from 'svelte';
 	import { api, type LiveConnection, type RouteAction, type Rule } from '$lib/api';
 	import { app } from '$lib/app.svelte';
@@ -191,10 +192,7 @@
 <div class="page">
 	<div class="toolbar">
 		<input class="input" type="search" placeholder="Filter by host, app or rule" bind:value={query} aria-label="Filter connections" />
-		<div class="tabs" role="tablist">
-			<button role="tab" aria-selected={view === 'apps'} class:on={view === 'apps'} onclick={() => (view = 'apps')}>Apps</button>
-			<button role="tab" aria-selected={view === 'connections'} class:on={view === 'connections'} onclick={() => (view = 'connections')}>Connections</button>
-		</div>
+		<Segmented options={[{ value: 'apps', label: 'Apps' }, { value: 'connections', label: 'Connections' }]} value={view} label="View" onchange={(v) => (view = v)} />
 		<span class="count tabular">{view === 'apps' ? apps.length : shown.length} {view === 'apps' ? 'apps' : 'open'}</span>
 	</div>
 	<HeaderActions>
@@ -259,7 +257,7 @@
 					<span class="num tabular">{formatBytes(row.down)}</span>
 					<span class="num tabular">{formatBytes(row.up)}</span>
 					<span class="num tabular">{age(row.start)}</span>
-					<button class="x" onclick={() => close(row.id)} aria-label="Close connection">✕</button>
+					<button class="icon-btn" onclick={() => close(row.id)} aria-label="Close connection">✕</button>
 				</div>
 			{/each}
 		</div>
@@ -292,35 +290,12 @@
 		flex: 1;
 		min-width: 0;
 	}
-	.tabs {
-		display: flex;
-		gap: 2px;
-		padding: 2px;
-		border-radius: 8px;
-		background: var(--hairline);
-	}
-	.tabs button {
-		border: 0;
-		background: none;
-		border-radius: 6px;
-		padding: 4px 12px;
-		font-size: 12px;
-		color: var(--fg-muted);
-	}
-	.tabs button.on {
-		background: var(--surface-strong);
-		color: var(--fg);
-		font-weight: 600;
-	}
 	.apps .head,
 	.apps .row {
-		grid-template-columns: minmax(0, 2fr) 44px repeat(4, minmax(0, 1fr)) 84px;
+		grid-template-columns: minmax(0, 2fr) 44px repeat(4, minmax(0, 1fr)) 104px;
 		column-gap: 8px;
 	}
 	.apps .head {
-		position: sticky;
-		top: 0;
-		background: var(--surface-strong);
 		padding-block: 4px;
 	}
 	.th {
@@ -349,21 +324,21 @@
 	}
 	.routehint {
 		justify-self: end;
-		padding: 2px 8px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
+		padding: 2px 9px;
+		border-radius: var(--r-control);
+		background: var(--control);
 		color: var(--fg-muted);
-		font-size: 11px;
+		font-size: var(--text-xs);
 		white-space: nowrap;
 	}
 	.app-row:hover .routehint,
 	.app-row[aria-expanded='true'] .routehint {
 		color: var(--fg);
-		border-color: var(--fg-muted);
+		background: var(--control-hover);
 	}
 	.arrow {
 		margin-left: 4px;
-		font-size: 9px;
+		font-size: var(--text-2xs);
 	}
 	.app-row {
 		position: relative;
@@ -376,7 +351,7 @@
 		padding-block: 10px;
 	}
 	.app-row:hover {
-		background: var(--hairline);
+		background-color: var(--inset);
 	}
 	.app-cell {
 		display: flex;
@@ -390,20 +365,20 @@
 		place-items: center;
 		width: 24px;
 		height: 24px;
-		border-radius: 7px;
-		background: var(--hairline);
+		border-radius: 6px;
+		background: var(--control);
 		color: var(--fg-muted);
-		font-size: 12px;
+		font-size: var(--text-sm);
 		font-weight: 600;
 	}
 	.pill {
 		display: inline-block;
 		min-width: 22px;
 		padding: 1px 7px;
-		border-radius: 999px;
-		background: var(--hairline);
+		border-radius: var(--r-tag);
+		background: var(--control);
 		text-align: center;
-		font-size: 12px;
+		font-size: var(--text-xs);
 	}
 	.dim {
 		color: var(--fg-muted);
@@ -430,7 +405,7 @@
 		transition: width 0.4s ease;
 	}
 	.app-name {
-		font-weight: 600;
+		font-weight: 500;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -442,7 +417,7 @@
 		color: var(--up);
 	}
 	.detail {
-		background: color-mix(in srgb, var(--hairline) 50%, transparent);
+		background: var(--inset);
 	}
 	.route-bar {
 		display: flex;
@@ -450,36 +425,31 @@
 		align-items: center;
 		gap: 6px;
 		padding: 0 12px 10px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.route-bar span {
 		flex: 1;
 		min-width: 140px;
 		color: var(--fg-muted);
 	}
-	.route-bar .btn {
-		min-height: 24px;
-		padding: 2px 10px;
-		font-size: 12px;
-	}
 	.route-bar .active {
-		border-color: var(--accent);
-		color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		color: var(--link);
 	}
 	.hosts {
 		padding: 6px 12px 8px;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		overflow-wrap: anywhere;
 	}
 	.note {
 		color: var(--fg-muted);
-		font-size: 11px;
+		font-size: var(--text-xs);
 	}
 	@container (max-width: 560px) {
 		.apps .head,
 		.apps .row {
-			grid-template-columns: minmax(0, 1fr) 76px 76px 84px;
+			grid-template-columns: minmax(0, 1fr) 68px 68px 104px;
 		}
 		.apps .head > :nth-child(2),
 		.apps .head > :nth-child(5),
@@ -492,7 +462,7 @@
 	}
 	.count {
 		color: var(--fg-muted);
-		font-size: 12px;
+		font-size: var(--text-sm);
 	}
 	.empty {
 		display: grid;
@@ -503,19 +473,22 @@
 		color: var(--fg-muted);
 	}
 	.error {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.list {
 		overflow: hidden;
 		container-type: inline-size;
 	}
 	.head {
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		border-bottom: 1px solid var(--hairline);
 	}
 	.row + .row {
-		border-top: 1px solid var(--hairline);
+		background-image: var(--row-line-image);
+		background-position: 12px 0;
+		background-size: calc(100% - 24px) 1px;
+		background-repeat: no-repeat;
 	}
 	.row span {
 		overflow: hidden;
@@ -526,14 +499,6 @@
 		text-align: right;
 	}
 	small {
-		color: var(--fg-muted);
-	}
-	.x {
-		border: 0;
-		background: none;
-		padding: 4px;
-		min-width: 28px;
-		min-height: 28px;
 		color: var(--fg-muted);
 	}
 	.head,
@@ -548,6 +513,11 @@
 		.head,
 		.row {
 			grid-template-columns: minmax(0, 1fr) 64px 64px 24px;
+		}
+		/* The Up column is hidden too, which leaves three. */
+		.apps .head,
+		.apps .row {
+			grid-template-columns: minmax(0, 1fr) 72px 104px;
 		}
 		.head > :nth-child(2),
 		.head > :nth-child(3),

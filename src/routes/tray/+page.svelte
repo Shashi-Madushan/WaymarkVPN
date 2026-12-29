@@ -168,11 +168,11 @@
 	{#if !app.loaded}
 		<div class="skeleton" aria-hidden="true">
 			<!-- Same order and heights as the loaded layout: hero, server picker, connection, traffic, mode -->
-			<Skeleton height="115px" radius="12px" />
-			<Skeleton height="29px" radius="8px" />
+			<Skeleton height="118px" radius="14px" />
+			<Skeleton height="28px" radius="14px" />
 			<Skeleton height="36px" radius="12px" />
 			<Skeleton height="129px" radius="12px" />
-			<Skeleton height="31px" radius="10px" />
+			<Skeleton height="28px" radius="14px" />
 		</div>
 	{:else}
 		<!-- Hero Card matching HomePage (clean neutral surface + dotted world map) -->
@@ -240,8 +240,8 @@
 
 			{#if app.profiles.length}
 				<button
-					class="power-btn {tone}"
-					class:connected={app.connected && !app.tunnelDown && !app.disconnecting}
+					class="btn large power-btn {tone}"
+					class:primary={!app.connected && !app.busy && !app.disconnecting}
 					disabled={app.disconnecting || (!app.busy && !app.activeProfile)}
 					onclick={() => app.toggle()}
 					aria-label={actionTitle}
@@ -334,7 +334,7 @@
 								<h2 class="title">Speed test</h2>
 								<span class="phase-tag {speedTest.phase}" class:active={speedTest.testing}>{speedLabel}</span>
 							</div>
-							<button type="button" class="back-btn" onclick={closeSpeedView}>
+							<button type="button" class="btn small" onclick={closeSpeedView}>
 								<span aria-hidden="true">←</span> Back
 							</button>
 						</div>
@@ -385,13 +385,13 @@
 
 						<div class="speed-actions">
 							{#if speedTest.testing}
-								<button type="button" class="speed-act" onclick={() => speedTest.cancel()}>Cancel</button>
+								<button type="button" class="btn" onclick={() => speedTest.cancel()}>Cancel</button>
 							{:else if !app.connected}
-								<button type="button" class="speed-act primary" disabled={app.busy || !app.activeProfile} onclick={() => app.toggle()}>
+								<button type="button" class="btn primary" disabled={app.busy || !app.activeProfile} onclick={() => app.toggle()}>
 									Connect to test
 								</button>
 							{:else}
-								<button type="button" class="speed-act primary" onclick={() => speedTest.start()}>
+								<button type="button" class="btn primary" onclick={() => speedTest.start()}>
 									{speedTest.result ? 'Test again' : 'Start test'}
 								</button>
 							{/if}
@@ -405,8 +405,8 @@
 	{/if}
 
 	<footer>
-		<button class="foot-btn" onclick={() => api.openMainWindow()}>Open {app.info.name}</button>
-		<button class="foot-btn quit" onclick={() => app.quit()}>Quit</button>
+		<button class="menu-row" onclick={() => api.openMainWindow()}>Open {app.info.name}</button>
+		<button class="menu-row" onclick={() => app.quit()}>Quit</button>
 	</footer>
 </div>
 
@@ -422,53 +422,34 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		padding: 9px 10px 6px;
-		background: color-mix(in srgb, var(--dialog-bg) 94%, transparent);
-		backdrop-filter: blur(24px);
-		-webkit-backdrop-filter: blur(24px);
-		border: 1px solid var(--hairline);
-		border-radius: 13px;
+		padding: 8px 10px 6px;
+		background: var(--menu-bg);
+		border: 1px solid var(--edge);
+		border-radius: 12px;
 		overflow: hidden;
-		box-sizing: border-box;
 	}
 	:global(:root[data-os='windows']) .popover {
 		border-radius: 0;
 		background: var(--win-bg);
-		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
 	}
 	.topbar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
-		padding: 0 2px;
+		padding: 0 0 0 4px;
 	}
 	.brand {
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--fg-muted);
+		font-size: var(--text-md);
+		font-weight: 600;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 	.icon-btn {
-		width: 22px;
+		min-width: 22px;
 		height: 22px;
-		display: grid;
-		place-items: center;
-		border: 0;
-		border-radius: 50%;
-		background: none;
-		color: var(--fg-muted);
-		font-size: 12px;
-		transition: background 0.14s, color 0.14s;
-	}
-	.icon-btn:hover {
-		background: var(--hairline);
-		color: var(--fg);
+		background: var(--control);
 	}
 	.popover > :global(*) {
 		flex-shrink: 0;
@@ -478,18 +459,20 @@
 		gap: 8px;
 	}
 
-	/* ---- Hero Card (clean neutral surface + dotted world map, NO green wash) ---- */
+	/* ---- Status, over a dotted world map ---- */
 	.hero {
+		/* Controls here sit on the map, so they are solid. */
+		--card: color-mix(in srgb, var(--fg) 8%, var(--menu-solid));
+		--control: color-mix(in srgb, var(--fg) 11%, var(--card));
+		--control-hover: color-mix(in srgb, var(--fg) 16%, var(--card));
+		--control-press: color-mix(in srgb, var(--fg) 21%, var(--card));
 		--tone: var(--fg-muted);
 		position: relative;
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		gap: 9px;
-		padding: 11px 10px 10px;
-		background: var(--surface-strong);
-		border: 1px solid var(--hairline);
-		transition: border-color 0.2s;
+		gap: 10px;
+		padding: 11px 11px 11px;
 	}
 	.hero.ok {
 		--tone: var(--ok);
@@ -499,7 +482,7 @@
 	}
 	.hero.down {
 		--tone: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline));
+		background: color-mix(in srgb, var(--danger) 10%, transparent);
 	}
 	.hero-map {
 		position: absolute;
@@ -511,7 +494,7 @@
 		z-index: 0;
 	}
 	.hero-map .map-dots {
-		opacity: 0.4;
+		opacity: 0.3;
 	}
 	.hero-map .map-arc {
 		stroke: var(--accent);
@@ -557,7 +540,7 @@
 		place-items: center;
 		width: 48px;
 		height: 48px;
-		border-radius: 13px;
+		border-radius: var(--r-card);
 		background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 18%, transparent), transparent);
 	}
 	.hero-meta {
@@ -600,9 +583,8 @@
 	}
 	.status-title {
 		margin: 0;
-		font-size: 14px;
-		font-weight: 700;
-		letter-spacing: -0.015em;
+		font-size: var(--text-lg);
+		font-weight: 600;
 		color: var(--fg);
 		white-space: nowrap;
 		overflow: hidden;
@@ -612,15 +594,15 @@
 		color: var(--ok-text);
 	}
 	.status-title.checking {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.status-title.down {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.sub {
 		margin: -3px 0 0;
 		max-width: 100%;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		line-height: 1.35;
 		color: var(--fg-muted);
 		overflow: hidden;
@@ -642,11 +624,15 @@
 		align-items: center;
 		gap: 3px;
 		min-height: 21px;
-		padding: 0 6px;
-		border-radius: 999px;
-		font-size: 10px;
-		font-weight: 600;
+		padding: 0 8px;
+		border: 0;
+		border-radius: var(--r-control);
+		background: var(--control);
+		color: var(--fg-muted);
+		font-size: var(--text-2xs);
+		font-weight: 500;
 		white-space: nowrap;
+		transition: background 0.12s;
 	}
 	.ping span,
 	.speed-pill span {
@@ -654,83 +640,39 @@
 		text-overflow: ellipsis;
 	}
 	.ping {
-		--c: var(--fg-muted);
-		border: 1px solid color-mix(in srgb, var(--c) 30%, var(--hairline));
-		background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
-		color: var(--c);
-		transition: background 0.14s, border-color 0.14s;
+		color: var(--fg-muted);
 	}
 	.ping.ok {
-		--c: var(--ok-text);
+		color: var(--ok-text);
 	}
 	.ping.warn {
-		--c: var(--warn);
+		color: var(--warn-text);
 	}
 	.ping.bad {
-		--c: var(--danger);
-	}
-	.ping:hover:not(:disabled) {
-		border-color: var(--c);
+		color: var(--danger-text);
 	}
 	.speed-pill {
 		flex: none;
-		border: 1px solid var(--hairline);
-		background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
 		color: var(--fg-muted);
-		transition: background 0.14s, border-color 0.14s, color 0.14s;
 	}
+	.ping:hover:not(:disabled),
 	.speed-pill:hover {
-		color: var(--fg);
-		border-color: var(--accent);
+		background: var(--control-hover);
 	}
 	.speed-pill.active {
-		background: color-mix(in srgb, var(--accent) 16%, var(--surface-strong));
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
-		color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		color: var(--link);
 	}
 	.power-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 7px;
 		width: 100%;
-		height: 35px;
-		padding: 0 12px;
-		border: 1px solid transparent;
-		border-radius: 9px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 12.5px;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-		transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
-	}
-	.power-btn:hover:not(:disabled) {
-		filter: brightness(1.06);
-	}
-	.power-btn:active:not(:disabled) {
-		transform: scale(0.985);
-	}
-	.power-btn.connected {
-		background: var(--surface);
-		border-color: var(--hairline);
-		color: var(--fg);
-	}
-	.power-btn.connected:hover:not(:disabled) {
-		filter: none;
-		background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-		border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-		color: var(--danger);
 	}
 	.power-btn.checking {
-		background: color-mix(in srgb, var(--warn) 14%, var(--surface));
-		border-color: color-mix(in srgb, var(--warn) 38%, transparent);
-		color: var(--warn);
+		color: var(--warn-text);
+		background: color-mix(in srgb, var(--warn) 18%, var(--bg));
 	}
 	.power-btn.down {
-		background: color-mix(in srgb, var(--danger) 14%, var(--surface));
-		border-color: color-mix(in srgb, var(--danger) 38%, transparent);
-		color: var(--danger);
+		color: var(--danger-text);
+		background: color-mix(in srgb, var(--danger) 16%, var(--bg));
 	}
 	.power-icon {
 		flex: none;
@@ -758,11 +700,6 @@
 	.pick {
 		display: flex;
 	}
-	.card {
-		border: 1px solid var(--hairline);
-		border-radius: 12px;
-		background: var(--surface-strong);
-	}
 	.info {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
@@ -773,7 +710,7 @@
 		padding: 0 10px;
 		border-right: 1px solid var(--hairline);
 		line-height: 34px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		font-weight: 600;
 		color: var(--fg);
 	}
@@ -784,7 +721,7 @@
 		gap: 6px;
 		min-width: 0;
 		padding: 0 6px 0 10px;
-		font-size: 12px;
+		font-size: var(--text-sm);
 		color: var(--fg);
 		user-select: text;
 	}
@@ -813,9 +750,8 @@
 	}
 	.title {
 		margin: 0;
-		font-size: 11px;
+		font-size: var(--text-sm);
 		font-weight: 600;
-		color: var(--fg-muted);
 	}
 	.speeds {
 		display: grid;
@@ -824,30 +760,24 @@
 		white-space: nowrap;
 	}
 	.rate {
-		font-size: 14px;
-		font-weight: 700;
-		letter-spacing: -0.015em;
+		font-size: var(--text-lg);
+		font-weight: 600;
 	}
 	.today {
 		flex: none;
-		padding: 2px 8px;
-		border-radius: 999px;
-		background: var(--surface);
-		border: 1px solid var(--hairline);
-		color: var(--fg);
-		font-size: 11px;
-		font-weight: 600;
+		color: var(--fg-muted);
+		font-size: var(--text-xs);
 	}
 	.plan {
 		margin: 0;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 	.plan.low {
-		color: var(--warn);
+		color: var(--warn-text);
 		font-weight: 600;
 	}
 	.down {
@@ -860,9 +790,6 @@
 		position: relative;
 		width: 100%;
 		height: 54px;
-		border-radius: 8px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
 		overflow: hidden;
 	}
 	.graph svg {
@@ -904,11 +831,14 @@
 	}
 
 	.mode {
-		font-size: 12px;
+		font-size: var(--text-sm);
+	}
+	.mode :global(.segmented) {
+		display: flex;
 	}
 	.lock {
 		margin: -2px 0 0;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		text-align: center;
 	}
@@ -940,44 +870,23 @@
 		min-width: 0;
 	}
 	.phase-tag {
-		font-size: 10px;
-		font-weight: 600;
+		font-size: var(--text-2xs);
+		font-weight: 500;
 		padding: 1px 7px;
-		border-radius: 999px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		border-radius: var(--r-tag);
+		background: var(--control);
 		color: var(--fg-muted);
 	}
 	.phase-tag.active {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
-		color: var(--accent);
+		color: var(--link);
 	}
 	.phase-tag.done {
-		border-color: color-mix(in srgb, var(--ok) 40%, var(--hairline));
 		color: var(--ok-text);
-	}
-	.back-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		min-height: 22px;
-		padding: 0 7px;
-		border: 1px solid var(--hairline);
-		border-radius: 6px;
-		background: var(--surface);
-		color: var(--fg-muted);
-		font-size: 11px;
-		font-weight: 500;
-		transition: color 0.14s, border-color 0.14s;
-	}
-	.back-btn:hover {
-		color: var(--fg);
-		border-color: var(--accent);
 	}
 	.phase-track {
 		height: 3px;
 		border-radius: 2px;
-		background: var(--hairline);
+		background: var(--control);
 		overflow: hidden;
 	}
 	.phase-fill {
@@ -995,10 +904,7 @@
 	.gauge-wrap {
 		display: grid;
 		place-items: center;
-		padding: 6px 6px 4px;
-		border-radius: 9px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
+		padding: 4px 4px 2px;
 	}
 	.mini-stats {
 		display: grid;
@@ -1008,23 +914,16 @@
 	.mini-stat {
 		display: grid;
 		gap: 1px;
-		padding: 6px 7px;
-		border-radius: 8px;
-		border: 1px solid var(--hairline);
-		background: var(--surface);
-		transition: border-color 0.2s;
+		padding: 6px 8px;
+		border-radius: var(--r-row);
+		background: var(--inset);
+		transition: background 0.2s;
 	}
 	.mini-stat.now {
-		border-color: var(--accent);
-	}
-	.mini-stat.down.now {
-		border-color: var(--down);
-	}
-	.mini-stat.up.now {
-		border-color: var(--up);
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
 	}
 	.ms-label {
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		font-weight: 500;
 		color: var(--fg-muted);
 	}
@@ -1032,8 +931,8 @@
 		display: inline-flex;
 		align-items: baseline;
 		gap: 2px;
-		font-size: 12px;
-		font-weight: 700;
+		font-size: var(--text-sm);
+		font-weight: 600;
 		color: var(--fg);
 		white-space: nowrap;
 	}
@@ -1045,75 +944,39 @@
 		font-weight: 500;
 	}
 	.ms-val small {
-		font-size: 9.5px;
+		font-size: var(--text-2xs);
 		font-weight: 500;
 		color: var(--fg-muted);
 	}
 	.speed-err {
 		margin: 0;
 		padding: 6px 8px;
-		border-radius: 7px;
-		font-size: 11px;
-		color: var(--danger);
+		border-radius: var(--r-row);
+		font-size: var(--text-xs);
+		color: var(--danger-text);
 		background: color-mix(in srgb, var(--danger) 10%, transparent);
 	}
 	.speed-note {
 		margin: 0;
-		font-size: 11px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 		text-align: center;
 	}
 	.speed-actions {
-		display: flex;
-	}
-	.speed-act {
-		width: 100%;
-		height: 28px;
-		border: 1px solid var(--hairline);
-		border-radius: 8px;
-		background: var(--surface);
-		color: var(--fg);
-		font-size: 12px;
-		font-weight: 600;
-		transition: filter 0.14s, border-color 0.14s;
-	}
-	.speed-act:hover:not(:disabled) {
-		border-color: var(--accent);
-	}
-	.speed-act.primary {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
-	}
-	.speed-act.primary:hover:not(:disabled) {
-		filter: brightness(1.06);
+		display: grid;
 	}
 	.add {
 		min-height: 34px;
 	}
 	footer {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
 		border-top: 1px solid var(--hairline);
 		padding-top: 5px;
 	}
-	.foot-btn {
-		min-height: 24px;
-		border: 0;
-		background: none;
-		padding: 3px 8px;
-		border-radius: 6px;
-		color: var(--accent);
-		font-size: 12px;
-		font-weight: 500;
-	}
-	.foot-btn:hover {
-		background: var(--hairline);
-	}
-	.foot-btn.quit {
-		color: var(--fg-muted);
-	}
-	.foot-btn.quit:hover {
-		color: var(--danger);
+	footer .menu-row:hover,
+	footer .menu-row:focus-visible {
+		background: var(--accent-fill);
+		color: white;
+		outline: none;
 	}
 </style>

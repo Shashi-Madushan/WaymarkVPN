@@ -35,7 +35,7 @@
 <div class="downloads" bind:this={root}>
 	<button
 		type="button"
-		class="trigger"
+		class="icon-btn trigger"
 		class:busy
 		class:open
 		aria-label={busy ? `Downloads, ${downloads.active.length} in progress` : 'Downloads'}
@@ -65,16 +65,11 @@
 	</button>
 
 	{#if open}
-		<div class="panel" role="dialog" aria-label="Downloads">
+		<div class="panel menu-surface" role="dialog" aria-label="Downloads">
 			<div class="panel-head">
-				<div class="head-left">
-					<strong>Downloads</strong>
-					{#if downloads.items.length}
-						<span class="count tabular">{downloads.items.length}</span>
-					{/if}
-				</div>
+				<strong>Downloads</strong>
 				{#if downloads.finished.length}
-					<button type="button" class="clear-btn" onclick={() => downloads.clearFinished()}>Clear</button>
+					<button type="button" class="btn small" onclick={() => downloads.clearFinished()}>Clear</button>
 				{/if}
 			</div>
 
@@ -95,9 +90,9 @@
 							<span class="title" title={item.title}>{item.title}</span>
 
 							{#if item.state === 'active' && item.cancel}
-								<button type="button" class="action-pill" onclick={item.cancel}>Cancel</button>
+								<button type="button" class="btn small" onclick={item.cancel}>Cancel</button>
 							{:else if item.state !== 'active' && item.state !== 'done' && item.retry}
-								<button type="button" class="action-pill primary" onclick={item.retry}>Retry</button>
+								<button type="button" class="btn small primary" onclick={item.retry}>Retry</button>
 							{/if}
 						</div>
 
@@ -133,24 +128,13 @@
 	}
 	.trigger {
 		position: relative;
-		display: grid;
-		place-items: center;
-		width: 28px;
-		height: 28px;
-		padding: 0;
-		border: 1px solid transparent;
-		border-radius: 8px;
-		background: transparent;
-		color: var(--fg-muted);
-		transition: background 0.14s, color 0.14s;
 	}
-	.trigger:hover,
 	.trigger.open {
-		background: var(--hairline);
+		background: var(--control);
 		color: var(--fg);
 	}
 	.trigger.busy {
-		color: var(--accent);
+		color: var(--link);
 	}
 	.ring {
 		position: absolute;
@@ -164,7 +148,7 @@
 		stroke-width: 2;
 	}
 	.ring .track {
-		stroke: var(--hairline);
+		stroke: var(--control-hover);
 	}
 	.ring .fill {
 		stroke: var(--accent);
@@ -192,7 +176,7 @@
 		height: 7px;
 		border-radius: 50%;
 		background: var(--danger);
-		border: 1.5px solid var(--content-bg);
+		border: 1.5px solid var(--bg);
 	}
 
 	/* ---- Popover Panel (strictly bounded, zero horizontal overflow) ---- */
@@ -203,63 +187,27 @@
 		z-index: 60;
 		width: 336px;
 		max-width: calc(100vw - 24px);
-		box-sizing: border-box;
 		overflow: hidden;
-		border: 1px solid var(--hairline);
-		border-radius: 14px;
-		background: color-mix(in srgb, var(--dialog-bg) 96%, transparent);
-		backdrop-filter: blur(22px);
-		-webkit-backdrop-filter: blur(22px);
-		box-shadow: 0 16px 40px rgb(0 0 0 / 0.28), 0 0 0 0.5px rgb(255 255 255 / 0.06) inset;
+		padding: 0;
+		border-radius: var(--r-card);
 	}
 	.panel-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
-		padding: 11px 14px 9px;
-		border-bottom: 1px solid var(--hairline);
-	}
-	.head-left {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		min-width: 0;
+		min-height: 42px;
+		padding: 9px 10px 4px 16px;
 	}
 	.panel-head strong {
-		font-size: 12px;
-		font-weight: 650;
-		letter-spacing: 0.02em;
-		color: var(--fg);
-	}
-	.count {
-		font-size: 11px;
+		font-size: var(--text-md);
 		font-weight: 600;
-		padding: 1px 6px;
-		border-radius: 999px;
-		background: var(--hairline);
-		color: var(--fg-muted);
-	}
-	.clear-btn {
-		padding: 3px 9px;
-		border: 1px solid var(--hairline);
-		border-radius: 6px;
-		background: var(--surface);
-		font-size: 11px;
-		font-weight: 500;
-		color: var(--fg-muted);
-		flex: none;
-	}
-	.clear-btn:hover {
-		color: var(--fg);
-		border-color: color-mix(in srgb, var(--fg-muted) 40%, transparent);
 	}
 
 	.list {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		padding: 10px;
+		padding: 0 0 6px;
 		max-height: 320px;
 		overflow-y: auto;
 	}
@@ -268,20 +216,13 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 7px;
-		padding: 10px 12px;
-		border: 1px solid var(--hairline);
-		border-radius: 10px;
-		background: var(--surface);
-	}
-	.row.failed {
-		border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline));
-		background: color-mix(in srgb, var(--danger) 6%, var(--surface));
-	}
-	.row.done {
-		border-color: color-mix(in srgb, var(--ok) 28%, var(--hairline));
+		gap: 6px;
+		padding: 9px 14px 10px;
 	}
 
+	.row + .row {
+		background: var(--row-line);
+	}
 	.row-top {
 		display: flex;
 		align-items: center;
@@ -296,7 +237,7 @@
 		display: grid;
 		place-items: center;
 		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		color: var(--accent);
+		color: var(--link);
 	}
 	.row.done .status-icon {
 		background: color-mix(in srgb, var(--ok) 16%, transparent);
@@ -304,7 +245,7 @@
 	}
 	.row.failed .status-icon {
 		background: color-mix(in srgb, var(--danger) 16%, transparent);
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.mini-spin {
 		width: 11px;
@@ -321,36 +262,14 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--fg);
-	}
-	.action-pill {
-		flex: none;
-		padding: 3px 10px;
-		border-radius: 6px;
-		border: 1px solid var(--hairline);
-		background: var(--surface-strong);
-		font-size: 11.5px;
-		font-weight: 600;
-		color: var(--fg);
-	}
-	.action-pill:hover {
-		border-color: var(--accent);
-	}
-	.action-pill.primary {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
-	}
-	.action-pill.primary:hover {
-		filter: brightness(1.06);
+		font-size: var(--text-md);
+		font-weight: 500;
 	}
 
 	.detail {
 		margin: 0;
 		min-width: 0;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		line-height: 1.45;
 		color: var(--fg-muted);
 		overflow-wrap: anywhere;
@@ -365,7 +284,7 @@
 		color: var(--ok-text);
 	}
 	.detail.error-msg {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 
 	.empty {
@@ -379,23 +298,22 @@
 	.empty-icon {
 		width: 36px;
 		height: 36px;
-		border-radius: 10px;
+		border-radius: var(--r-inner);
 		display: grid;
 		place-items: center;
-		background: var(--surface);
-		border: 1px solid var(--hairline);
+		background: var(--control);
 		color: var(--fg-muted);
 		margin-bottom: 4px;
 	}
 	.empty-title {
 		margin: 0;
-		font-size: 12.5px;
+		font-size: var(--text-md);
 		font-weight: 600;
 		color: var(--fg);
 	}
 	.empty-sub {
 		margin: 0;
-		font-size: 11.5px;
+		font-size: var(--text-xs);
 		color: var(--fg-muted);
 	}
 </style>

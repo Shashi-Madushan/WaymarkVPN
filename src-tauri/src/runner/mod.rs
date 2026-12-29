@@ -299,3 +299,7 @@ fn applescript_escape(value: &str) -> String {
 #[cfg(test)]
 #[path = "../tests/runner.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../tests/runner_hotspot.rs"]
+mod hotspot_tests;
